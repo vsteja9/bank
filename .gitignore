@@ -1,0 +1,9 @@
+# Source workbook: contains interviewer names and company notes - keep it local
+*.xlsx
+~$*.xlsx
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
