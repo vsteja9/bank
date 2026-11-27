@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS Services - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="06-aws">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Cloud / DevOps / AI home</a>
+  <h1>&#9729;&#65039; AWS Services</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128230; AWS Services</h1>
+  <p>Already know Azure? Then AWS is the same city with different street names. Learn the translation table and you know half of it.</p>
+  <div class="chips"><span class="chip">6 topics</span><span class="chip">Azure &harr; AWS map</span><span class="chip">30-second answers</span></div>
+</div>
+
+<section class="topic" data-title="AWS to Azure translation table">
+<h2>The translation table</h2>
+<div class="box story"><b>&#127757; Story</b>Same city, different street names. Azure's "Blob Storage" is AWS's "S3". Azure Functions is "Lambda". Learn this table once and every cloud conversation gets easier.</div>
+<table>
+<tr><th>AWS</th><th>What it is</th><th>Azure equivalent</th></tr>
+<tr><td><b>EC2</b></td><td>Virtual machines; <b>Auto Scaling groups</b> add/remove instances by metrics/schedule</td><td>VMs + VM Scale Sets</td></tr>
+<tr><td><b>Lambda</b></td><td>Serverless functions</td><td>Azure Functions</td></tr>
+<tr><td><b>ECS / Fargate / EKS</b></td><td>ECS = AWS orchestrator, Fargate = serverless containers, EKS = Kubernetes</td><td>Container Apps / AKS</td></tr>
+<tr><td><b>S3</b></td><td>Object storage (buckets/objects)</td><td>Blob Storage</td></tr>
+<tr><td><b>EFS / FSx</b></td><td>Managed shared file systems (NFS / Windows SMB)</td><td>Azure Files</td></tr>
+<tr><td><b>SQS</b></td><td>Message queue (Standard / FIFO)</td><td>Service Bus queue / Storage queue</td></tr>
+<tr><td><b>SNS</b></td><td>Pub/sub (fan-out to SQS, Lambda, email, SMS)</td><td>Service Bus topics / Event Grid</td></tr>
+<tr><td><b>EventBridge</b></td><td>Event bus/routing, schedules</td><td>Event Grid</td></tr>
+<tr><td><b>MSK / Kinesis</b></td><td>Managed Kafka / streaming</td><td>Event Hubs</td></tr>
+<tr><td><b>API Gateway</b></td><td>Managed API front door (REST/HTTP/WebSocket)</td><td>APIM</td></tr>
+<tr><td><b>DynamoDB</b></td><td>Serverless NoSQL key-value</td><td>Cosmos DB</td></tr>
+<tr><td><b>RDS / Aurora</b></td><td>Managed relational DBs</td><td>Azure SQL / PostgreSQL</td></tr>
+<tr><td><b>CloudWatch</b></td><td>Metrics, logs, alarms, dashboards</td><td>Azure Monitor / App Insights</td></tr>
+<tr><td><b>IAM</b></td><td>Users, roles, policies</td><td>Entra ID + Azure RBAC</td></tr>
+<tr><td><b>Secrets Manager / SSM Parameter Store</b></td><td>Secrets and configuration</td><td>Key Vault / App Configuration</td></tr>
+<tr><td><b>CloudFormation / CDK</b></td><td>Infrastructure as code</td><td>ARM/Bicep (Terraform on both)</td></tr>
+<tr><td><b>ELB (ALB/NLB)</b></td><td>L7 / L4 load balancers</td><td>App Gateway / Load Balancer</td></tr>
+<tr><td><b>CloudFront</b></td><td>CDN</td><td>Front Door / Azure CDN</td></tr>
+</table>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers</h3>
+<div class="qa"><div class="q">You know Azure. How do you map to AWS?</div><div class="a">"VMs are EC2, Functions are Lambda, Blob is S3, Service Bus is SQS/SNS, Event Hubs is Kinesis/MSK, APIM is API Gateway, Cosmos is DynamoDB, Monitor is CloudWatch, Key Vault is Secrets Manager or Parameter Store, Bicep is CloudFormation/CDK."</div></div>
+</div>
+<h3 class="quiz-title">&#127919; Quick quiz</h3>
+<div class="qa"><div class="q">AWS equivalent of Azure Event Grid? Of Event Hubs?</div><div class="a">EventBridge; Kinesis / MSK.</div></div>
+</section>
+
+<section class="topic" data-title="Lambda">
+<h2>Lambda: the pay-per-order food truck</h2>
+<p>Event-driven functions. Triggers: API Gateway, S3 events, SQS, SNS, EventBridge schedules, DynamoDB Streams, Kinesis. You pay per request + duration.</p>
+<h3>Where NOT to use Lambda (limits and drawbacks)</h3>
+<div class="grid">
+<div class="card"><span class="emoji">&#9201;&#65039;</span><h4>15-minute max</h4>Not for long-running jobs.</div>
+<div class="card"><span class="emoji">&#10052;&#65039;</span><h4>Cold starts</h4>Worse with large packages / VPC. Mitigate: provisioned concurrency, SnapStart.</div>
+<div class="card"><span class="emoji">&#128190;</span><h4>Resources</h4>Memory up to 10 GB, ephemeral <code>/tmp</code>, 6 MB sync payload.</div>
+<div class="card"><span class="emoji">&#129489;</span><h4>Stateless</h4>No stateful connections; concurrency limits; harder local debugging.</div>
+<div class="card"><span class="emoji">&#128176;</span><h4>Cost at constant load</h4>Can exceed containers at steady heavy traffic.</div>
+</div>
+<table>
+<tr><th>Lambda vs ECS</th><th></th></tr>
+<tr><td>Lambda</td><td>Short event-driven tasks, spiky load, no server management</td></tr>
+<tr><td>ECS / Fargate</td><td>Long-running services, steady traffic, custom runtimes, more control</td></tr>
+</table>
+<ul><li><b>.NET on Lambda:</b> <code>Amazon.Lambda.AspNetCoreServer</code> runs an ASP.NET Core API behind API Gateway; Native AOT reduces cold starts.</li></ul>
+<h3>API Gateway to Lambda flow</h3>
+<div class="flow"><span class="n alt">Client</span><span class="ar">&rarr;</span><span class="n">API Gateway (auth IAM/Cognito/authorizer, throttling, validation, mapping)</span><span class="ar">&rarr;</span><span class="n">Lambda (event payload)</span><span class="ar">&rarr;</span><span class="n">Response object</span><span class="ar">&rarr;</span><span class="n good">Mapped to HTTP</span></div>
+<div class="box trap"><b>&#129704; Query about 1 GB of data from Lambda?</b>Don't load it into Lambda memory. Keep it in S3 and query with <b>Athena</b> / S3 Select, or DynamoDB/RDS with indexes. For heavy processing use Step Functions + batching or ECS/Batch.</div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Lambda</h3>
+<div class="qa"><div class="q">When not to use Lambda?</div><div class="a">"Long jobs over 15 minutes, steady heavy traffic where containers are cheaper, stateful or connection-heavy workloads, and latency-critical paths sensitive to cold starts."</div></div>
+<div class="qa"><div class="q">Lambda vs ECS?</div><div class="a">"Lambda for short event-driven tasks with spiky load. ECS/Fargate for long-running services with steady traffic and more control."</div></div>
+<div class="qa"><div class="q">Cold start mitigation?</div><div class="a">"Provisioned concurrency, SnapStart, smaller packages, Native AOT for .NET, and avoiding VPC where possible."</div></div>
+</div>
+</section>
+
+<section class="topic" data-title="S3">
+<h2>S3: the infinite warehouse</h2>
+<p>Buckets of objects (key + data + metadata), 11 nines durability, storage classes (Standard, Intelligent-Tiering, Standard-IA, Glacier tiers), lifecycle rules, versioning, encryption (SSE-S3/KMS), event notifications (to Lambda/SQS/SNS/EventBridge).</p>
+<h3>Process a file placed in S3 with Lambda</h3>
+<div class="flow"><span class="n alt">File uploaded</span><span class="ar">&rarr;</span><span class="n">S3 event <code>s3:ObjectCreated:*</code></span><span class="ar">&rarr;</span><span class="n alt">(optional SQS buffer/retries)</span><span class="ar">&rarr;</span><span class="n">Lambda</span><span class="ar">&rarr;</span><span class="n good">Reads object with SDK and parses</span></div>
+<div class="box story"><b>&#128273; Pre-signed URL (the hotel key card)</b>To share a private file: generate a <b>pre-signed URL</b> server-side, a time-limited signed URL granting GET (or PUT) for one object, and send it to the user. Azure equivalent: SAS.</div>
+<div class="box tip"><b>Fastest way to back up SQS messages to S3</b>Batch them (<code>ReceiveMessage</code> up to 10 per call, aggregate many messages into one object per batch) or use <b>Kinesis Data Firehose</b>, which buffers and writes to S3 automatically. Avoid one S3 PUT per message.</div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: S3</h3>
+<div class="qa"><div class="q">How do you share a private S3 file?</div><div class="a">"A short-lived pre-signed URL generated server-side for that one object and operation."</div></div>
+<div class="qa"><div class="q">Lambda to process uploaded files?</div><div class="a">"S3 ObjectCreated event notification triggers Lambda, directly or through SQS for buffering and retries."</div></div>
+</div>
+</section>
+
+<section class="topic" data-title="SQS and SNS">
+<h2>SQS and SNS: mailbox and loudspeaker</h2>
+<div class="grid">
+<div class="card"><span class="emoji">&#128236;</span><h4>SQS (pull)</h4>Queue. A consumer pulls messages; one consumer per message.</div>
+<div class="card"><span class="emoji">&#128227;</span><h4>SNS (push)</h4>Pub/sub. One message pushed to many subscribers (SQS, Lambda, HTTP, email, SMS). No persistence for later pull.</div>
+</div>
+<h3>SQS details</h3>
+<table>
+<tr><th>Concept</th><th>Meaning</th></tr>
+<tr><td>Standard</td><td>Nearly unlimited throughput, at-least-once, best-effort ordering</td></tr>
+<tr><td>FIFO</td><td>Exactly-once processing, strict order per <b>message group</b>, lower throughput</td></tr>
+<tr><td>Visibility timeout</td><td>Like a Service Bus lock: hides a received message while processing; delete after success</td></tr>
+<tr><td>Long polling</td><td>Reduces empty receives</td></tr>
+<tr><td>DLQ</td><td>Redrive policy after <code>maxReceiveCount</code> failures</td></tr>
+</table>
+<p><b>Why SQS?</b> Decouples producers/consumers, absorbs spikes (load levelling), built-in retries/DLQ, fully managed and auto-scaling, no broker to run (vs self-hosted RabbitMQ).</p>
+<h3>Fan-out pattern: SNS to many SQS queues</h3>
+<div class="mermaid">
+flowchart LR
+  P[Publisher] --> T((SNS topic))
+  T --> Q1[SQS Billing]
+  T --> Q2[SQS Email]
+  T --> Q3[SQS Analytics]
+  Q1 --> L1[Lambda / worker]
+  Q2 --> L2[Lambda / worker]
+  Q3 --> L3[Lambda / worker]
+</div>
+<h3>Scenario questions</h3>
+<ul>
+<li><b>Downstream down for maintenance, don't lose messages:</b> messages wait in SQS (retention up to 14 days). Disable the Lambda event source mapping or scale consumers to zero, then re-enable. Or let failures go to DLQ and redrive later. Don't let retries burn into the DLQ during planned downtime.</li>
+<li><b>SQS vs MSK (Kafka):</b> SQS = simple managed queue, deleted after processing, no replay. Kafka = distributed <b>log</b>: ordered partitions, retention and <b>replay</b>, multiple consumer groups, very high throughput.</li>
+<li><b>Process DLQ automatically:</b> a Lambda/consumer on the DLQ classifies errors, fixes or <b>redrives</b> to the source queue, alerts on non-retryable ones.</li>
+</ul>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: SQS/SNS</h3>
+<div class="qa"><div class="q">SNS vs SQS?</div><div class="a">"SNS pushes one message to many subscribers immediately (fan-out). SQS stores messages until one consumer pulls them. Combined, SNS to multiple SQS queues is the classic fan-out pattern."</div></div>
+<div class="qa"><div class="q">Standard vs FIFO queue?</div><div class="a">"Standard has near-unlimited throughput with at-least-once delivery and best-effort order. FIFO has strict ordering per message group and exactly-once processing but lower throughput."</div></div>
+<div class="qa"><div class="q">SQS vs Kafka?</div><div class="a">"SQS is a simple queue where messages are deleted after processing. Kafka is a retained log with partitions, replay and consumer groups for streaming."</div></div>
+</div>
+</section>
+
+<section class="topic" data-title="IAM, CloudWatch, CDK, Parameter Store">
+<h2>IAM, CloudWatch, CDK, Parameter Store</h2>
+<div class="box story"><b>&#127915; IAM story</b>A <b>policy</b> is the list of rooms a badge can open (JSON: <code>Allow s3:GetObject on arn:...</code>). A <b>role</b> is a badge anyone authorised can <i>borrow</i> temporarily (temporary credentials). Prefer roles, so there are no long-lived keys.</div>
+<table>
+<tr><th>Topic</th><th>Key points</th></tr>
+<tr><td>IAM role vs policy</td><td>Policy = JSON permissions document. Role = identity that services/users <b>assume</b> for temporary credentials, with policies attached.</td></tr>
+<tr><td>CloudWatch</td><td>Metrics (built-in + custom), <b>Logs</b> (groups/streams, Logs Insights), <b>alarms</b> (notify SNS, trigger auto scaling), dashboards, synthetic canaries, X-Ray/ServiceLens tracing. Logs: Lambda automatic, ECS via awslogs/FireLens, EC2 via CloudWatch agent.</td></tr>
+<tr><td>CDK vs CloudFormation</td><td>CloudFormation = declarative JSON/YAML (the engine). <b>CDK</b> = infrastructure in real languages (C#, TypeScript, Python) with loops/abstractions, which <b>synthesises</b> CloudFormation.</td></tr>
+<tr><td>SSM Parameter Store</td><td>Hierarchical config/secrets (<code>/myapp/prod/DbConnection</code>, SecureString encrypted with KMS), versioned, IAM-controlled. Secrets Manager adds rotation.</td></tr>
+</table>
+<pre data-lang="C# Parameter Store - read only"><code>builder.Configuration.AddSystemsManager("/myapp/prod");   // Amazon.Extensions.Configuration.SystemsManager</code></pre>
+<div class="box tip"><b>EC2 + Auto Scaling + Lambda + SNS scenario</b>Web tier on EC2 in an Auto Scaling group behind an ALB scales on CPU. A CloudWatch alarm notifies the team via SNS. Lambda handles background events.</div>
+<div class="flow"><span class="n">ALB</span><span class="ar">&rarr;</span><span class="n">EC2 Auto Scaling group</span><span class="ar">&rarr;</span><span class="n alt">CloudWatch alarm (CPU)</span><span class="ar">&rarr;</span><span class="n">SNS</span><span class="ar">&rarr;</span><span class="n good">Team email / Lambda</span></div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers</h3>
+<div class="qa"><div class="q">IAM role vs policy?</div><div class="a">"A policy is a JSON document of permissions. A role is an identity that services or users assume for temporary credentials, with policies attached. Roles are preferred over long-lived keys."</div></div>
+<div class="qa"><div class="q">CDK vs CloudFormation?</div><div class="a">"CloudFormation is the declarative template engine. CDK lets me define infrastructure in C# or TypeScript with loops and abstractions and synthesises CloudFormation."</div></div>
+<div class="qa"><div class="q">Where do you store config and secrets?</div><div class="a">"SSM Parameter Store for hierarchical config and SecureString secrets, Secrets Manager when I need rotation. In .NET I load them with AddSystemsManager."</div></div>
+<div class="qa"><div class="q">What does CloudWatch give you?</div><div class="a">"Metrics, logs with Logs Insights, alarms that notify SNS or trigger scaling, dashboards, and tracing via X-Ray."</div></div>
+</div>
+</section>
+
+<div class="footer-nav"><a href="01-azure-services.html">&larr; Azure</a><a href="03-docker-kubernetes.html">Next: Docker and Kubernetes &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

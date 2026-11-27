@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker and Kubernetes - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="06-docker-k8s">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Cloud / DevOps / AI home</a>
+  <h1>&#128051; Docker and Kubernetes</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128051; Docker and Kubernetes</h1>
+  <p>Docker puts your app in a shipping container. Kubernetes is the port authority that runs thousands of them.</p>
+  <div class="chips"><span class="chip">3 topics</span><span class="chip">Dockerfile + YAML walkthroughs</span><span class="chip">30-second answers</span></div>
+</div>
+
+<section class="topic" data-title="Docker basics">
+<h2>Docker: the shipping container for software</h2>
+<div class="box story"><b>&#128674; Story</b>"It works on my machine!" Before shipping containers, every cargo had its own awkward shape. A Docker image is a sealed standard container: same contents run identically on your laptop, in CI and in production.</div>
+<div class="grid">
+<div class="card"><span class="emoji">&#128230;</span><h4>Container</h4>An isolated process with its own filesystem/network namespace, sharing the host <b>kernel</b>. Lightweight, starts in seconds.</div>
+<div class="card"><span class="emoji">&#128187;</span><h4>VM</h4>Full guest OS on a hypervisor. Heavier, stronger isolation.</div>
+<div class="card"><span class="emoji">&#128214;</span><h4>Image</h4>Read-only template built from a Dockerfile in <b>layers</b>. A container is a running instance of an image.</div>
+<div class="card"><span class="emoji">&#127970;</span><h4>Registry</h4>Image store: Docker Hub, <b>Azure Container Registry</b>, ECR.</div>
+</div>
+<p><b>Purpose of a Dockerfile:</b> a reproducible recipe, which solves "works on my machine".</p>
+
+<h3>Multi-stage Dockerfile for an ASP.NET Core API</h3>
+<pre data-lang="Dockerfile - read only"><code># ---- build stage: full SDK image ----
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY ["OrdersApi/OrdersApi.csproj", "OrdersApi/"]
+RUN dotnet restore "OrdersApi/OrdersApi.csproj"          # cached layer: re-runs only when the csproj changes
+COPY . .
+RUN dotnet publish "OrdersApi/OrdersApi.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+# ---- runtime stage: small ASP.NET runtime image ----
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+USER $APP_UID                                              # non-root (built into .NET 8 images)
+ENTRYPOINT ["dotnet", "OrdersApi.dll"]</code></pre>
+<div class="flow"><span class="n">SDK image (big): restore + build + publish</span><span class="ar">&rarr; only /app/publish copied &rarr;</span><span class="n good">Runtime image (small, safer)</span></div>
+
+<h3>Layers (asked: "what are the layers in a Dockerfile?")</h3>
+<ul>
+<li>Each instruction (<code>FROM</code>, <code>COPY</code>, <code>RUN</code>) creates a cached, read-only layer; the container adds a thin writable layer on top.</li>
+<li>Order from least to most frequently changing (restore before copying source) to maximise cache hits.</li>
+<li><b>Multi-stage</b> keeps the SDK out of the final image: smaller and more secure.</li>
+</ul>
+<div class="box tip"><b>Updating the version in a Dockerfile</b>Change the base tag (<code>sdk:8.0</code> to <code>sdk:9.0</code>/<code>10.0</code>, and <code>aspnet</code> to match), update <code>TargetFramework</code>, rebuild, test, and tag the image with a version (<code>orders-api:1.4.0</code>, git SHA). Never rely on <code>latest</code> in production.</div>
+
+<h3>Commands</h3>
+<table>
+<tr><th>Command</th><th>Does</th></tr>
+<tr><td><code>docker build -t orders-api:1.0 .</code></td><td>Build an image</td></tr>
+<tr><td><code>docker run -p 8080:8080 -e ASPNETCORE_ENVIRONMENT=Development orders-api:1.0</code></td><td>Run a container with port mapping and env var</td></tr>
+<tr><td><code>docker ps</code> / <code>docker logs</code></td><td>List containers / view logs</td></tr>
+<tr><td><code>docker exec -it &lt;id&gt; sh</code></td><td>Open a shell inside</td></tr>
+<tr><td><code>docker push</code></td><td>Push to a registry</td></tr>
+<tr><td><b>docker compose</b></td><td>Run multi-container apps locally (API + SQL + Redis)</td></tr>
+</table>
+<div class="box warn"><b>Why not write logs to a file inside a container?</b>Containers are ephemeral: files vanish on restart, fill the writable layer, and can't be aggregated across replicas. Write to <b>stdout/stderr</b>; the platform ships them (Azure Monitor, Fluent Bit to ELK).</div>
+<h3>Container deployment flow</h3>
+<div class="flow"><span class="n">Build image in CI</span><span class="ar">&rarr;</span><span class="n">Push to registry</span><span class="ar">&rarr;</span><span class="n">Deploy to App Service / Container Apps / AKS / ECS</span><span class="ar">&rarr;</span><span class="n good">Env vars + secrets from Key Vault</span></div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Docker</h3>
+<div class="qa"><div class="q">Container vs VM?</div><div class="a">"A container is an isolated process sharing the host kernel, so it's light and starts in seconds. A VM runs a full guest OS on a hypervisor: heavier but with stronger isolation."</div></div>
+<div class="qa"><div class="q">Image vs container?</div><div class="a">"An image is the read-only layered template built from a Dockerfile. A container is a running instance of it with a thin writable layer."</div></div>
+<div class="qa"><div class="q">Why multi-stage builds?</div><div class="a">"The SDK image builds and publishes; only the output is copied to a small runtime image. That makes it smaller, faster and more secure."</div></div>
+<div class="qa"><div class="q">How do you optimise Docker layer caching?</div><div class="a">"Copy the csproj and restore first, then copy source, so the restore layer is cached until dependencies change."</div></div>
+<div class="qa"><div class="q">Why not log to files in a container?</div><div class="a">"They're ephemeral and not aggregated. Log to stdout/stderr and let the platform ship the logs."</div></div>
+</div>
+<h3 class="quiz-title">&#127919; Quick quiz</h3>
+<div class="qa"><div class="q">Why copy only the csproj before <code>dotnet restore</code>?</div><div class="a">So the restore layer stays cached and only re-runs when the csproj (dependencies) changes, not on every source edit.</div></div>
+</section>
+
+<section class="topic" data-title="Kubernetes concepts">
+<h2>Kubernetes: the port authority</h2>
+<div class="box story"><b>&#9875; Story</b>You have 500 shipping containers (pods). Kubernetes is the harbour master: it decides which dock (node) each container goes to, replaces any that break, adds more when ships queue up, and gives each cargo group a stable address.</div>
+<table>
+<tr><th>Object</th><th>Purpose</th></tr>
+<tr><td><b>Pod</b></td><td>Smallest deployable unit: one or more containers sharing network/storage</td></tr>
+<tr><td><b>Deployment</b></td><td>Desired state for stateless pods: replicas, rolling updates, rollback</td></tr>
+<tr><td><b>ReplicaSet</b></td><td>Keeps N pods running (managed by a Deployment)</td></tr>
+<tr><td><b>Service</b></td><td>Stable virtual IP/DNS name load-balancing to pods (ClusterIP internal, NodePort, LoadBalancer external); basis of <b>service discovery</b></td></tr>
+<tr><td><b>Ingress / Gateway API</b></td><td>HTTP routing from outside (host/path rules, TLS) via an ingress controller (NGINX, App Gateway for Containers)</td></tr>
+<tr><td><b>ConfigMap / Secret</b></td><td>Config and secrets as env vars or files (use Key Vault CSI driver for real secrets)</td></tr>
+<tr><td><b>StatefulSet</b></td><td>Stateful workloads with stable identity/storage</td></tr>
+<tr><td><b>DaemonSet</b></td><td>One pod per node (log agents)</td></tr>
+<tr><td><b>Job / CronJob</b></td><td>Run-to-completion / scheduled tasks</td></tr>
+<tr><td><b>HPA</b></td><td>Horizontal Pod Autoscaler: scale on CPU/memory/custom metrics. <b>KEDA</b> for event-driven scaling (queue length)</td></tr>
+<tr><td><b>Namespace</b></td><td>Logical isolation within a cluster</td></tr>
+<tr><td><b>Node</b></td><td>VM running pods. The <b>control plane</b> (API server, scheduler, etcd, controllers) manages the cluster</td></tr>
+</table>
+<div class="mermaid">
+flowchart TB
+  subgraph CP[Control plane]
+    API[API server] --- SCH[Scheduler]
+    API --- ETCD[(etcd)]
+    API --- CTRL[Controllers]
+  end
+  subgraph N1[Node 1]
+    P1[Pod orders-api] 
+    P2[Pod orders-api]
+  end
+  subgraph N2[Node 2]
+    P3[Pod orders-api]
+  end
+  API --> N1
+  API --> N2
+  SVC[Service: stable address] --> P1
+  SVC --> P2
+  SVC --> P3
+</div>
+
+<h3>Deployment YAML, line by line</h3>
+<pre data-lang="YAML - read only"><code>apiVersion: apps/v1
+kind: Deployment
+metadata: { name: orders-api, labels: { app: orders-api } }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: orders-api } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }   # zero-downtime rollout
+  template:
+    metadata: { labels: { app: orders-api } }
+    spec:
+      containers:
+        - name: api
+          image: myregistry.azurecr.io/orders-api:1.4.0
+          ports: [{ containerPort: 8080 }]
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: Production }
+            - name: ConnectionStrings__Db
+              valueFrom: { secretKeyRef: { name: orders-secrets, key: db } }
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }
+            limits:   { cpu: "1",  memory: 512Mi }
+          readinessProbe: { httpGet: { path: /health/ready, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          livenessProbe:  { httpGet: { path: /health/live,  port: 8080 }, initialDelaySeconds: 15, periodSeconds: 20 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: orders-api }
+spec: { selector: { app: orders-api }, ports: [{ port: 80, targetPort: 8080 }] }</code></pre>
+<div class="grid">
+<div class="card"><h4>replicas: 3</h4>Always keep 3 pods running.</div>
+<div class="card"><h4>RollingUpdate</h4><code>maxUnavailable: 0, maxSurge: 1</code>: add one new pod before removing an old one = zero downtime.</div>
+<div class="card"><h4>requests / limits</h4>Requests = guaranteed amount used for scheduling. Limits = the ceiling.</div>
+<div class="card"><h4>secretKeyRef</h4>Injects a secret as an env var; <code>__</code> becomes <code>:</code> in .NET config.</div>
+</div>
+
+<h3>Health probes (asked several times)</h3>
+<div class="grid">
+<div class="card"><span class="emoji">&#10084;&#65039;</span><h4>Liveness</h4>"Is the process healthy?" Fails repeatedly means Kubernetes <b>restarts</b> the container (deadlock, hung). Keep simple: no dependency checks, or a DB outage causes a crash loop.</div>
+<div class="card"><span class="emoji">&#128678;</span><h4>Readiness</h4>"Can it receive traffic now?" Fails means the pod is <b>removed from Service endpoints</b> (no restart). Warming caches, DB unreachable.</div>
+<div class="card"><span class="emoji">&#128012;</span><h4>Startup</h4>For slow-starting apps; disables liveness/readiness until it succeeds.</div>
+</div>
+<pre data-lang="C# health checks - read only"><code>builder.Services.AddHealthChecks().AddSqlServer(cs, tags: new[] { "ready" });
+app.MapHealthChecks("/health/live",  new() { Predicate = _ =&gt; false });
+app.MapHealthChecks("/health/ready", new() { Predicate = c =&gt; c.Tags.Contains("ready") });</code></pre>
+
+<h3>Deploying a .NET API to Kubernetes: steps</h3>
+<div class="flow"><span class="n">Dockerfile</span><span class="ar">&rarr;</span><span class="n">Push to ACR</span><span class="ar">&rarr;</span><span class="n">AKS with ACR pull access</span><span class="ar">&rarr;</span><span class="n">Manifests or Helm chart</span><span class="ar">&rarr;</span><span class="n">kubectl apply / Helm / GitOps</span><span class="ar">&rarr;</span><span class="n good">Verify: rollout status, probes, logs</span></div>
+<ul>
+<li>Helm chart contents: Deployment, Service, Ingress, ConfigMap/Secrets, HPA.</li>
+<li><b>Rollback:</b> <code>kubectl rollout undo</code> or Helm rollback.</li>
+<li><b>GitOps:</b> Argo CD / Flux pull desired state from Git.</li>
+<li><b>Monitoring in AKS:</b> Container Insights, Managed Prometheus + Grafana, App Insights/OpenTelemetry, <code>kubectl logs/describe/top</code>, alerts.</li>
+</ul>
+<div class="grid">
+<div class="card"><h4>Helm</h4>Package manager for Kubernetes. Charts = templated manifests + values per environment.</div>
+<div class="card"><h4>Service mesh (Istio/Linkerd)</h4>Sidecar proxies for mTLS, retries, traffic splitting, observability.</div>
+</div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Kubernetes</h3>
+<div class="qa"><div class="q">Pod vs Deployment vs Service?</div><div class="a">"A Pod is the smallest unit running containers. A Deployment declares replicas and handles rolling updates and rollback. A Service gives pods a stable virtual IP and DNS name with load balancing."</div></div>
+<div class="qa"><div class="q">Liveness vs readiness probe?</div><div class="a">"Liveness failing restarts the container. Readiness failing removes the pod from the Service so it gets no traffic but isn't restarted. I keep liveness simple and put dependency checks in readiness."</div></div>
+<div class="qa"><div class="q">How do you roll out with zero downtime?</div><div class="a">"RollingUpdate with maxUnavailable 0 and maxSurge 1, plus readiness probes, so new pods take traffic only when ready. Rollback with kubectl rollout undo or Helm rollback."</div></div>
+<div class="qa"><div class="q">What does HPA vs KEDA do?</div><div class="a">"HPA scales replicas on CPU, memory or custom metrics. KEDA scales on event sources like queue length, including scale to zero."</div></div>
+<div class="qa"><div class="q">Secrets in Kubernetes?</div><div class="a">"ConfigMaps for config and Secrets as env vars or files, but for real secrets I use the Key Vault CSI driver with workload identity."</div></div>
+</div>
+<h3 class="quiz-title">&#127919; Quick quiz</h3>
+<div class="qa"><div class="q">Your DB goes down. With a liveness probe that checks the DB, what happens?</div><div class="a">All pods fail liveness, Kubernetes restarts them repeatedly (crash loop) and the app can't recover even when the DB returns quickly. Put DB checks in readiness instead.</div></div>
+<div class="qa"><div class="q">Which object runs one pod per node for log shipping?</div><div class="a">DaemonSet.</div></div>
+</section>
+
+<section class="topic" data-title="Scaling">
+<h2>Scaling: more cooks or a bigger kitchen?</h2>
+<div class="grid">
+<div class="card"><span class="emoji">&#10133;</span><h4>Horizontal (scale out)</h4>Add more instances/pods. Needs <b>stateless</b> apps. Near-unlimited and resilient.</div>
+<div class="card"><span class="emoji">&#11014;&#65039;</span><h4>Vertical (scale up)</h4>Bigger machine (more CPU/RAM). Simple but limited, often needs a restart.</div>
+</div>
+<ul>
+<li><b>Managing state with horizontal scaling:</b> externalise it. Session/cache in Redis, files in Blob/S3, data in the DB, JWT for identity. Avoid in-memory sessions (sticky sessions only as a last resort).</li>
+<li><b>Azure Functions scaling:</b> horizontal, event-driven (scale controller adds instances per trigger load up to the plan max: e.g. 200 on Windows Consumption, lower on Linux Consumption; Flex scales per function; Premium keeps pre-warmed instances). Cap with <code>functionAppScaleLimit</code> to protect downstream systems.</li>
+</ul>
+<div class="box trap"><b>&#129704; RAM vs CPU starvation</b>Look at metrics. High CPU with low memory = CPU-bound. High memory / GC / paging / OOM restarts = memory-bound. Use <code>dotnet-counters</code>, App Service metrics, <code>kubectl top</code>, then scale the constrained resource or fix the code.</div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Scaling</h3>
+<div class="qa"><div class="q">Horizontal vs vertical scaling?</div><div class="a">"Horizontal adds instances and needs stateless apps. Vertical adds CPU or RAM to one machine: simple but capped and often needs a restart."</div></div>
+<div class="qa"><div class="q">How do you scale a stateful app horizontally?</div><div class="a">"Externalise the state: Redis for session and cache, Blob/S3 for files, the DB for data, JWT for identity."</div></div>
+<div class="qa"><div class="q">How do you tell if you're CPU- or memory-bound?</div><div class="a">"Check metrics: high CPU with low memory is CPU-bound; high memory, GC pressure or OOM restarts is memory-bound. Then scale that resource or fix the code."</div></div>
+</div>
+</section>
+
+<div class="footer-nav"><a href="02-aws-services.html">&larr; AWS</a><a href="04-cicd-git-devops.html">Next: CI/CD, Git, DevOps &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>
