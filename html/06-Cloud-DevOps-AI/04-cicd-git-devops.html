@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CI/CD, Git and DevOps - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="06-cicd">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Cloud / DevOps / AI home</a>
+  <h1>&#128295; CI/CD, Git, DevOps</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128295; CI/CD, Git, Code Quality, Deployment, IaC</h1>
+  <p>The factory assembly line that takes code from your laptop to production safely and automatically.</p>
+  <div class="chips"><span class="chip">6 topics</span><span class="chip">Pipeline YAML</span><span class="chip">Git cheat-sheet</span><span class="chip">Deployment strategies</span></div>
+</div>
+
+<section class="topic" data-title="CI vs CD vs CD + pipelines">
+<h2>CI vs Continuous Delivery vs Continuous Deployment</h2>
+<div class="box story"><b>&#127981; Factory story</b>CI is the quality inspector on the assembly line: every part (commit) is checked the moment it arrives. Continuous Delivery means a finished car is always ready to ship, but a manager presses the "ship" button. Continuous Deployment means it ships automatically, no button.</div>
+<div class="grid">
+<div class="card"><span class="emoji">&#129514;</span><h4>Continuous Integration</h4>Every push/PR is automatically <b>built and tested</b> (unit tests, static analysis). Find integration bugs early.</div>
+<div class="card"><span class="emoji">&#128230;</span><h4>Continuous Delivery</h4>Every change passing CI is <b>deployable</b>. Production release is a <b>manual approval</b> away.</div>
+<div class="card"><span class="emoji">&#128640;</span><h4>Continuous Deployment</h4>Every passing change goes to production <b>automatically</b>, no manual gate.</div>
+</div>
+
+<h3>"Explain your CI/CD process" (.NET + React)</h3>
+<div class="flow"><span class="n">1 Feature branch + PR</span><span class="ar">&rarr;</span><span class="n">2 CI build</span><span class="ar">&rarr;</span><span class="n">3 CD stages</span><span class="ar">&rarr;</span><span class="n">4 DB</span><span class="ar">&rarr;</span><span class="n">5 Infra</span><span class="ar">&rarr;</span><span class="n good">6 Secrets</span></div>
+<ol>
+<li><b>PR + branch policy:</b> build validation, required reviewers, linked work item.</li>
+<li><b>CI:</b> restore &rarr; build &rarr; unit tests with coverage &rarr; <b>SonarQube/SonarCloud</b> + <b>quality gate</b> &rarr; security scans (dependencies, secrets, containers) &rarr; <code>dotnet publish</code> / <code>npm run build</code> &rarr; Docker build &amp; push to ACR (tag = version/commit SHA) &rarr; publish artifacts.</li>
+<li><b>CD:</b> Dev (automatic) &rarr; integration/smoke tests &rarr; QA/UAT (approval) &rarr; Staging slot &rarr; Production (approval, window) via <b>slot swap</b>/blue-green/canary &rarr; post-deploy <b>health checks</b> &rarr; monitor App Insights; automatic rollback on failure.</li>
+<li><b>Database:</b> EF migration bundle / DACPAC in the release with a backup and reviewed script.</li>
+<li><b>Infrastructure:</b> Bicep/Terraform applied by the pipeline (plan &rarr; approve &rarr; apply).</li>
+<li><b>Secrets:</b> variable groups linked to Key Vault / GitHub secrets / OIDC federated credentials. Never in YAML.</li>
+</ol>
+
+<h3>Azure DevOps multi-stage YAML</h3>
+<pre data-lang="YAML - read only"><code>trigger: { branches: { include: [ main ] } }
+pool: { vmImage: ubuntu-latest }
+variables: { buildConfiguration: Release }
+
+stages:
+- stage: Build
+  jobs:
+  - job: Build
+    steps:
+    - task: UseDotNet@2
+      inputs: { packageType: sdk, version: 8.0.x }
+    - script: dotnet restore
+    - script: dotnet build --configuration $(buildConfiguration) --no-restore
+    - script: dotnet test --configuration $(buildConfiguration) --no-build --collect:"XPlat Code Coverage"
+    - task: PublishCodeCoverageResults@2
+      inputs: { summaryFileLocation: '$(Agent.TempDirectory)/**/coverage.cobertura.xml' }
+    - script: dotnet publish src/OrdersApi -c $(buildConfiguration) -o $(Build.ArtifactStagingDirectory)
+    - publish: $(Build.ArtifactStagingDirectory)
+      artifact: api
+
+- stage: DeployProd
+  dependsOn: Build
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  jobs:
+  - deployment: Deploy
+    environment: production            # approvals and checks configured on the environment
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureWebApp@1
+            inputs:
+              azureSubscription: 'prod-service-connection'
+              appName: 'orders-api-prod'
+              deployToSlotOrASE: true
+              slotName: staging
+              package: '$(Pipeline.Workspace)/api'
+          - task: AzureAppServiceManage@0
+            inputs: { azureSubscription: 'prod-service-connection', Action: 'Swap Slots', WebAppName: 'orders-api-prod', SourceSlot: staging }</code></pre>
+<table>
+<tr><th>YAML pipelines</th><th>Classic pipelines</th></tr>
+<tr><td>Pipeline as code: versioned with the app, reviewed in PRs, reusable templates, multi-stage. <b>Preferred.</b></td><td>UI-designed build + release definitions (older, not versioned in Git). Build definition: agent pool, tasks, triggers, artifacts. Release definition: artifacts, stages, approvals.</td></tr>
+</table>
+<h3>Agents</h3>
+<ul>
+<li><b>Microsoft-hosted:</b> clean VM per run.</li>
+<li><b>Self-hosted:</b> your VM/VMSS; needed for private networks, special tools, caching. "Configure a VM for Azure DevOps pipelines": install the agent, register to an agent pool with a PAT/service principal, or use VM Scale Set agents.</li>
+<li><b>GitHub Actions</b> equivalent: <code>.github/workflows/*.yml</code>, jobs/steps, <code>azure/login</code> with OIDC, environments with protection rules.</li>
+<li>Other tools: Jenkins (Jenkinsfile), TeamCity + <b>Octopus Deploy</b>, GitLab CI.</li>
+</ul>
+<div class="box warn"><b>Issues you can mention (and the fixes)</b>
+<table>
+<tr><th>Issue</th><th>Fix</th></tr>
+<tr><td>Flaky tests</td><td>Quarantine + fix</td></tr>
+<tr><td>NuGet/npm restore failures</td><td>Caching, feed auth</td></tr>
+<tr><td>Expired service connection secrets</td><td>Workload identity federation</td></tr>
+<tr><td>Agent disk full</td><td>Clean up / bigger or ephemeral agents</td></tr>
+<tr><td>Slot swap fails on warm-up</td><td>Health-check path + <code>applicationInitialization</code></td></tr>
+<tr><td>Migrations failing</td><td>Idempotent scripts</td></tr>
+<tr><td>Environment config drift</td><td>IaC</td></tr>
+</table></div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: CI/CD</h3>
+<div class="qa"><div class="q">CI vs Continuous Delivery vs Continuous Deployment?</div><div class="a">"CI builds and tests every push. Continuous Delivery keeps every passing change deployable with a manual approval to release. Continuous Deployment releases every passing change automatically."</div></div>
+<div class="qa"><div class="q">Walk me through your pipeline.</div><div class="a">"PR with build validation and reviewers. CI restores, builds, runs tests with coverage and Sonar quality gate, scans, publishes, builds and pushes an image tagged with the commit. CD deploys to Dev automatically, then QA and Prod with approvals using slot swap, with smoke tests and rollback. Secrets from Key Vault, infra by Bicep or Terraform, DB by migration bundle."</div></div>
+<div class="qa"><div class="q">YAML vs Classic?</div><div class="a">"YAML is pipeline as code: versioned, reviewable, templated, multi-stage. Classic is UI-defined and not in Git. I prefer YAML."</div></div>
+<div class="qa"><div class="q">Hosted vs self-hosted agents?</div><div class="a">"Hosted gives a clean VM per run. Self-hosted is for private networks, special tooling or caching."</div></div>
+</div>
+</section>
+
+<section class="topic" data-title="Code quality: SonarQube">
+<h2>Code quality: SonarQube and static analysis</h2>
+<div class="box story"><b>&#128373;&#65039; Story</b>SonarQube is a tireless code reviewer that reads every PR without getting bored and never lets low-quality code through the door.</div>
+<ul>
+<li><b>SonarQube / SonarCloud</b> finds <b>bugs</b>, <b>vulnerabilities</b>, <b>security hotspots</b>, <b>code smells</b>, duplications, coverage (from test reports), cognitive complexity. Ratings A to E.</li>
+<li><b>Quality Gate</b> = pass/fail conditions, e.g. new code: coverage &ge; 80%, no new bugs/vulnerabilities, duplication &lt; 3%.</li>
+<li><b>CI integration:</b> Sonar prepare task &rarr; build &rarr; test with coverage &rarr; analyse &rarr; publish quality gate result. Make the gate a <b>required status check</b> on PRs so failing code cannot merge.</li>
+</ul>
+<div class="box trap"><b>&#129704; "Does SonarQube suggest compile-time coding guidelines?"</b>It analyses source statically, not at compile time. For <b>compile-time</b> rules use Roslyn analyzers / <code>.editorconfig</code> / <code>TreatWarningsAsErrors</code>. <b>SonarLint</b> gives feedback in the IDE while coding.</div>
+<h3>Typical Sonar suggestions</h3>
+<p>Unused variables/parameters, empty catch, <code>async void</code>, disposables not disposed, high cognitive complexity, duplicated blocks, hard-coded credentials, SQL injection risks, missing <code>ConfigureAwait</code>, <code>Task.Result</code> usage, magic numbers.</p>
+<table>
+<tr><th>Static analysis</th><th>Dynamic analysis</th></tr>
+<tr><td>Examines code without running it (Sonar, Roslyn analyzers, StyleCop, CodeQL)</td><td>Examines while running (profilers, DAST)</td></tr>
+</table>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Code quality</h3>
+<div class="qa"><div class="q">What does SonarQube measure and how do you use it?</div><div class="a">"Bugs, vulnerabilities, hotspots, code smells, duplication, coverage and complexity, rated A to E. I run it in CI and make the Quality Gate a required PR check so bad code can't merge."</div></div>
+<div class="qa"><div class="q">Static vs dynamic analysis?</div><div class="a">"Static inspects code without running it (Sonar, Roslyn, CodeQL). Dynamic observes the running app (profilers, DAST)."</div></div>
+</div>
+</section>
+
+<section class="topic" data-title="Git and branching strategies">
+<h2>Git and branching strategies</h2>
+<div class="box story"><b>&#127795; Story</b>Git is a time machine plus parallel universes. Branches are parallel universes; merging is bringing them back together.</div>
+<h3>Branching strategies (asked often)</h3>
+<table>
+<tr><th>Strategy</th><th>How</th><th>Best for</th></tr>
+<tr><td><b>GitFlow</b></td><td><code>main</code> (prod), <code>develop</code> (integration), <code>feature/*</code>, <code>release/*</code> (stabilise), <code>hotfix/*</code> (from main, merged back to main and develop)</td><td>Scheduled releases, multiple supported versions. Heavier.</td></tr>
+<tr><td><b>GitHub Flow</b></td><td>Short-lived <code>feature/*</code> off <code>main</code> &rarr; PR &rarr; merge &rarr; deploy</td><td>Simple, continuous delivery</td></tr>
+<tr><td><b>Trunk-based</b></td><td>Everyone integrates to <code>main</code> at least daily, very short-lived branches + <b>feature flags</b></td><td>Strong CI maturity</td></tr>
+<tr><td><b>Release branching</b></td><td>Cut <code>release/1.4</code> for stabilisation/hotfixes while main moves on</td><td>Parallel versions</td></tr>
+</table>
+<p><b>Versions deployed to Azure:</b> tag releases (<code>v1.4.0</code>, semantic versioning), pipeline build number, image tags = version/commit SHA, release notes from PRs.</p>
+<h3>Commands and concepts</h3>
+<table>
+<tr><th>Concept</th><th>Meaning</th></tr>
+<tr><td><code>git merge</code></td><td>Combines branches with a <b>merge commit</b> (preserves history as it happened)</td></tr>
+<tr><td><code>git rebase</code></td><td>Re-applies your commits on top of another branch: <b>linear history</b>; rewrites hashes. Don't rebase shared/pushed branches.</td></tr>
+<tr><td><code>git cherry-pick &lt;sha&gt;</code></td><td>Apply one specific commit <b>without merging</b> the whole branch (hotfix to a release branch)</td></tr>
+<tr><td><code>git revert &lt;sha&gt;</code></td><td>New commit that undoes a commit. Safe for shared history; this is "rollback" in Git.</td></tr>
+<tr><td><code>git reset</code></td><td>Move the branch pointer (soft/mixed/hard); rewrites local history</td></tr>
+<tr><td><code>git stash</code></td><td>Temporarily shelve uncommitted changes</td></tr>
+<tr><td>Squash merge</td><td>Combine a PR's commits into one on merge</td></tr>
+<tr><td><code>fetch</code> vs <code>pull</code></td><td>fetch downloads; pull = fetch + merge (or rebase)</td></tr>
+<tr><td>Merge conflict</td><td>Same lines changed on both sides: resolve manually, test, commit</td></tr>
+</table>
+<ul>
+<li><b>How often to merge release &harr; development?</b> Merge main/develop into long-lived branches daily to keep conflicts small; merge hotfixes back immediately.</li>
+<li><b>Where is code stored?</b> Azure Repos / GitHub / GitLab / Bitbucket, with branch protection, required reviews, CODEOWNERS.</li>
+</ul>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Git</h3>
+<div class="qa"><div class="q">Merge vs rebase?</div><div class="a">"Merge creates a merge commit and preserves true history. Rebase replays my commits on top of another branch for a linear history but rewrites hashes, so I never rebase shared branches."</div></div>
+<div class="qa"><div class="q">Revert vs reset?</div><div class="a">"Revert adds a new commit that undoes a change and is safe on shared branches. Reset moves the branch pointer and rewrites local history."</div></div>
+<div class="qa"><div class="q">What is cherry-pick?</div><div class="a">"Applies a single commit to the current branch without merging the rest, e.g. a hotfix onto a release branch."</div></div>
+<div class="qa"><div class="q">Which branching strategy do you use?</div><div class="a">"GitFlow for scheduled releases with several supported versions; GitHub Flow or trunk-based with feature flags when the CI/CD maturity allows continuous delivery."</div></div>
+</div>
+<h3 class="quiz-title">&#127919; Quick quiz</h3>
+<div class="qa"><div class="q">A bad commit is already on shared <code>main</code>. How do you undo it?</div><div class="a"><code>git revert &lt;sha&gt;</code>, which adds an undo commit. Don't reset/force-push shared history.</div></div>
+</section>
+
+<section class="topic" data-title="Deployment strategies, zero downtime">
+<h2>Deployment strategies and zero downtime</h2>
+<table>
+<tr><th>Strategy</th><th>How</th><th>Pros / cons</th></tr>
+<tr><td><b>Rolling</b></td><td>Replace instances gradually (K8s default)</td><td>No extra infra; mixed versions during rollout</td></tr>
+<tr><td><b>Blue-green</b></td><td>Two identical environments; deploy to idle, test, switch traffic (DNS/LB/<b>slot swap</b>)</td><td>Instant rollback; double resources</td></tr>
+<tr><td><b>Canary</b></td><td>Small % of traffic to new version, grow while watching metrics</td><td>Limits blast radius; needs traffic splitting + monitoring</td></tr>
+<tr><td><b>Feature flags</b></td><td>Deploy code dark, enable per user/percentage at runtime (Azure App Configuration, LaunchDarkly)</td><td>Decouples deploy from release; flag debt</td></tr>
+<tr><td><b>Recreate</b></td><td>Stop old, start new</td><td>Simple; downtime</td></tr>
+<tr><td><b>A/B testing</b></td><td>Route user segments to variants to measure behaviour</td><td>Product experimentation</td></tr>
+</table>
+<div class="flow"><span class="n alt">Blue (live v1)</span><span class="lbl">+</span><span class="n">Green (v2 deployed, tested)</span><span class="ar">&rarr; switch &rarr;</span><span class="n good">Green live; Blue = instant rollback</span></div>
+<h3>Zero downtime on Azure</h3>
+<ul>
+<li>App Service <b>deployment slots</b> (staging, warm up, swap; swap back to roll back)</li>
+<li>Container Apps revisions with traffic splitting</li>
+<li>AKS rolling updates with readiness probes + <code>maxUnavailable: 0</code></li>
+<li>Front Door for multi-region</li>
+<li><b>Backward-compatible DB migrations (expand/contract)</b> so old and new versions work during the switch</li>
+<li>Drain connections; health checks</li>
+</ul>
+<p><b>Rollback in microservices:</b> redeploy previous image tag / Helm release (<code>helm rollback</code>, <code>kubectl rollout undo</code>), swap slots back, feature-flag off. DB changes must be backward compatible (roll forward for schema); sagas compensate business transactions. <b>Deploying multiple microservices:</b> independent pipelines per service, versioned contracts, Helm/GitOps, order respecting dependencies (or tolerant services), canary per service.</p>
+<div class="box tip"><b>First production deployment of a .NET app: checklist</b>
+<ol><li>Environments and IaC ready</li><li>Config per environment (Key Vault, app settings), <code>ASPNETCORE_ENVIRONMENT=Production</code></li><li>HTTPS, custom domain, certificates</li><li>DB migrated + backup</li><li>Logging/App Insights, alerts, health checks, scaling rules</li><li>Security review (CORS, auth, secrets)</li><li>Smoke tests, rollback plan, stakeholder communication</li></ol></div>
+<div class="box warn"><b>&#128293; Hotfix for a high-priority production issue</b>
+<div class="flow"><span class="n">hotfix/* from prod tag/main</span><span class="ar">&rarr;</span><span class="n">Minimal fix + test</span><span class="ar">&rarr;</span><span class="n">Fast-track PR review</span><span class="ar">&rarr;</span><span class="n">Staging verify</span><span class="ar">&rarr;</span><span class="n">Prod (slot swap)</span><span class="ar">&rarr;</span><span class="n good">Monitor, merge back to develop/main, RCA</span></div></div>
+<ul>
+<li><b>Health checks after deployment:</b> automated smoke tests on <code>/health</code> and key endpoints, App Service Health Check, synthetic availability tests, watch error rates/latency for the first minutes, automated rollback if thresholds breach.</li>
+<li><b>Big release with infra changes:</b> IaC with <code>what-if</code>/<code>terraform plan</code> reviewed, deploy to prod-like staging first, feature flags, release checklist and runbook, backups, canary/blue-green, monitoring and on-call during the window, rehearsed rollback.</li>
+</ul>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Deployment</h3>
+<div class="qa"><div class="q">Blue-green vs canary vs rolling?</div><div class="a">"Rolling replaces instances gradually. Blue-green keeps two environments and switches traffic for instant rollback. Canary sends a small share of traffic to the new version and grows it while watching metrics."</div></div>
+<div class="qa"><div class="q">How do you get zero downtime?</div><div class="a">"Slots with warm-up and swap, or rolling updates with readiness probes, plus backward-compatible expand/contract DB migrations."</div></div>
+<div class="qa"><div class="q">How do you roll back?</div><div class="a">"Swap slots back, redeploy the previous image or Helm release, or turn off the feature flag. Schema changes are backward compatible; sagas compensate business transactions."</div></div>
+<div class="qa"><div class="q">Hotfix process?</div><div class="a">"Branch from the production tag, make a minimal fix with a test, fast-track review, verify in staging, deploy via swap, monitor, merge back, then RCA."</div></div>
+</div>
+</section>
+
+<section class="topic" data-title="Infrastructure as Code">
+<h2>Infrastructure as Code (IaC)</h2>
+<div class="box story"><b>&#129521; Story</b>Instead of clicking through the portal to build a server (and forgetting what you clicked), you write a recipe. Run it ten times, get ten identical environments.</div>
+<div class="grid">
+<div class="card"><h4>ARM templates</h4>JSON, Azure-native, verbose.</div>
+<div class="card"><h4>Bicep</h4>Azure DSL that compiles to ARM. Readable, day-zero support for new Azure features.</div>
+<div class="card"><h4>Terraform</h4>HashiCorp HCL, <b>multi-cloud</b>, <b>state file</b> tracks real resources, <code>plan</code>/<code>apply</code>, large provider ecosystem.</div>
+<div class="card"><h4>Pulumi</h4>IaC in C#/TypeScript.</div>
+</div>
+<p><b>Benefits:</b> repeatable environments, version control + reviews, no config drift, disaster recovery (recreate), parallel environments.</p>
+<pre data-lang="Bicep - read only"><code>param location string = resourceGroup().location
+param appName string
+resource plan 'Microsoft.Web/serverfarms@2023-01-01' = {
+  name: '${appName}-plan'
+  location: location
+  sku: { name: 'P1v3' }
+  kind: 'linux'
+  properties: { reserved: true }
+}
+resource app 'Microsoft.Web/sites@2023-01-01' = {
+  name: appName
+  location: location
+  identity: { type: 'SystemAssigned' }                       // managed identity for Key Vault/SQL access
+  properties: {
+    serverFarmId: plan.id
+    httpsOnly: true
+    siteConfig: { linuxFxVersion: 'DOTNETCORE|8.0', healthCheckPath: '/health' }
+  }
+}</code></pre>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: IaC</h3>
+<div class="qa"><div class="q">Why IaC? Bicep vs Terraform?</div><div class="a">"IaC gives repeatable, reviewed, versioned environments with no drift and easy disaster recovery. Bicep is Azure-native and compiles to ARM with day-zero feature support. Terraform is multi-cloud with a state file and plan/apply."</div></div>
+</div>
+</section>
+
+<section class="topic" data-title="Release management and SDLC">
+<h2>Release management and SDLC</h2>
+<ul>
+<li><b>SDLC beyond coding:</b> requirements/refinement, design (HLD/LLD), estimation, coding, code review, testing (unit/integration/QA/UAT), documentation, deployment, monitoring, maintenance/support.</li>
+<li><b>Release management:</b> plan scope/versions, release branches/tags, change approvals (CAB), release notes, deployment windows, go/no-go checklist, rollback plan, post-release verification and communication.</li>
+<li><b>Automated build:</b> every commit triggers a pipeline that builds, tests, analyses and packages without manual steps.</li>
+<li><b>Environments:</b> Dev &rarr; QA &rarr; UAT &rarr; Staging &rarr; Production. Promote the <b>same artifact</b> through all of them (build once, deploy many) with environment-specific config.</li>
+<li><b><code>dotnet publish</code> output:</b> the compiled app + dependencies ready to deploy.</li>
+<li><b>Shell/batch scripting:</b> deployment scripts (PowerShell/Bash), log cleanup, health checks, DB backups. In Bash, <code>set -x</code> prints each command before execution.</li>
+</ul>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Release management</h3>
+<div class="qa"><div class="q">What does release management involve?</div><div class="a">"Scope and versioning, release branches or tags, approvals, notes, a go/no-go checklist, deployment windows, a rollback plan, and post-release verification and communication."</div></div>
+<div class="qa"><div class="q">Why build once, deploy many?</div><div class="a">"The same tested artifact is promoted through all environments with only config changing, so what was tested is what ships."</div></div>
+</div>
+</section>
+
+<div class="footer-nav"><a href="03-docker-kubernetes.html">&larr; Docker and K8s</a><a href="05-messaging-brokers.html">Next: Messaging brokers &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

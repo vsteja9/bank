@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure Services - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="06-azure">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Cloud / DevOps / AI home</a>
+  <h1>&#9729;&#65039; Azure Services</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#9729;&#65039; Azure Services for .NET Developers</h1>
+  <p>Think of Azure as a giant city: restaurants (compute), post offices (messaging), warehouses (storage), vaults (secrets) and security guards (APIM). Let's take the tour.</p>
+  <div class="chips"><span class="chip">13 topics</span><span class="chip">Stories + diagrams</span><span class="chip">30-second answers</span><span class="chip">Click any &#10067; to reveal</span></div>
+</div>
+
+<!-- 1 -->
+<section class="topic" data-title="Compute: App Service, Functions, AKS...">
+<h2>Compute: where does your code live?</h2>
+<div class="box story"><b>&#127869;&#65039; The restaurant story</b>You are opening a restaurant. A VM is renting an empty building. App Service is renting a fully equipped kitchen. Functions is a food truck that appears only when someone orders. Container Apps is a franchise kit. AKS is running a chain of 200 restaurants with a head office.</div>
+<div class="grid">
+  <div class="card"><span class="emoji">&#127970;</span><h4>Virtual Machine (IaaS)</h4>Full OS control, legacy software, lift-and-shift. You patch and scale it.</div>
+  <div class="card"><span class="emoji">&#127859;</span><h4>App Service (PaaS)</h4>Managed hosting for web apps/APIs. Slots, autoscale, custom domains/TLS, VNet integration.<small>Typical ASP.NET Core API</small></div>
+  <div class="card"><span class="emoji">&#128666;</span><h4>Azure Functions</h4>Serverless, event-driven, pay per execution. Great for queues, blobs, timers, spiky load.</div>
+  <div class="card"><span class="emoji">&#128230;</span><h4>Container Apps</h4>Serverless containers on Kubernetes (KEDA scaling, Dapr) without managing the cluster.</div>
+  <div class="card"><span class="emoji">&#9784;&#65039;</span><h4>AKS</h4>Managed Kubernetes. Many microservices, full K8s control, portability.</div>
+  <div class="card"><span class="emoji">&#9881;&#65039;</span><h4>WebJobs</h4>Background jobs running inside an App Service, next to the web app.</div>
+  <div class="card"><span class="emoji">&#129518;</span><h4>Azure Batch</h4>Large-scale parallel/HPC jobs on pools of VMs: rendering, simulations.</div>
+</div>
+
+<h3>Comparisons that get asked</h3>
+<table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>App Service vs VM</td><td>App Service = PaaS (no OS patching, built-in scaling/slots/TLS). VM = IaaS (you manage OS, patches, scaling).</td></tr>
+<tr><td>AKS vs App Service</td><td>AKS for many services needing orchestration, sidecars, custom networking, portability (needs K8s expertise). App Service for simpler hosting with less ops.</td></tr>
+<tr><td>Functions vs App Service API</td><td>Functions: event-driven, short, independent units, bursty load, pay-per-use. App Service: full API with many endpoints, steady traffic, long requests, middleware pipeline.</td></tr>
+</table>
+<div class="box trap"><b>&#129704; Trap: "Why App Service if we already have APIM?"</b>APIM is a <i>gateway</i> (the receptionist and security guard); it does not run your code. App Service <i>hosts</i> the API behind it.</div>
+
+<h3>App Service plan tiers</h3>
+<div class="flow"><span class="n alt">Free/Shared (dev)</span><span class="ar">&rarr;</span><span class="n alt">Basic</span><span class="ar">&rarr;</span><span class="n">Standard (slots, autoscale)</span><span class="ar">&rarr;</span><span class="n">Premium v3 (more power, VNet)</span><span class="ar">&rarr;</span><span class="n good">Isolated (App Service Environment)</span></div>
+
+<h3>App Service configuration</h3>
+<ul>
+<li><b>Application settings</b>: become environment variables, override <code>appsettings.json</code>, can be Key Vault references.</li>
+<li><b>Connection strings</b>: separate section.</li>
+<li><b>General settings</b>: stack, always-on, ARR affinity, HTTPS only.</li>
+<li>Deploy via CI/CD (zip deploy or container).</li>
+</ul>
+
+<h3>Deployment slots: the rehearsal stage</h3>
+<div class="flow"><span class="n alt">Deploy v2 to Staging slot</span><span class="ar">&rarr;</span><span class="n alt">Warm up + test</span><span class="ar">&rarr;</span><span class="n">SWAP</span><span class="ar">&rarr;</span><span class="n good">Production now runs v2 (zero downtime)</span></div>
+<p>Broken? Swap back in seconds. That is also your rollback.</p>
+
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Compute</h3>
+<div class="qa"><div class="q">App Service vs VM vs AKS?</div><div class="a">"App Service is PaaS: Azure handles OS, patching, scaling, slots and TLS. VMs are IaaS for full control or legacy. AKS is for many containerised microservices that need orchestration. I choose the least operational burden that meets the need."</div></div>
+<div class="qa"><div class="q">Function or App Service for an API?</div><div class="a">"Function for event-driven, short, bursty, pay-per-use work. App Service for a full API with many endpoints, steady traffic and the full middleware pipeline."</div></div>
+<div class="qa"><div class="q">How do you get zero-downtime releases on App Service?</div><div class="a">"Deployment slots: deploy to staging, warm up and test, then swap. If something is wrong I swap back."</div></div>
+<div class="qa"><div class="q">Why App Service if we have APIM?</div><div class="a">"APIM is a gateway and does not host code. App Service runs the API behind it."</div></div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="topic" data-title="Azure Functions (+ Durable)">
+<h2>Azure Functions: the food truck</h2>
+<p>A function has <b>exactly one trigger</b> (what wakes it up) and optional <b>bindings</b> (declarative input/output plumbing, no SDK boilerplate).</p>
+<div class="grid">
+  <div class="card"><span class="emoji">&#127760;</span><h4>HTTP</h4>A small API endpoint.</div>
+  <div class="card"><span class="emoji">&#9200;</span><h4>Timer</h4>CRON: "archive old orders at 2 AM".</div>
+  <div class="card"><span class="emoji">&#128236;</span><h4>Queue / Service Bus</h4>"A new order arrived, process it."</div>
+  <div class="card"><span class="emoji">&#128193;</span><h4>Blob / Event Grid</h4>"A file landed, scan it and notify."</div>
+  <div class="card"><span class="emoji">&#128260;</span><h4>Event Hubs / Cosmos DB</h4>Streams and change feed.</div>
+  <div class="card"><span class="emoji">&#128268;</span><h4>SQL, Kafka, RabbitMQ</h4>More triggers.</div>
+</div>
+<pre data-lang="C# (isolated worker, .NET 8) - read only"><code>public class OrderFunctions
+{
+    private readonly ILogger&lt;OrderFunctions&gt; _logger;
+    private readonly IOrderService _orders;                 // DI works (register in Program.cs)
+    public OrderFunctions(ILogger&lt;OrderFunctions&gt; logger, IOrderService orders) =&gt; (_logger, _orders) = (logger, orders);
+
+    [Function("ProcessOrder")]
+    [ServiceBusOutput("order-confirmations", Connection = "ServiceBus")]   // output binding: return value goes to a queue
+    public async Task&lt;string&gt; Run(
+        [ServiceBusTrigger("orders", Connection = "ServiceBus")] OrderMessage message)   // trigger
+    {
+        _logger.LogInformation("Processing order {OrderId}", message.OrderId);
+        await _orders.ProcessAsync(message);
+        return JsonSerializer.Serialize(new { message.OrderId, Status = "Processed" });
+    }
+
+    [Function("NightlyCleanup")]
+    public Task Cleanup([TimerTrigger("0 0 2 * * *")] TimerInfo timer) =&gt; _orders.ArchiveOldAsync();   // 02:00 daily
+
+    [Function("GetOrder")]
+    public async Task&lt;IActionResult&gt; Get([HttpTrigger(AuthorizationLevel.Function, "get", Route = "orders/{id}")] HttpRequest req, int id)
+        =&gt; await _orders.GetAsync(id) is { } o ? new OkObjectResult(o) : new NotFoundResult();
+}</code></pre>
+
+<h3>In-process vs isolated worker</h3>
+<table>
+<tr><th></th><th>In-process</th><th>Isolated worker</th></tr>
+<tr><td>Runs</td><td>Inside the Functions host, same .NET version as host</td><td>Separate process, any .NET version</td></tr>
+<tr><td>Status</td><td>Support ended <b>10 Nov 2026</b></td><td>Use for all new work: normal <code>Program.cs</code>, DI, middleware</td></tr>
+</table>
+
+<h3>Hosting plans and timeouts</h3>
+<table>
+<tr><th>Plan</th><th>Personality</th><th>Timeout</th></tr>
+<tr><td>Consumption</td><td>Scales to zero, cheapest, <b>cold starts</b></td><td>Default 5 min, max 10</td></tr>
+<tr><td>Flex Consumption</td><td>Newer serverless: VNet support, faster scaling</td><td>-</td></tr>
+<tr><td>Premium</td><td>Pre-warmed instances (no cold start), VNet</td><td>Default 30 min, can be unbounded</td></tr>
+<tr><td>Dedicated</td><td>Runs on an App Service plan</td><td>-</td></tr>
+</table>
+<div class="box warn"><b>Gotcha</b>An HTTP-triggered function must respond within about <b>230 seconds</b> (load balancer idle timeout) on any plan. For longer work use an async pattern or Durable Functions.</div>
+
+<h3>Scaling</h3>
+<ul>
+<li>The event-driven scale controller adds instances based on queue length / events.</li>
+<li><code>host.json</code> controls concurrency: Service Bus <code>maxConcurrentCalls</code>, queue <code>batchSize</code>.</li>
+<li><code>functionAppScaleLimit</code> caps instances to protect downstream systems.</li>
+</ul>
+
+<h3>Durable Functions: a food truck with a memory</h3>
+<p>Normal function = stateless single execution. Durable = <b>orchestrator + activity functions</b>, state checkpointed in storage, can run for days, with retries.</p>
+<table>
+<tr><th>Pattern</th><th>Story</th></tr>
+<tr><td>Function chaining</td><td>Validate, then charge, then ship (in sequence)</td></tr>
+<tr><td>Fan-out / fan-in</td><td>Resize 100 images in parallel, wait for all</td></tr>
+<tr><td>Async HTTP API</td><td>"Job started, poll this status URL." This is <i>how a function notifies completion</i>.</td></tr>
+<tr><td>Monitor</td><td>Poll until a condition is met</td></tr>
+<tr><td>Human interaction</td><td>Wait 3 days for approval (external event + timeout)</td></tr>
+<tr><td>Aggregator</td><td>Durable entities accumulate state</td></tr>
+</table>
+
+<h3>Security</h3>
+<ul>
+<li>Function keys / <code>AuthorizationLevel</code>; <b>Entra ID authentication</b> (Easy Auth); APIM in front.</li>
+<li><b>Managed identity</b> for outbound connections (no connection strings).</li>
+<li>Private endpoints / VNet integration, IP restrictions, Key Vault references.</li>
+<li><b>Inside a VNet vs outside:</b> inside it reaches private resources (private endpoints, on-prem via VPN) and outbound traffic can use a NAT gateway with a static IP. Outside it only reaches public endpoints.</li>
+</ul>
+
+<h3>Errors, retries, logging</h3>
+<div class="flow"><span class="n">Message delivered</span><span class="ar">&rarr;</span><span class="n bad">Function throws</span><span class="ar">&rarr;</span><span class="n alt">Retry (up to maxDeliveryCount)</span><span class="ar">&rarr;</span><span class="n bad">Dead-letter queue</span></div>
+<ul>
+<li><code>[ExponentialBackoffRetry]</code> for supported triggers; make processing <b>idempotent</b>; handle poison messages; global middleware for logging; multi-region + Front Door for HTTP failover.</li>
+<li>Logging: <code>ILogger</code> goes to Application Insights. Service Bus to Function logs are correlated by the operation ID / trace context (diagnostic ID) carried in message properties, so App Insights shows one end-to-end transaction.</li>
+</ul>
+
+<h3>Scenario questions</h3>
+<ul>
+<li><b>Upload a blob every 2 seconds?</b> A timer <code>*/2 * * * * *</code> works for simple cases, but better: the producer writes directly, or use a long-running worker/WebJob.</li>
+<li><b>Blob created at 1 AM must notify stakeholders and store data?</b> Blob trigger / Event Grid <code>BlobCreated</code> &rarr; Function &rarr; send email (Logic App / Communication Services / SendGrid) and write to target storage.</li>
+</ul>
+
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Functions</h3>
+<div class="qa"><div class="q">Trigger vs binding?</div><div class="a">"A trigger starts the function (exactly one). Bindings are declarative inputs and outputs, like writing to a queue or blob, without SDK code."</div></div>
+<div class="qa"><div class="q">Normal vs Durable function?</div><div class="a">"Normal is stateless and single-shot. Durable is a stateful orchestration, checkpointed, long-running, with retries and patterns like chaining, fan-out/fan-in, async HTTP and human interaction."</div></div>
+<div class="qa"><div class="q">In-process vs isolated?</div><div class="a">"In-process ran in the host, tied to its .NET version, and support ended in Nov 2026. Isolated runs in its own process with any .NET version and normal Program.cs, DI and middleware. New work uses isolated."</div></div>
+<div class="qa"><div class="q">Consumption vs Premium?</div><div class="a">"Consumption scales to zero but has cold starts and a 5 to 10 minute timeout. Premium has pre-warmed instances, VNet and longer timeouts. HTTP triggers always cap at about 230 seconds."</div></div>
+<div class="qa"><div class="q">How do you secure a Function?</div><div class="a">"Entra ID auth or APIM in front, function keys, managed identity for outbound calls, VNet/private endpoints, IP restrictions and Key Vault references."</div></div>
+</div>
+
+<h3 class="quiz-title">&#127919; Quick quiz</h3>
+<div class="qa"><div class="q">A nightly job takes 3 minutes. Which trigger and do you need Durable?</div><div class="a">Timer trigger on Consumption. 3 minutes is under the 5-minute default, so no Durable is needed. Use Durable only for long, multi-step or approval workflows.</div></div>
+<div class="qa"><div class="q">A 2-hour workflow needs a manager's approval in the middle. What do you use?</div><div class="a">Durable Functions (human interaction pattern: wait for an external event with a timeout). A plain function is stateless and has timeouts.</div></div>
+</section>
+
+<!-- 3 -->
+<section class="topic" data-title="Logic Apps vs Functions">
+<h2>Logic Apps vs Functions</h2>
+<div class="box story"><b>&#129521; Lego vs woodworking</b>Logic Apps is Lego: drag-and-drop workflows with 400+ connectors (Office 365, Salesforce, SAP, SFTP, SQL). Functions is woodworking: you write the custom code yourself.</div>
+<table>
+<tr><th></th><th>Logic Apps</th><th>Functions</th></tr>
+<tr><td>Style</td><td>Low-code visual workflow orchestration</td><td>Custom code</td></tr>
+<tr><td>Best for</td><td>Integrations between SaaS systems, approvals, schedules</td><td>Heavy processing, performance, unit-testable logic</td></tr>
+<tr><td>Plans</td><td><b>Consumption</b> (multi-tenant, pay per action) vs <b>Standard</b> (single-tenant, VNet, stateful/stateless)</td><td>See Functions section</td></tr>
+</table>
+<ul>
+<li>They are often combined: a Logic App calls a Function.</li>
+<li><b>Custom API in Logic Apps:</b> HTTP action for any REST API, or a <b>custom connector</b> from an OpenAPI definition.</li>
+<li><b>Update a Key Vault secret from a Logic App:</b> Key Vault connector (Set secret) using the Logic App's managed identity with the <i>Key Vault Secrets Officer</i> role.</li>
+<li><b>Testing:</b> run history (inputs/outputs per action), mock/static results; Standard workflows support unit testing in VS Code.</li>
+</ul>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Logic Apps</h3>
+<div class="qa"><div class="q">Logic Apps or Functions?</div><div class="a">"Logic Apps for connector-heavy integration workflows with little code. Functions for custom logic, performance and testability. Often combined."</div></div>
+<div class="qa"><div class="q">Consumption vs Standard Logic Apps?</div><div class="a">"Consumption is multi-tenant and pay per action. Standard is single-tenant with VNet support and stateful or stateless workflows."</div></div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="topic" data-title="Messaging: Service Bus, Queues, Event Grid, Event Hubs">
+<h2>Messaging: the postal system</h2>
+<div class="box story"><b>&#128236; Why messaging?</b>An order arrives. Billing, email, inventory and analytics all need to know. If the API calls all four directly and email is down, the order fails. With messaging, the API drops the order in a mailbox, says "Got it!", and everyone collects it at their own pace.</div>
+
+<table>
+<tr><th></th><th>Service Bus</th><th>Storage Queue</th><th>Event Grid</th><th>Event Hubs</th></tr>
+<tr><td>Analogy</td><td>Registered post with tracking</td><td>Plain mailbox</td><td>Fire alarm: notifies subscribers</td><td>A firehose / river</td></tr>
+<tr><td>Model</td><td>Queues + topics/subscriptions</td><td>Simple queue</td><td>Event routing (push)</td><td>Event streaming, partitions, replay</td></tr>
+<tr><td>Size</td><td>256 KB (Standard) / 100 MB (Premium)</td><td>64 KB</td><td>1 MB</td><td>1 MB (Standard)</td></tr>
+<tr><td>Features</td><td>Sessions (FIFO), DLQ, duplicate detection, transactions, scheduled messages, peek-lock, filters</td><td>Cheap, huge volume, 7-day default TTL</td><td>Filters, retries, push to webhooks/Functions</td><td>Consumer groups, retention, Capture to storage, Kafka-compatible</td></tr>
+<tr><td>Use</td><td>Commands/orders, reliable workflows</td><td>Simple background work</td><td>React to resource events (BlobCreated)</td><td>Telemetry, logs, IoT, analytics</td></tr>
+</table>
+
+<h3>Queue vs Topic</h3>
+<pre data-lang="diagram"><code>Queue:  Producer --&gt; [ m1 m2 m3 ] --&gt; Worker A (or B, or C: competing consumers, each message handled once)
+Topic:  Producer --&gt; Topic --+--&gt; Sub "Billing"   (own copy)
+                             +--&gt; Sub "Email"     (own copy)
+                             +--&gt; Sub "Analytics" (own copy, can have filters)</code></pre>
+<div class="box trap"><b>&#129704; Traps</b>"Can a queue have multiple subscribers?" Multiple <i>receivers</i> compete. For everyone to get a copy, use a <b>topic</b>. "Why topics instead of queues?" When several independent consumers need the same event. Topic subscriptions can have SQL/correlation <b>filters</b> and actions.</div>
+
+<h3>Message lifecycle</h3>
+<div class="mermaid">
+flowchart LR
+  S[Sent] --> A[Active]
+  A -->|receiver picks it| L[Locked - peek-lock]
+  L -->|Complete| D[Deleted]
+  L -->|Abandon or lock expires, count+1| A
+  A -->|DeliveryCount over 10 or TTL expired| DLQ[Dead-letter queue]
+</div>
+<table>
+<tr><th>Receive mode</th><th>How it works</th></tr>
+<tr><td><b>Peek-Lock</b> (default)</td><td>Message is locked (invisible to others) while you process. Then <b>Complete</b> (delete), <b>Abandon</b> (retry), <b>Dead-letter</b>, or <b>Defer</b>. Lock expiry means redelivery: at-least-once delivery.</td></tr>
+<tr><td><b>Receive-and-Delete</b></td><td>Removed immediately on receive. Fast, but lost if processing fails.</td></tr>
+</table>
+
+<h3>Dead-letter queue (the "problem mail" room)</h3>
+<ul>
+<li>Holds poison, expired and filter-error messages. Path: <code>&lt;queue&gt;/$deadletterqueue</code>, after <b>MaxDeliveryCount</b> (default 10) or TTL expiry.</li>
+<li>Process with a separate receiver: inspect <code>DeadLetterReason</code>, fix and <b>resubmit</b>, or alert.</li>
+<li>Storage Queues have <b>no built-in DLQ</b>; Functions move poison messages to <code>&lt;queue&gt;-poison</code>.</li>
+</ul>
+
+<h3>More Service Bus questions</h3>
+<table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>10 messages, 10 workers, no clashes?</td><td>Peek-lock locks each message to one receiver. For ordering use <b>sessions</b> (same <code>SessionId</code> goes to one receiver in FIFO order). Topic subscriptions support sessions too.</td></tr>
+<tr><td>Duplicates?</td><td>Enable <b>duplicate detection</b> (time window, by <code>MessageId</code>). Still make consumers idempotent.</td></tr>
+<tr><td>Keep messages after delivery?</td><td>Service Bus deletes on Complete. Keep history with an archive subscription, Event Hubs (retention + replay), or store in a DB.</td></tr>
+<tr><td>Receiver slower than sender?</td><td>Scale out consumers (competing consumers / KEDA), raise <code>PrefetchCount</code> and concurrency, batch, Premium, partitioning. This is <b>Queue-Based Load Leveling</b>.</td></tr>
+<tr><td>Thousands of requests?</td><td>Premium (messaging units), partitioned entities, batching/prefetch, async calls, AMQP, singleton <code>ServiceBusClient</code>.</td></tr>
+<tr><td>Sync CRM API with many consumers?</td><td>Function consumes the queue, calls CRM with retries + circuit breaker, failures dead-letter, user notified by email/SignalR or polls a status endpoint.</td></tr>
+</table>
+
+<pre data-lang="C# Azure.Messaging.ServiceBus - read only"><code>await using var client = new ServiceBusClient("&lt;namespace&gt;.servicebus.windows.net", new DefaultAzureCredential());
+ServiceBusSender sender = client.CreateSender("orders");
+await sender.SendMessageAsync(new ServiceBusMessage(BinaryData.FromObjectAsJson(order))
+{
+    MessageId = order.Id.ToString(),          // enables duplicate detection
+    SessionId = order.CustomerId.ToString(),  // FIFO per customer (session-enabled queue)
+    ApplicationProperties = { ["type"] = "OrderPlaced" }
+});
+
+ServiceBusProcessor processor = client.CreateProcessor("orders", new ServiceBusProcessorOptions
+{
+    AutoCompleteMessages = false, MaxConcurrentCalls = 8
+});
+processor.ProcessMessageAsync += async args =&gt;
+{
+    try
+    {
+        await HandleAsync(args.Message.Body.ToObjectFromJson&lt;Order&gt;());
+        await args.CompleteMessageAsync(args.Message);                         // delete from queue
+    }
+    catch (ValidationException ex)
+    {
+        await args.DeadLetterMessageAsync(args.Message, "Invalid", ex.Message);   // non-transient -&gt; DLQ now
+    }                                                                           // other exceptions -&gt; lock expires -&gt; retried
+};
+processor.ProcessErrorAsync += args =&gt; { Console.WriteLine(args.Exception); return Task.CompletedTask; };
+await processor.StartProcessingAsync();</code></pre>
+<div class="box tip"><b>Rule of thumb</b>Transient failure means retry. Permanent failure means DLQ.</div>
+
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Messaging</h3>
+<div class="qa"><div class="q">Queue vs topic?</div><div class="a">"A queue is point-to-point with competing consumers; each message is handled once. A topic is publish/subscribe; each subscription gets its own copy, with optional filters."</div></div>
+<div class="qa"><div class="q">Peek-lock vs receive-and-delete?</div><div class="a">"Peek-lock hides the message while I process, then I Complete, Abandon, Dead-letter or Defer; it gives at-least-once delivery. Receive-and-delete is faster but loses the message if processing fails."</div></div>
+<div class="qa"><div class="q">What is the DLQ?</div><div class="a">"A sub-queue for messages that can't be processed: after MaxDeliveryCount (10) or TTL expiry. I inspect the reason, fix, and resubmit or alert. Storage Queues only have a -poison queue."</div></div>
+<div class="qa"><div class="q">How do you keep order?</div><div class="a">"Sessions. Same SessionId means one receiver, FIFO. Different sessions run in parallel."</div></div>
+<div class="qa"><div class="q">Service Bus vs Event Grid vs Event Hubs?</div><div class="a">"Service Bus for commands and reliable workflows, Event Grid for lightweight event notifications, Event Hubs for high-volume telemetry and streaming with replay."</div></div>
+<div class="qa"><div class="q">Receiver slower than sender?</div><div class="a">"Queue-based load leveling: the queue absorbs spikes; scale out consumers, tune prefetch and concurrency, batch, use Premium."</div></div>
+</div>
+
+<h3 class="quiz-title">&#127919; Quick quiz</h3>
+<div class="qa"><div class="q">Same customer's orders in order, different customers in parallel. Feature?</div><div class="a">Sessions with <code>SessionId = CustomerId</code>.</div></div>
+<div class="qa"><div class="q">Which service: (a) blob uploaded trigger (b) 1M IoT readings/sec (c) payment command that must never be lost?</div><div class="a">(a) Event Grid (b) Event Hubs (c) Service Bus.</div></div>
+</section>
+
+<!-- 5 -->
+<section class="topic" data-title="Storage accounts, tiers, SAS">
+<h2>Storage: the warehouse</h2>
+<div class="grid">
+  <div class="card"><span class="emoji">&#128444;&#65039;</span><h4>Blob</h4>Files and objects: images, PDFs, backups.</div>
+  <div class="card"><span class="emoji">&#128236;</span><h4>Queue</h4>Simple messages.</div>
+  <div class="card"><span class="emoji">&#128214;</span><h4>Table</h4>NoSQL key-value rows.</div>
+  <div class="card"><span class="emoji">&#128193;</span><h4>File shares</h4>SMB/NFS network drive.</div>
+  <div class="card"><span class="emoji">&#127754;</span><h4>Data Lake Gen2</h4>Blob with hierarchical namespace for analytics.</div>
+</div>
+<h3>Blob types</h3>
+<table>
+<tr><th>Type</th><th>Use</th></tr>
+<tr><td>Block blob</td><td>Most files; up to ~190 TB, uploaded in blocks</td></tr>
+<tr><td>Append blob</td><td>Logging; append-only</td></tr>
+<tr><td>Page blob</td><td>Random read/write, VM disks</td></tr>
+</table>
+<h3>Access tiers: kitchen counter to storage unit</h3>
+<div class="flow"><span class="n bad">Hot (frequent)</span><span class="ar">&rarr;</span><span class="n">Cool (30+ days)</span><span class="ar">&rarr;</span><span class="n alt">Cold (90+ days)</span><span class="ar">&rarr;</span><span class="n good">Archive (180+ days, offline, hours to rehydrate)</span></div>
+<p>Set the tier per blob in code (<code>AccessTier = AccessTier.Cool</code>) or with <b>lifecycle management</b> rules (move to cool after 30 days, delete after 365). "Can we programmatically store a file in a hot or cold tier?" Yes.</p>
+<h3>Blob vs Files</h3>
+<p><b>Blob</b> = object storage via HTTP/SDK (web content, backups, data lakes). <b>Files</b> = managed SMB/NFS shares mountable by VMs/on-prem (lift-and-shift apps expecting a file system).</p>
+<h3>Redundancy</h3>
+<table>
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td>LRS</td><td>3 copies in one datacenter</td></tr>
+<tr><td>ZRS</td><td>3 copies across availability zones</td></tr>
+<tr><td>GRS</td><td>LRS plus a copy in a paired region</td></tr>
+<tr><td>GZRS</td><td>ZRS plus a paired region</td></tr>
+<tr><td>RA- prefix</td><td>Read access to the secondary</td></tr>
+</table>
+<h3>Security, ranked</h3>
+<ol><li>Entra ID RBAC with managed identity (preferred)</li><li>SAS tokens (external/temporary)</li><li>Account keys (avoid)</li><li>Also: private endpoints, firewall, encryption at rest</li></ol>
+
+<h3>SAS: the hotel key card</h3>
+<div class="box story"><b>&#128273; Story</b>A hotel does not give you the master key. It gives you a card for one room, for 3 days. A SAS is a signed URL for a specific resource, specific permissions (read/write), start/expiry time, optional IP range, HTTPS only.</div>
+<table>
+<tr><th>Type</th><th>Note</th></tr>
+<tr><td>User delegation SAS</td><td>Signed with Entra ID credentials. <b>Recommended.</b></td></tr>
+<tr><td>Service SAS</td><td>Signed with account key, one service</td></tr>
+<tr><td>Account SAS</td><td>Signed with account key, across services</td></tr>
+</table>
+<ul>
+<li>Use: browser uploads/downloads a private blob directly (<b>Valet Key</b> pattern). AWS equivalent: <b>pre-signed URL</b>.</li>
+<li>Risk: anyone with the URL has access until expiry. Keep it short; revoke via stored access policies or by rotating keys / user delegation keys.</li>
+</ul>
+<pre data-lang="C# 15-minute read-only SAS - read only"><code>var service = new BlobServiceClient(new Uri("https://myacct.blob.core.windows.net"), new DefaultAzureCredential());
+UserDelegationKey key = await service.GetUserDelegationKeyAsync(DateTimeOffset.UtcNow, DateTimeOffset.UtcNow.AddMinutes(15));
+var sas = new BlobSasBuilder
+{
+    BlobContainerName = "reports", BlobName = "q3.pdf", Resource = "b",
+    ExpiresOn = DateTimeOffset.UtcNow.AddMinutes(15)
+};
+sas.SetPermissions(BlobSasPermissions.Read);
+var uri = new BlobUriBuilder(service.GetBlobContainerClient("reports").GetBlobClient("q3.pdf").Uri)
+          { Sas = sas.ToSasQueryParameters(key, service.AccountName) }.ToUri();</code></pre>
+<div class="box trap"><b>&#129704; SFTP vs Data Lake</b>Not alternatives. SFTP is a <i>transfer protocol</i>; Data Lake is <i>storage</i>. Blob/ADLS supports SFTP natively, so partners can SFTP straight into the lake. <b>Securing Function to Data Lake:</b> managed identity + <i>Storage Blob Data Contributor</i> on the container + private endpoints; SAS only for external parties.</div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Storage</h3>
+<div class="qa"><div class="q">Blob access tiers?</div><div class="a">"Hot for frequent access, Cool 30+ days, Cold 90+, Archive 180+ and offline with hours to rehydrate. Set per blob in code or by lifecycle rules."</div></div>
+<div class="qa"><div class="q">What is a SAS?</div><div class="a">"A signed URL with limited, time-boxed permissions to a specific resource, so I don't share account keys. I prefer user delegation SAS, keep it short-lived, and remember anyone with the URL can use it until expiry."</div></div>
+<div class="qa"><div class="q">Blob vs File storage?</div><div class="a">"Blob is HTTP object storage for unstructured data. Files is a managed SMB/NFS share for apps needing a file system."</div></div>
+<div class="qa"><div class="q">SFTP vs Data Lake?</div><div class="a">"SFTP is a transfer protocol, Data Lake is storage. ADLS supports SFTP natively."</div></div>
+<div class="qa"><div class="q">Redundancy options?</div><div class="a">"LRS local, ZRS across zones, GRS adds a paired region, GZRS combines both; RA- adds read access to the secondary."</div></div>
+</div>
+<h3 class="quiz-title">&#127919; Quick quiz</h3>
+<div class="qa"><div class="q">Browser must download a private 50 MB PDF without exposing the account key. What and how long?</div><div class="a">A user delegation SAS with read permission only, short-lived (minutes, e.g. 15).</div></div>
+<div class="qa"><div class="q">Audit logs rarely read, kept 7 years, too expensive. What helps?</div><div class="a">Lifecycle rule to move to Cool/Cold/Archive. Trade-off: Archive is offline and takes hours to rehydrate, with minimum-stay charges.</div></div>
+</section>
+
+<!-- 6 -->
+<section class="topic" data-title="Key Vault, Managed Identity, subscriptions">
+<h2>Key Vault, Managed Identity, environments</h2>
+<div class="box story"><b>&#127974; Safe deposit box + employee badge</b>Your DB password is in <code>appsettings.json</code>, in Git, pushed publicly. That is how breaches happen. Key Vault is the bank's safe-deposit box. A Managed Identity is the app's employee badge: Azure vouches for it, no password needed.</div>
+<ul>
+<li><b>Key Vault</b> stores <b>secrets</b> (connection strings, API keys), <b>keys</b> (encryption keys, HSM-backed), <b>certificates</b>. Access is audited; soft delete + purge protection.</li>
+<li><b>Managed Identity</b> = an Entra ID identity for an Azure resource (App Service, Function, VM, AKS workload identity). Tokens without any stored credential.</li>
+</ul>
+<table>
+<tr><th>Type</th><th>Lifecycle</th></tr>
+<tr><td>System-assigned</td><td>Tied to one resource; deleted with it</td></tr>
+<tr><td>User-assigned</td><td>Standalone, shareable across resources</td></tr>
+</table>
+<pre data-lang="C# read Key Vault from ASP.NET Core - read only"><code>builder.Configuration.AddAzureKeyVault(new Uri("https://my-vault.vault.azure.net/"), new DefaultAzureCredential());
+// secret "ConnectionStrings--Db" becomes configuration key "ConnectionStrings:Db"
+var cs = builder.Configuration.GetConnectionString("Db");</code></pre>
+<ul>
+<li><code>DefaultAzureCredential</code> tries environment variables, then managed identity, then Visual Studio / Azure CLI login. Same code works locally and in Azure.</li>
+<li><b>Zero-code alternative:</b> App Service <b>Key Vault references</b> in app settings: <code>@Microsoft.KeyVault(SecretUri=...)</code>.</li>
+</ul>
+<h3>Locking down Key Vault</h3>
+<ul><li>Azure RBAC least privilege (<i>Key Vault Secrets User</i> for the app only)</li><li>Private endpoint, disable public network access, firewall</li><li>Separate vaults per environment; monitoring/alerts on access</li></ul>
+<h3>Environments</h3>
+<p>Separate subscriptions or resource groups per environment, separate Key Vaults, RBAC per team, Azure Policy, pipeline environments with approvals.</p>
+<h3>Azure's org chart</h3>
+<div class="tree">Tenant (Entra ID - your company)
+ +-- Management Group
+      +-- Subscription     billing + access boundary (quotas, policies)
+           +-- Resource Group   logical container, same lifecycle (deploy/delete/RBAC together)
+                +-- Resources   App Service, SQL, Key Vault ...</div>
+<ul>
+<li><b>Subscription types</b> (asked): Free trial, Pay-As-You-Go, Enterprise Agreement, Microsoft Customer Agreement, CSP, Visual Studio/MSDN dev-test.</li>
+<li><b>ARM (Azure Resource Manager)</b>: the layer every request goes through (portal, CLI, IaC).</li>
+</ul>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Key Vault and identity</h3>
+<div class="qa"><div class="q">Key Vault + Managed Identity?</div><div class="a">"Key Vault stores secrets, keys and certificates with auditing. A managed identity is an Entra identity for the resource, so the app gets tokens with no stored password. I read secrets via DefaultAzureCredential or Key Vault references."</div></div>
+<div class="qa"><div class="q">System vs user-assigned identity?</div><div class="a">"System-assigned is tied to one resource's lifecycle. User-assigned is standalone and reusable."</div></div>
+<div class="qa"><div class="q">Restrict Key Vault access?</div><div class="a">"RBAC least privilege, private endpoint with public access off, firewall, a vault per environment, access monitoring."</div></div>
+<div class="qa"><div class="q">Subscription vs resource group?</div><div class="a">"A subscription is the billing and access boundary. A resource group is a logical container inside it for resources with the same lifecycle."</div></div>
+</div>
+<h3 class="quiz-title">&#127919; Quick quiz</h3>
+<div class="qa"><div class="q">Teammate put a DB password in appsettings.json. Two better options?</div><div class="a">Key Vault read via managed identity, or an App Service Key Vault reference in app settings.</div></div>
+<div class="qa"><div class="q">Explain DefaultAzureCredential in one sentence.</div><div class="a">It tries several credential sources in order (env vars, managed identity, VS/CLI login), so identical code works on a laptop and in Azure.</div></div>
+</section>
+
+<!-- 7 -->
+<section class="topic" data-title="API Management (APIM)">
+<h2>APIM: the security guard and receptionist</h2>
+<div class="box story"><b>&#128737;&#65039; Story</b>Your backends are busy offices. APIM is the front desk: checks ID (JWT), enforces visitor limits (rate-limit), directs people (routing), and never lets outsiders know the office's real address.</div>
+<p>A managed <b>API gateway + developer portal + management plane</b> in front of App Service, Functions, AKS or on-prem.</p>
+<div class="flow"><span class="n alt">Client</span><span class="ar">&rarr;</span><span class="n">APIM inbound policies</span><span class="ar">&rarr;</span><span class="n alt">Backend</span><span class="ar">&rarr;</span><span class="n">outbound policies</span><span class="ar">&rarr;</span><span class="n alt">Client</span></div>
+<div class="grid">
+  <div class="card"><h4>APIs and Operations</h4>Imported from OpenAPI, backed by a service.</div>
+  <div class="card"><h4>Products</h4>Bundles of APIs with terms/quotas, published to developers.</div>
+  <div class="card"><h4>Subscriptions</h4>A key per consumer: <code>Ocp-Apim-Subscription-Key</code> header.</div>
+  <div class="card"><h4>Policies</h4>XML pipeline: inbound, backend, outbound, on-error.</div>
+</div>
+<h3>Common policies</h3>
+<p><code>validate-jwt</code> / <code>validate-azure-ad-token</code>, <code>rate-limit-by-key</code>, <code>quota-by-key</code>, <code>ip-filter</code>, <code>cors</code>, <code>set-header</code>, <code>rewrite-uri</code>, <code>cache-lookup/cache-store</code>, <code>retry</code>, <code>set-backend-service</code>, <code>mock-response</code>, <code>return-response</code>, mask/remove headers, XML&lt;-&gt;JSON transforms.</p>
+<div class="box trap"><b>&#129704; "Multiple APIs need authentication without rewriting code"</b>Apply <code>validate-jwt</code> at the <b>product</b> or <b>all-APIs</b> scope.</div>
+<h3>Benefits and security options</h3>
+<ul>
+<li>Benefits: single entry point, security, throttling, caching, versioning/revisions, analytics, developer onboarding, hide backend URLs, transform legacy APIs.</li>
+<li>Security: subscription keys, OAuth2/JWT, client certificates (mTLS), IP filtering, managed identity to backends, VNet/private deployment, WAF in front (Front Door/App Gateway).</li>
+</ul>
+<h3>Scenarios</h3>
+<ul>
+<li><b>Backend unavailable:</b> <code>retry</code> policy with backoff, circuit breaker on backends, <code>on-error</code> returning friendly 503 with <code>Retry-After</code>, load-balanced backend pool, health monitoring.</li>
+<li><b>Configure a new endpoint:</b> add the operation (or re-import OpenAPI), attach to a product, apply policies, test in portal, publish as a new revision/version.</li>
+</ul>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: APIM</h3>
+<div class="qa"><div class="q">What is APIM and why use it?</div><div class="a">"A managed gateway in front of my APIs: single entry point, authentication via policies, throttling, caching, versioning and analytics, while hiding backend URLs."</div></div>
+<div class="qa"><div class="q">Product vs subscription vs policy?</div><div class="a">"A product bundles APIs with terms. A subscription is a consumer's key to a product. Policies are the XML pipeline that runs on requests and responses."</div></div>
+<div class="qa"><div class="q">Backend is down. What happens?</div><div class="a">"Retry with backoff, circuit breaker on the backend, and an on-error policy returning a friendly 503 with Retry-After."</div></div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="topic" data-title="Identity: Entra ID">
+<h2>Identity: Entra ID (Azure AD)</h2>
+<div class="box story"><b>&#128274; Story</b>Entra ID is the company's ID-card office. It issues tokens (cards). Each Azure resource has an RBAC guard that checks the card.</div>
+<ul>
+<li><b>App registrations:</b> client ID, redirect URIs, <b>exposed scopes / app roles</b>.</li>
+<li><b>Enterprise apps</b> (service principals), users/groups, Conditional Access, MFA.</li>
+<li>ASP.NET Core: <code>Microsoft.Identity.Web</code> (<code>AddMicrosoftIdentityWebApi</code>) validates tokens.</li>
+<li>React: <b>MSAL React</b> for sign-in (auth code + PKCE).</li>
+<li><b>AD and SAS together:</b> Entra issues tokens (users, managed identities); RBAC on the target authorises; a <i>user delegation SAS</i> is signed with an Entra-issued key, combining both.</li>
+</ul>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Entra ID</h3>
+<div class="qa"><div class="q">How do you secure an API with Entra ID?</div><div class="a">"Register the API with scopes or app roles, validate tokens with Microsoft.Identity.Web, and have the React app sign in with MSAL using auth code + PKCE. Add Conditional Access and MFA."</div></div>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="topic" data-title="Networking: VNet, private endpoints, load balancing">
+<h2>Networking: the city's roads and gates</h2>
+<ul>
+<li><b>VNet</b> = your private network (subnets, NSGs, route tables).</li>
+<li><b>Design for front end, back end, DB:</b> separate subnets (web / app / data), NSG rules allowing only web&rarr;app&rarr;data, DB only via <b>private endpoint</b>, public entry only through App Gateway / Front Door (WAF), bastion for admin.</li>
+</ul>
+<div class="flow"><span class="n alt">Internet</span><span class="ar">&rarr;</span><span class="n">Front Door / App Gateway + WAF</span><span class="ar">&rarr;</span><span class="n">Web subnet</span><span class="ar">&rarr;</span><span class="n">App subnet</span><span class="ar">&rarr;</span><span class="n good">Data subnet (private endpoint)</span></div>
+<table>
+<tr><th>Private endpoint</th><th>Service endpoint</th></tr>
+<tr><td>A private IP in your VNet for a PaaS service (SQL, Storage, Key Vault). Traffic stays on Microsoft's backbone; public access can be disabled.</td><td>Older option: keeps the public IP but restricts access by VNet.</td></tr>
+</table>
+<p><b>Function in VNet A calling a function in VNet B:</b> VNet peering (or hub-spoke with firewall/VPN), VNet integration on the caller, private endpoint on the target, private DNS zones linked to both VNets, NSG rules allowing traffic.</p>
+<h3>Load balancing options</h3>
+<table>
+<tr><th>Service</th><th>Layer / scope</th><th>Notes</th></tr>
+<tr><td>Azure Load Balancer</td><td>L4 (TCP/UDP)</td><td>Regional</td></tr>
+<tr><td>Application Gateway</td><td>L7 regional</td><td>WAF, path routing, SSL offload</td></tr>
+<tr><td>Front Door</td><td>Global L7</td><td>CDN, WAF, multi-region failover</td></tr>
+<tr><td>Traffic Manager</td><td>DNS-based global routing</td><td>-</td></tr>
+</table>
+<p><b>Sticky sessions</b> = session affinity (ARR affinity cookie in App Service) keeps a user on one instance. Avoid by being stateless.</p>
+<div class="box tip"><b>Network security principles</b>Defence in depth, least privilege, zero trust (verify explicitly), segmentation, TLS in transit and encryption at rest, DDoS protection, WAF.</div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Networking</h3>
+<div class="qa"><div class="q">Design a secure network for front end, back end and DB.</div><div class="a">"Separate subnets for web, app and data with NSGs allowing only web to app to data. The DB is reachable only by private endpoint. Public entry only through Front Door or App Gateway with WAF. Bastion for admin."</div></div>
+<div class="qa"><div class="q">Private endpoint vs service endpoint?</div><div class="a">"A private endpoint gives the PaaS service a private IP in my VNet, so public access can be off. A service endpoint keeps the public IP but restricts by VNet."</div></div>
+<div class="qa"><div class="q">Load balancer options?</div><div class="a">"Load Balancer is L4; Application Gateway is regional L7 with WAF; Front Door is global L7 with CDN and failover; Traffic Manager is DNS-based."</div></div>
+</div>
+</section>
+
+<!-- 10 -->
+<section class="topic" data-title="Monitoring: App Insights, Azure Monitor">
+<h2>Monitoring: the CCTV room</h2>
+<ul>
+<li><b>Azure Monitor</b>: the platform (metrics + logs + alerts). <b>Log Analytics workspace</b>: where logs are stored and queried with <b>KQL</b>.</li>
+<li><b>Application Insights</b>: APM for apps: requests, dependencies (SQL/HTTP timings), exceptions, traces, custom events/metrics, live metrics, application map, availability tests, smart detection, distributed tracing.</li>
+<li><b>Configure in .NET:</b> <code>builder.Services.AddApplicationInsightsTelemetry()</code> (classic) or Azure Monitor OpenTelemetry <code>AddOpenTelemetry().UseAzureMonitor()</code>, connection string in config. <code>ILogger</code> logs flow into <code>traces</code>.</li>
+</ul>
+<pre data-lang="KQL"><code>requests
+| where success == false
+| summarize count() by name, resultCode
+| order by count_ desc</code></pre>
+<ul>
+<li><b>Alerts:</b> metric alerts (CPU &gt; 80%, failed requests), log alerts (KQL), action groups (email, Teams, PagerDuty, autoscale, runbooks).</li>
+<li><b>Dashboards / Workbooks</b>, Grafana integration.</li>
+<li><b>Alternatives</b> if the client does not want App Insights: OpenTelemetry to Grafana/Prometheus/Loki/Tempo, ELK, Datadog, New Relic, Dynatrace, Seq.</li>
+<li><b>On-prem + cloud:</b> Azure Arc + Azure Monitor Agent for servers, OpenTelemetry/App Insights SDK in apps wherever hosted, one Log Analytics workspace.</li>
+<li><b>AKS:</b> Container Insights, Managed Prometheus + Managed Grafana, liveness/readiness probes.</li>
+</ul>
+<div class="box warn"><b>&#128680; Web app not responding: checklist</b>
+<ol><li>App Service <i>Diagnose and solve problems</i>, Health check, Log stream</li><li>App Insights failures/performance</li><li>Recent deployments: swap back if needed</li><li>CPU/memory metrics; restart or scale out</li><li>Kudu console, memory dump/profiler</li></ol></div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Monitoring</h3>
+<div class="qa"><div class="q">App Insights vs Azure Monitor vs Log Analytics?</div><div class="a">"Azure Monitor is the platform for metrics, logs and alerts. Log Analytics stores logs and queries them with KQL. Application Insights is the APM layer for apps: requests, dependencies, exceptions and distributed traces."</div></div>
+<div class="qa"><div class="q">App is slow or down. What do you do?</div><div class="a">"Check App Service diagnostics and health check, App Insights failures and dependency timings, recent deployments (swap back), CPU/memory, then restart or scale out and take a dump if needed."</div></div>
+<div class="qa"><div class="q">Client doesn't want App Insights?</div><div class="a">"OpenTelemetry exports to Grafana/Prometheus/Loki/Tempo, ELK, Datadog, New Relic, Dynatrace or Seq."</div></div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="topic" data-title="Data services: Data Factory">
+<h2>Data services: Azure Data Factory (ADF)</h2>
+<div class="box story"><b>&#128668; Story</b>ADF is the freight train network for data: it picks up data from many places, transforms it on the way, and delivers it to a warehouse.</div>
+<p>Managed <b>ETL/ELT</b> and data integration.</p>
+<table>
+<tr><th>Concept</th><th>Meaning</th></tr>
+<tr><td>Pipeline</td><td>A workflow of activities</td></tr>
+<tr><td>Activities</td><td>Copy, Data Flow, Lookup, ForEach, stored procedure, Azure Function</td></tr>
+<tr><td>Datasets</td><td>Data shape and location</td></tr>
+<tr><td>Linked services</td><td>Connection info + authentication (managed identity or Key Vault)</td></tr>
+<tr><td>Integration runtimes</td><td>Azure, self-hosted (on-prem), SSIS</td></tr>
+<tr><td>Triggers</td><td>Schedule, tumbling window, storage event</td></tr>
+</table>
+<ul>
+<li>Azure SQL, Cosmos DB, Redis: see the SQL/NoSQL notes (04-SQL/04-database-design-nosql).</li>
+<li><b>ETL for IoT data:</b></li>
+</ul>
+<div class="flow"><span class="n">IoT Hub / Event Hubs</span><span class="ar">&rarr;</span><span class="n">Stream Analytics / Functions</span><span class="ar">&rarr;</span><span class="n">ADLS / Cosmos / Data Explorer</span><span class="ar">&rarr;</span><span class="n good">Power BI</span></div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: ADF</h3>
+<div class="qa"><div class="q">Explain Azure Data Factory.</div><div class="a">"A managed ETL/ELT service. Pipelines contain activities like Copy and Data Flow; datasets describe the data; linked services hold connections with managed identity or Key Vault; integration runtimes run the work, self-hosted for on-prem; triggers start them on schedule or events."</div></div>
+</div>
+</section>
+
+<!-- 12 -->
+<section class="topic" data-title="Migrating on-prem .NET to Azure">
+<h2>Migrating on-prem .NET apps to Azure</h2>
+<div class="flow"><span class="n">1 Assess</span><span class="ar">&rarr;</span><span class="n">2 Choose strategy</span><span class="ar">&rarr;</span><span class="n">3 Landing zone</span><span class="ar">&rarr;</span><span class="n">4 Migrate data</span><span class="ar">&rarr;</span><span class="n">5 Modernise config</span><span class="ar">&rarr;</span><span class="n good">6 Test, cut over, optimise</span></div>
+<ol>
+<li><b>Assess:</b> inventory apps/DBs/dependencies; <b>Azure Migrate</b> (discovery, readiness, cost), App Service Migration Assistant, Data Migration Assistant.</li>
+<li><b>Strategy per app (the "R"s):</b>
+<table>
+<tr><th>R</th><th>Meaning</th></tr>
+<tr><td>Rehost</td><td>Lift-and-shift to VMs</td></tr>
+<tr><td>Replatform</td><td>App Service, Azure SQL Managed Instance with minimal changes</td></tr>
+<tr><td>Refactor</td><td>Containers/AKS, Functions, modernise to .NET 8</td></tr>
+<tr><td>Rebuild</td><td>Rewrite cloud-native</td></tr>
+<tr><td>Replace</td><td>Move to SaaS</td></tr>
+<tr><td>Retire / Retain</td><td>Switch off, or leave as is</td></tr>
+</table></li>
+<li><b>Landing zone:</b> subscriptions, networking (hub-spoke, VPN/ExpressRoute), identity (Entra ID), policies, monitoring, Key Vault.</li>
+<li><b>Migrate data:</b> Azure Database Migration Service, backup/restore to SQL MI, verify (object/row counts, checksums), plan cutover with minimal downtime.</li>
+<li><b>Modernise config:</b> secrets to Key Vault, managed identities, App Insights, CI/CD + IaC.</li>
+<li><b>Test, cut over</b> (DNS switch), monitor, optimise cost.</li>
+</ol>
+<div class="box tip"><b>Cloud patterns for migration</b>Strangler Fig, Anti-corruption layer, Gateway routing, Cache-aside, Queue-based load leveling, Retry/Circuit breaker, Valet key (SAS), Sidecar.</div>
+<div class="box warn"><b>Disaster recovery</b>Define <b>RPO/RTO</b>; geo-redundant storage; SQL failover groups; multi-region behind Front Door; IaC to recreate environments; tested backups; runbooks.</div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Migration</h3>
+<div class="qa"><div class="q">How would you migrate an on-prem .NET app to Azure?</div><div class="a">"Assess with Azure Migrate, pick a strategy per app (rehost, replatform, refactor), build a landing zone, migrate data with verification, move secrets to Key Vault and add monitoring and CI/CD, then test and cut over by DNS."</div></div>
+<div class="qa"><div class="q">What is lift and shift?</div><div class="a">"Rehost: move the app as is to VMs with minimal change."</div></div>
+<div class="qa"><div class="q">RPO vs RTO?</div><div class="a">"RPO is how much data loss is acceptable; RTO is how long recovery may take."</div></div>
+</div>
+</section>
+
+<!-- 13 -->
+<section class="topic" data-title="End-to-end design examples">
+<h2>End-to-end design examples</h2>
+<h3>Project from scratch: cloud + microservices</h3>
+<div class="mermaid">
+flowchart LR
+  U[React SPA on Static Web Apps] --> FD[Front Door + WAF]
+  FD --> APIM[APIM]
+  APIM --> MS[Microservices on Container Apps / AKS]
+  MS --> DB[(Azure SQL / Cosmos)]
+  MS --> SB[[Service Bus]]
+  SB --> FN[Functions background jobs]
+  MS --> R[(Redis cache)]
+  MS -.-> KV[Key Vault + Managed Identity]
+  MS -.-> AI[App Insights / OpenTelemetry]
+</div>
+<p>Plus Entra ID for auth and GitHub Actions / Azure DevOps with Bicep/Terraform, blue-green via slots/revisions.</p>
+
+<h3>Sync vs async integration with a third-party CRM</h3>
+<div class="grid">
+<div class="card"><h4>Synchronous</h4>Client &rarr; APIM &rarr; API validates + maps &rarr; calls CRM (HttpClient + Polly retry/circuit breaker, secrets from Key Vault) &rarr; returns CRM response.</div>
+<div class="card"><h4>Asynchronous</h4>Client &rarr; API returns <b>202</b> after putting payload on a <b>Service Bus queue</b> &rarr; Function consumes, transforms, calls CRM with retries &rarr; failures to DLQ + alert &rarr; user notified or polls status.</div>
+</div>
+<ul>
+<li><b>Before calling the CRM:</b> auth details (OAuth client credentials / API key), contract (OpenAPI), validation, mapping, idempotency key, rate limits.</li>
+<li><b>CRM fails briefly:</b> exponential backoff for transient errors (5xx/429/timeouts), circuit breaker, queue as buffer.</li>
+<li><b>Status codes:</b> 400 invalid request, 202 accepted (async), 201 created, 502/503 when the CRM is down.</li>
+<li><b>Third-party returns 401 (key changed):</b> alert, rotate the secret in Key Vault (read dynamically or restart), circuit breaker to stop hammering, friendly "temporarily unavailable" message, monitor auth failures.</li>
+</ul>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Design</h3>
+<div class="qa"><div class="q">Design a cloud-native microservices app on Azure.</div><div class="a">"React SPA on Static Web Apps behind Front Door with WAF, APIM as the gateway, microservices on Container Apps or AKS with one DB each, Service Bus for async events, Functions for background jobs, Redis for caching, Key Vault with managed identities, App Insights for observability, Entra ID for auth, and Bicep or Terraform with CI/CD."</div></div>
+<div class="qa"><div class="q">Sync or async CRM integration?</div><div class="a">"Sync if the user needs the answer now, with Polly retries and a circuit breaker. Async for reliability: return 202, queue the work, process with retries, dead-letter failures, and notify or expose a status endpoint."</div></div>
+</div>
+</section>
+
+<div class="footer-nav"><a href="index.html">&larr; Home</a><a href="02-aws-services.html">Next: AWS Services &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>
