@@ -1,6 +1,6 @@
 # .NET Full-Stack Interview Preparation
 
-Solutions to the questions collected in **`Copy of ProjectInterviewQuestions_V3 (1).xlsx`** (152 company sheets, ~5,600 unique question
+Solutions to the questions collected in (152 company sheets, ~5,600 unique question
 entries), de-duplicated and organised by topic. Each file answers the questions *as the companies asked them* ("*Asked as: …*").
 
 **How to use it**
