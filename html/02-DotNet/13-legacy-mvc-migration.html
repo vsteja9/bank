@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASP.NET MVC, Web Forms (legacy) and Migrating to Modern .NET - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-13-legacy-mvc-migration">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#128666; ASP.NET MVC, Web Forms (legacy) and Migrating to Modern .NET</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128666; ASP.NET MVC, Web Forms (legacy) and Migrating to Modern .NET</h1>
+  <p>.NET and C#: page 13 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">4 topics</span><span class="chip">2 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>Several companies still asked classic ASP.NET MVC / Web Forms questions, and many asked about migrating legacy apps to .NET 8/10.</p>
+</div>
+
+<section class="topic" data-title="ASP.NET MVC essentials">
+<h2>ASP.NET MVC essentials</h2>
+<p><b>MVC pattern:</b> <b>Model</b> (data + business rules), <b>View</b> (UI rendering), <b>Controller</b> (handles the request, works with the model,
+chooses the view). Separation of concerns, testable controllers, full control over HTML, SEO-friendly URLs.
+<b>Why MVC was faster/better than Web Forms (asked):</b> no ViewState (smaller pages), no server-control/page lifecycle overhead, clean HTML,
+routing instead of physical <code>.aspx</code> files, unit-testable.</p>
+<p><b>MVC request life cycle:</b> routing (<code>RouteTable</code> → <code>MvcRouteHandler</code>) → <code>MvcHandler</code> → controller factory creates the controller → action
+invoker selects the action → <b>authorization filters</b> → <b>model binding</b> → <b>action filters</b> (OnActionExecuting) → action executes →
+action filters (OnActionExecuted) → <b>result filters</b> → <code>ActionResult.ExecuteResult</code> (view engine renders Razor) → response.
+<b>Application life cycle (Global.asax):</b> <code>Application_Start</code> (register routes, bundles, filters, DI) → per-request events (<code>BeginRequest</code>,
+<code>AuthenticateRequest</code>, ..., <code>EndRequest</code>) → <code>Application_End</code>.</p>
+<p><b>Passing data from controller to view:</b></p>
+<table>
+<tr><th></th><th>Type</th><th>Lifetime</th><th>Notes</th></tr>
+<tr><td><b>ViewData</b></td><td><code>ViewDataDictionary</code> (string keys)</td><td>Current request</td><td>Needs casting</td></tr>
+<tr><td><b>ViewBag</b></td><td><code>dynamic</code> wrapper over ViewData</td><td>Current request</td><td>No IntelliSense, no compile-time checks</td></tr>
+<tr><td><b>TempData</b></td><td>Dictionary backed by session/cookie</td><td>Until <b>read</b> (survives one redirect)</td><td><code>Keep()</code>/<code>Peek()</code> to retain; Post-Redirect-Get messages; passing data A → B → C controllers</td></tr>
+<tr><td><b>Session</b></td><td>Server-side per user</td><td>Until timeout/abandon</td><td>Use sparingly; needs distributed store in a farm</td></tr>
+<tr><td><b>Strongly typed model</b></td><td><code>@model OrderViewModel</code></td><td>Current request</td><td><b>Preferred</b> — compile-time safety</td></tr>
+</table>
+<p><b>Partial views:</b> reusable view fragments (<code>@await Html.PartialAsync(&quot;_OrderRow&quot;, item)</code>); <b>View Components</b> in ASP.NET Core for partials
+with their own logic. <b>Layouts</b> (<code>_Layout.cshtml</code>, like master pages). <b>HTML helpers / Tag helpers</b>.
+<b>Filters in MVC:</b> Authorization, Action, Result, Exception (+ Resource in Core); <code>[Authorize]</code>, <code>[AllowAnonymous]</code>, <code>[HandleError]</code>,
+<code>[OutputCache]</code>, <code>[ValidateAntiForgeryToken]</code>. <b>Attributes:</b> <code>[HttpGet]</code>, <code>[HttpPost]</code>, <code>[Route]</code>, <code>[ActionName]</code>, <code>[NonAction]</code>, <code>[Bind]</code>.
+<b>Routing types:</b> conventional (<code>routes.MapRoute</code>) and attribute (<code>[Route]</code>, enabled with <code>routes.MapMvcAttributeRoutes()</code>).
+<b>Model validation:</b> data annotations + <code>ModelState.IsValid</code>, client-side unobtrusive validation (jQuery Validate).
+<b>Globalization/Localization:</b> resource files (<code>.resx</code>) per culture, <code>IStringLocalizer</code> in Core, <code>RequestLocalizationMiddleware</code> to pick culture from query/cookie/header.
+<b>State management in MVC:</b> client — cookies, query string, hidden fields; server — Session, TempData, Cache, Application state.
+<b>Anti-forgery tokens:</b> <code>@Html.AntiForgeryToken()</code> + <code>[ValidateAntiForgeryToken]</code> protects against <b>CSRF</b> (XSS is prevented by output encoding).
+<b>Implementing a new feature in an existing MVC project:</b> model/view model → controller action(s) → views/partials → validation →
+DI registration → tests → routing/menu → feature flag if needed.</p>
+</section>
+
+<section class="topic" data-title="ASP.NET Web Forms (legacy questions)">
+<h2>ASP.NET Web Forms (legacy questions)</h2>
+<ul>
+<li><b>Page life cycle:</b> PreInit → Init → InitComplete → LoadViewState → LoadPostData → PreLoad → <b>Load</b> → control events (Click) → LoadComplete →
+PreRender → SaveStateComplete → Render → <b>Unload</b>. (Mnemonic: <i>SILVER</i> — Start, Init, Load, Validate, Event, Render.)
+<i>&quot;When is Page_Unload called?&quot;</i> After the page is rendered and sent — for cleanup; the response can't be modified there.</li>
+<li><b><code>runat=&quot;server&quot;</code></b> makes an HTML element a server control accessible from code-behind.</li>
+<li><b><code>IsPostBack</code></b>: true when the page is posted back to itself — use it to avoid re-binding data on every postback (performance).</li>
+<li><b>ViewState</b>: hidden field storing control state between postbacks — convenient but bloats pages (disable where not needed).</li>
+<li><b>State management:</b> ViewState, hidden fields, cookies, query string, Session, Application, Cache, Profile.</li>
+<li><b>GridView vs Repeater:</b> GridView = rich (paging, sorting, editing, heavier HTML); Repeater = lightweight template-only, full control of markup. ListView sits in between (templates + paging) — <i>&quot;alternative to DataGrid&quot;</i>.</li>
+<li><b>User control vs Web user control:</b> <code>.ascx</code> reusable UI fragment; access parent page controls via <code>Page.FindControl</code> or expose properties/events (better).</li>
+<li><b>Master page within master page:</b> nested master pages (<code>MasterPageFile</code> on the child master).</li>
+<li><b>Calling a parent page method from a child/user control:</b> raise an event the page handles, or cast <code>Page</code> to the page type / an interface.</li>
+<li><b>Calling JavaScript from a control and handling it on the server:</b> <code>OnClientClick</code> → JS; <code>__doPostBack</code>, <code>ClientScript.RegisterStartupScript</code>, or AJAX (<code>PageMethods</code>, UpdatePanel).</li>
+<li><b>Improving Web Forms performance:</b> disable ViewState where not needed, <code>IsPostBack</code> checks, output/data caching, minimise round trips (AJAX/UpdatePanel carefully), paging in SQL, bundling/minification, compression.</li>
+<li><b>Error handling:</b> <code>Page_Error</code>, <code>Application_Error</code> in Global.asax, <code>customErrors</code> in web.config.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Migrating .NET Framework → .NET 8/10 (asked as &quot;step by step&quot;, &quot;challenges&quot;, &quot;tools&quot;, &quot;prerequisites&quot;)">
+<h2>Migrating .NET Framework → .NET 8/10 (asked as &quot;step by step&quot;, &quot;challenges&quot;, &quot;tools&quot;, &quot;prerequisites&quot;)</h2>
+<p><b>Assessment first</b></p>
+<ol>
+<li>Inventory projects, dependencies and NuGet packages; check which have .NET (Core) versions.</li>
+<li>Run <b>.NET Upgrade Assistant</b> (VS extension/CLI) and/or <b>GitHub Copilot app modernization</b> — analysis report: incompatible APIs, packages, effort.
+The <b>API Portability / Platform Compatibility analyzers</b> flag unsupported APIs.</li>
+<li>Identify blockers: <b>Web Forms</b> (not supported → rewrite in Razor Pages/Blazor/React), <b>WCF server</b> (→ CoreWCF, gRPC or REST),
+<b>WF (Workflow Foundation)</b>, .NET Remoting, AppDomains, <code>System.Web</code> (<code>HttpContext.Current</code>), Windows-only APIs (registry, GDI+ <code>System.Drawing</code> on Linux, COM),
+EF6 (→ EF Core or keep EF6 which runs on .NET Core).</li>
+</ol>
+<p><b>Approach</b></p>
+<ol start="4">
+<li>Move class libraries first: convert to <b>SDK-style projects</b>, multi-target <code>net48;net8.0</code> or <code>netstandard2.0</code> so both old and new apps can use them during transition.</li>
+<li>Web layer: either <b>in-place upgrade</b> (small apps) or <b>side-by-side incremental migration</b> with the <b>Strangler Fig</b> pattern — a new ASP.NET Core
+app with <b>YARP</b> proxying un-migrated routes to the old app (Microsoft's <i>System.Web adapters</i> help share session/auth between them).</li>
+<li>Replace infrastructure: <code>web.config</code> → <code>appsettings.json</code> + options; <code>Global.asax</code> → <code>Program.cs</code> middleware; HTTP modules/handlers → <b>middleware</b>;
+OWIN/Katana → ASP.NET Core pipeline; Unity/Autofac → built-in DI (or keep Autofac); <code>System.Web.Http</code> controllers → <code>ControllerBase</code>;
+bundling → modern front-end build; <code>ConfigurationManager</code> → <code>IConfiguration</code>; logging → <code>ILogger</code>.</li>
+<li>Data: EF6 → EF Core (check lazy loading, <code>EDMX</code> not supported → code-first/reverse-engineer with scaffolding), or Dapper.</li>
+<li>Auth: Forms/Windows/OWIN cookies → ASP.NET Core Identity/JWT/OIDC.</li>
+<li>Tests: keep/add characterisation tests before migrating, run them on both.</li>
+<li>Deploy: containers/App Service on Linux, CI/CD updates; performance test; cut over gradually.</li>
+</ol>
+<p><b>Challenges faced (good to mention):</b> unsupported packages with no replacement, <code>HttpContext.Current</code>/static state everywhere, behaviour
+differences (JSON serializer <code>System.Text.Json</code> vs Newtonsoft defaults — casing, reference loops), configuration transforms, Windows-specific
+code, 32-bit native DLLs (<i>migrating 32-bit to 64-bit</i>: rebuild native dependencies as x64, check P/Invoke signatures and pointer sizes <code>IntPtr</code>,
+registry redirection, test memory-heavy code), long-running branch merge pain (avoid with incremental strategy), retraining the team.</p>
+<p><b>Legacy client must keep old behaviour while new clients get new behaviour (asked):</b> API versioning (v1 stays, v2 adds changes), adapter/
+anti-corruption layer, feature flags, content negotiation (XML for legacy, JSON for new).
+<b>Handling deprecated features (asked):</b> mark with <code>[Obsolete]</code>, communicate a deprecation timeline (<code>Deprecation</code>/<code>Sunset</code> headers for APIs),
+provide replacements, monitor usage, remove after the window.
+<b>Approach to understand a large existing codebase (asked):</b> run it locally, read the README/architecture docs, follow one request end to end
+in the debugger, look at the DB schema and main entities, read tests, check logs/telemetry for the hottest paths, talk to the team, draw a diagram;
+start with a small bug fix.</p>
+<div class="qa"><div class="q">Is a release required if records per page changes from 100 to 20?</div><div class="a">Not if the page size is <b>configuration</b> (appsettings/feature flag/DB
+setting) — make such values configurable; if it's hard-coded, yes — a code change and deployment.</div></div>
+</section>
+
+<section class="topic" data-title=".NET versions — what changed (asked: &quot;.NET 6 vs 8&quot;, &quot;.NET 6 vs 7&quot;, &quot;major changes in .NET 6&quot;, &quot;latest features&quot;)">
+<h2>.NET versions — what changed (asked: &quot;.NET 6 vs 8&quot;, &quot;.NET 6 vs 7&quot;, &quot;major changes in .NET 6&quot;, &quot;latest features&quot;)</h2>
+<table>
+<tr><th>Version</th><th>Type</th><th>Notable features</th></tr>
+<tr><td>.NET 5 (2020)</td><td>STS</td><td>Unification of .NET Core + Framework branding, C# 9 records, single-file apps</td></tr>
+<tr><td><b>.NET 6</b> (2021)</td><td><b>LTS</b></td><td><b>Minimal APIs</b>, minimal hosting model (no Startup.cs), hot reload, C# 10, <code>DateOnly</code>/<code>TimeOnly</code>, <code>PriorityQueue</code>, <code>Parallel.ForEachAsync</code>, MAUI</td></tr>
+<tr><td>.NET 7 (2022)</td><td>STS</td><td>Rate limiting middleware, output caching, C# 11, Native AOT for console apps, gRPC JSON transcoding, endpoint filters</td></tr>
+<tr><td><b>.NET 8</b> (2023)</td><td><b>LTS</b></td><td><b>Native AOT for ASP.NET Core APIs</b>, <b>keyed DI services</b>, <code>IExceptionHandler</code>, <code>TimeProvider</code>, <b>.NET Aspire</b>, <code>FrozenDictionary</code>, Blazor unified (SSR + interactive), C# 12 primary constructors, identity API endpoints, Dynamic PGO on by default</td></tr>
+<tr><td>.NET 9 (2024)</td><td>STS</td><td><code>HybridCache</code>, built-in OpenAPI generation (<code>AddOpenApi</code>), <code>System.Threading.Lock</code>, LINQ <code>CountBy</code>/<code>AggregateBy</code>/<code>Index</code>, C# 13</td></tr>
+<tr><td><b>.NET 10</b> (Nov 2025)</td><td><b>LTS</b></td><td>C# 14 (extension members, <code>field</code> keyword), LINQ <code>LeftJoin</code>/<code>RightJoin</code>, EF Core 10 improvements, <code>dotnet run app.cs</code> (file-based apps), more AOT/perf work</td></tr>
+</table>
+<div class="qa"><div class="q">&quot;.NET 8 feature that blew your mind?&quot;</div><div class="a">good picks: <b>.NET Aspire</b> (orchestration + dashboard for distributed apps), <b>Native AOT</b> for APIs, keyed services, <code>TimeProvider</code>.
+Release cadence: a new major version every <b>November</b>; <b>even = LTS (3 years)</b>, <b>odd = STS</b> (24 months from .NET 9 onward).</div></div>
+</section>
+
+<div class="footer-nav"><a href="12-unit-testing.html">&larr; Unit Testing, Mocking, TDD and Code Coverage</a><a href="14-output-questions.html">Next: &quot;What Is the Output?&quot; — Tricky C# Programs From the Interviews &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

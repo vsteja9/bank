@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOLID and Other Design Principles - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="05-04-solid-principles">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Problem Solving and Design home</a>
+  <h1>&#127959;&#65039; SOLID and Other Design Principles</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#127959;&#65039; SOLID and Other Design Principles</h1>
+  <p>Problem Solving and Design: page 4 of 7. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">8 topics</span><span class="chip">11 code samples</span><span class="chip">4 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>SOLID is one of the most frequently asked topics in the whole question bank — and is usually asked as
+<b>&quot;given this code, which principle is violated? refactor it&quot;</b>. The exercises below are the ones companies actually used.</p>
+<table>
+<tr><th>Letter</th><th>Principle</th><th>One-line definition</th><th>Smell that shows the violation</th></tr>
+<tr><td><b>S</b></td><td>Single Responsibility</td><td>A class should have <b>one reason to change</b> (one actor it serves).</td><td>5000-line class, &quot;and&quot; in the class name, method saves + emails + logs</td></tr>
+<tr><td><b>O</b></td><td>Open/Closed</td><td>Open for <b>extension</b>, closed for <b>modification</b>: add behaviour by adding code, not editing tested code.</td><td><code>switch</code>/<code>if-else</code> on a type string that grows with every new type</td></tr>
+<tr><td><b>L</b></td><td>Liskov Substitution</td><td>A subtype must be usable <b>wherever its base type is expected</b> without breaking behaviour.</td><td>Override throws <code>NotSupportedException</code>, <code>if (x is Square)</code> checks, strengthened preconditions</td></tr>
+<tr><td><b>I</b></td><td>Interface Segregation</td><td>Clients should not depend on methods they <b>don't use</b> — prefer small, focused interfaces.</td><td>Implementations with empty methods / <code>throw new NotImplementedException()</code></td></tr>
+<tr><td><b>D</b></td><td>Dependency Inversion</td><td>High-level modules depend on <b>abstractions</b>, not concrete classes; details depend on abstractions too.</td><td><code>new SqlRepository()</code> / <code>new SmtpClient()</code> inside business classes, untestable code</td></tr>
+</table>
+<div class="box tip"><b>&#128161; Key point</b><div class="qa"><div class="q">&quot;If a class has 5000 lines, which principle is violated?&quot;</div><div class="a">→ SRP (and it usually drags OCP along).
+<b>&quot;Multiple switch statements on the same type?&quot;</b> → OCP (each new type edits every switch); fix with polymorphism/strategy.
+<b>&quot;Which SOLID principle is used in both interfaces and abstract classes?&quot;</b> → mainly <b>DIP</b> (code depends on the abstraction) and
+<b>OCP</b> (new implementations extend behaviour); small interfaces are <b>ISP</b>.</div></div>
+</div>
+</div>
+
+<section class="topic" data-title="S — Single Responsibility">
+<h2>S — Single Responsibility</h2>
+<p><b>Before</b> (asked as &quot;Improve this code: <code>public void Register(string type) { // save user  // send SMS  // log activity }</code>&quot;):</p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run (the &quot;before&quot; code)
+public class UserService
+{
+    public void Register(User user, string type)
+    {
+        // 1. validation + persistence
+        using var conn = new SqlConnection(&quot;...&quot;);          // also violates DIP
+        // INSERT ...
+        // 2. notification
+        if (type == &quot;Email&quot;) { /* SMTP code */ }            // violates OCP
+        else if (type == &quot;SMS&quot;) { /* SMS gateway code */ }
+        // 3. logging
+        File.AppendAllText(&quot;log.txt&quot;, &quot;registered&quot;);
+    }
+}</code></pre>
+<p>Three reasons to change: the DB schema, a new notification channel, the logging target. <b>After</b> — see the full refactor in the
+&quot;OCP + DIP&quot; section below: <code>IUserRepository</code>, <code>INotificationSender</code> (one class per channel), <code>IActivityLog</code>, and a small
+<code>UserRegistrationService</code> that only orchestrates.</p>
+<p><b>How to identify SRP violations</b> (asked): ask &quot;who would request a change to this class?&quot; If the answer is more than one
+role (DBA, marketing, ops) → split. Other signals: many private helpers that don't share fields, lots of <code>using</code>s from unrelated areas,
+the test needs a database <b>and</b> an SMTP server.</p>
+</section>
+
+<section class="topic" data-title="O — Open/Closed (the most common refactoring exercise)">
+<h2>O — Open/Closed (the most common refactoring exercise)</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Rectangle class, AreaCalculator.TotalArea(Rectangle[]); now add Circle&quot;</i> and
+<i>&quot;implement OCP for an Employee class with FName and LName without modifying the Employee class&quot;</i>.</div>
+<p><b>Before:</b></p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+public class AreaCalculator
+{
+    public double TotalArea(object[] shapes)
+    {
+        double area = 0;
+        foreach (var s in shapes)
+        {
+            if (s is Rectangle r) area += r.Width * r.Height;
+            else if (s is Circle c) area += Math.PI * c.Radius * c.Radius;   // edit this class for every new shape
+        }
+        return area;
+    }
+}</code></pre>
+<p><b>After</b> — each shape knows its own area; the calculator never changes again:</p>
+<pre data-lang="csharp"><code class="language-csharp">IShape[] shapes = { new Rectangle(5, 4), new Circle(1), new Square(3) };
+Console.WriteLine(Math.Round(AreaCalculator.TotalArea(shapes), 2));   // 32.14
+
+interface IShape { double Area(); }
+
+record Rectangle(double Width, double Height) : IShape { public double Area() =&gt; Width * Height; }
+record Circle(double Radius) : IShape { public double Area() =&gt; Math.PI * Radius * Radius; }
+record Square(double Side) : IShape { public double Area() =&gt; Side * Side; }   // new shape = new class, no edits
+
+static class AreaCalculator
+{
+    public static double TotalArea(IEnumerable&lt;IShape&gt; shapes) =&gt; shapes.Sum(s =&gt; s.Area());
+}</code></pre>
+<p><b>&quot;Do not modify the Employee class&quot;</b> — extend it instead (subclass, decorator, or extension method):</p>
+<pre data-lang="csharp"><code class="language-csharp">var e = new Employee { FName = &quot;Ada&quot;, LName = &quot;Lovelace&quot; };
+Console.WriteLine(e.FullName());                                      // Ada Lovelace   (extension method)
+Console.WriteLine(new EmployeeWithEmail { FName = &quot;Ada&quot;, LName = &quot;L&quot;, Email = &quot;ada@x.com&quot; }.Email); // subclass
+
+class Employee { public string FName { get; set; } = &quot;&quot;; public string LName { get; set; } = &quot;&quot;; }
+class EmployeeWithEmail : Employee { public string Email { get; set; } = &quot;&quot;; }       // extension by inheritance
+static class EmployeeExtensions { public static string FullName(this Employee e) =&gt; $&quot;{e.FName} {e.LName}&quot;; }</code></pre>
+<div class="qa"><div class="q">&quot;What complications if we modify an existing class instead?&quot;</div><div class="a">regression risk in already-tested code, every consumer must be
+re-tested and redeployed, merge conflicts, and the class grows into a god class.</div></div>
+</section>
+
+<section class="topic" data-title="O + D together — the notification / payment / file processor exercises">
+<h2>O + D together — the notification / payment / file processor exercises</h2>
+<h3>&quot;Register(type): save user, send Email or SMS, log&quot; — refactored</h3>
+<pre data-lang="csharp"><code class="language-csharp">var outbox = new List&lt;string&gt;();
+var service = new UserRegistrationService(
+    new InMemoryUserRepository(),
+    new INotificationSender[] { new EmailSender(outbox), new SmsSender(outbox) },
+    new ConsoleLog());
+
+service.Register(new User(&quot;Ann&quot;, &quot;ann@example.com&quot;, &quot;+100&quot;), &quot;SMS&quot;);
+Console.WriteLine(outbox[0]);                                          // SMS to +100: Welcome!
+
+record User(string Name, string Email, string Phone);
+
+interface IUserRepository { void Save(User user); }
+interface INotificationSender { string Channel { get; } void Send(User user, string message); }
+interface IActivityLog { void Write(string entry); }
+
+class InMemoryUserRepository : IUserRepository { public void Save(User user) { /* EF/Dapper in real life */ } }
+class ConsoleLog : IActivityLog { public void Write(string entry) =&gt; Console.WriteLine($&quot;LOG: {entry}&quot;); }
+
+class EmailSender : INotificationSender
+{
+    private readonly List&lt;string&gt; _outbox;
+    public EmailSender(List&lt;string&gt; outbox) =&gt; _outbox = outbox;
+    public string Channel =&gt; &quot;Email&quot;;
+    public void Send(User u, string m) =&gt; _outbox.Add($&quot;EMAIL to {u.Email}: {m}&quot;);
+}
+
+class SmsSender : INotificationSender
+{
+    private readonly List&lt;string&gt; _outbox;
+    public SmsSender(List&lt;string&gt; outbox) =&gt; _outbox = outbox;
+    public string Channel =&gt; &quot;SMS&quot;;
+    public void Send(User u, string m) =&gt; _outbox.Add($&quot;SMS to {u.Phone}: {m}&quot;);
+}
+
+// High-level policy: depends only on abstractions (DIP); a new channel = a new class (OCP); one job (SRP)
+class UserRegistrationService
+{
+    private readonly IUserRepository _repository;
+    private readonly Dictionary&lt;string, INotificationSender&gt; _senders;
+    private readonly IActivityLog _log;
+
+    public UserRegistrationService(IUserRepository repository, IEnumerable&lt;INotificationSender&gt; senders, IActivityLog log)
+    {
+        _repository = repository;
+        _senders = senders.ToDictionary(s =&gt; s.Channel, StringComparer.OrdinalIgnoreCase);
+        _log = log;
+    }
+
+    public void Register(User user, string channel)
+    {
+        if (!_senders.TryGetValue(channel, out var sender))
+            throw new NotSupportedException($&quot;Channel '{channel}' is not supported.&quot;);
+        _repository.Save(user);
+        sender.Send(user, &quot;Welcome!&quot;);
+        _log.Write($&quot;Registered {user.Name} via {channel}&quot;);
+    }
+}</code></pre>
+<p>In ASP.NET Core register all senders: <code>services.AddScoped&lt;INotificationSender, EmailSender&gt;(); services.AddScoped&lt;INotificationSender, SmsSender&gt;();</code>
+then inject <code>IEnumerable&lt;INotificationSender&gt;</code> — the container gives you <b>all</b> registrations.</p>
+<h3>&quot;ProcessFile(formatType) for jpg/png/gif — support all types of files (doc, pdf...)&quot; → Strategy pattern</h3>
+<pre data-lang="csharp"><code class="language-csharp">var service = new FileProcessingService(new IFileProcessor[] { new ImageProcessor(), new PdfProcessor() });
+Console.WriteLine(service.Process(&quot;photo.PNG&quot;));   // image:photo.PNG
+Console.WriteLine(service.Process(&quot;cv.pdf&quot;));      // pdf:cv.pdf
+
+interface IFileProcessor { bool CanProcess(string extension); string Process(string path); }
+
+class ImageProcessor : IFileProcessor
+{
+    private static readonly HashSet&lt;string&gt; Ext = new(StringComparer.OrdinalIgnoreCase) { &quot;.jpg&quot;, &quot;.jpeg&quot;, &quot;.png&quot;, &quot;.gif&quot; };
+    public bool CanProcess(string extension) =&gt; Ext.Contains(extension);
+    public string Process(string path) =&gt; $&quot;image:{Path.GetFileName(path)}&quot;;
+}
+
+class PdfProcessor : IFileProcessor
+{
+    public bool CanProcess(string extension) =&gt; extension.Equals(&quot;.pdf&quot;, StringComparison.OrdinalIgnoreCase);
+    public string Process(string path) =&gt; $&quot;pdf:{Path.GetFileName(path)}&quot;;
+}
+
+class FileProcessingService
+{
+    private readonly IEnumerable&lt;IFileProcessor&gt; _processors;
+    public FileProcessingService(IEnumerable&lt;IFileProcessor&gt; processors) =&gt; _processors = processors;
+
+    public string Process(string path)
+    {
+        var ext = Path.GetExtension(path);
+        var processor = _processors.FirstOrDefault(p =&gt; p.CanProcess(ext))
+                        ?? throw new NotSupportedException($&quot;No processor for {ext}&quot;);
+        return processor.Process(path);
+    }
+}</code></pre>
+<h3>&quot;Process a transaction via UPI / Interbanking / CreditCard with SOLID and clean code — which principles and why?&quot;</h3>
+<pre data-lang="csharp"><code class="language-csharp">var processor = new PaymentProcessor(new IPaymentMethod[] { new UpiPayment(), new NetBankingPayment(), new CreditCardPayment() });
+Console.WriteLine(processor.Process(new PaymentRequest(&quot;UPI&quot;, 250m)).Message);   // UPI paid 250.00
+Console.WriteLine(processor.Process(new PaymentRequest(&quot;Cash&quot;, 10m)).Message);   // Unsupported payment method 'Cash'.
+
+record PaymentRequest(string Method, decimal Amount);
+record PaymentResult(bool Success, string Message);
+
+interface IPaymentMethod { string Name { get; } PaymentResult Pay(PaymentRequest request); }
+interface IRefundable { PaymentResult Refund(string transactionId, decimal amount); }   // ISP: only some methods refund
+
+class UpiPayment : IPaymentMethod
+{
+    public string Name =&gt; &quot;UPI&quot;;
+    public PaymentResult Pay(PaymentRequest r) =&gt; new(true, $&quot;UPI paid {r.Amount:0.00}&quot;);
+}
+class NetBankingPayment : IPaymentMethod
+{
+    public string Name =&gt; &quot;NetBanking&quot;;
+    public PaymentResult Pay(PaymentRequest r) =&gt; new(true, $&quot;NetBanking paid {r.Amount:0.00}&quot;);
+}
+class CreditCardPayment : IPaymentMethod, IRefundable
+{
+    public string Name =&gt; &quot;CreditCard&quot;;
+    public PaymentResult Pay(PaymentRequest r) =&gt; new(true, $&quot;Card paid {r.Amount:0.00}&quot;);
+    public PaymentResult Refund(string id, decimal amount) =&gt; new(true, $&quot;Card refunded {amount:0.00}&quot;);
+}
+
+class PaymentProcessor
+{
+    private readonly Dictionary&lt;string, IPaymentMethod&gt; _methods;
+    public PaymentProcessor(IEnumerable&lt;IPaymentMethod&gt; methods) =&gt;
+        _methods = methods.ToDictionary(m =&gt; m.Name, StringComparer.OrdinalIgnoreCase);
+
+    public PaymentResult Process(PaymentRequest request)
+    {
+        if (request.Amount &lt;= 0) return new(false, &quot;Amount must be positive.&quot;);
+        return _methods.TryGetValue(request.Method, out var method)
+            ? method.Pay(request)
+            : new(false, $&quot;Unsupported payment method '{request.Method}'.&quot;);
+    }
+}</code></pre>
+<p>Say: <b>SRP</b> (each class one payment type), <b>OCP</b> (new method = new class), <b>LSP</b> (every <code>IPaymentMethod</code> can be used by the
+processor), <b>ISP</b> (<code>IRefundable</code> separate so UPI isn't forced to fake a refund), <b>DIP</b> (processor depends on the interface,
+implementations injected).</p>
+</section>
+
+<section class="topic" data-title="L — Liskov Substitution">
+<h2>L — Liskov Substitution</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>a lot: &quot;LSP with example&quot;, &quot;LSP violation example — how to fix&quot;, &quot;how have you applied LSP in your project&quot;.</i></div>
+<p><b>Classic violation — Square inheriting a mutable Rectangle:</b></p>
+<pre data-lang="csharp"><code class="language-csharp">Rectangle r = new Square();
+r.Width = 5;
+r.Height = 4;
+Console.WriteLine(r.Area());   // 16, but any code written for Rectangle expects 20 -&gt; Square is NOT substitutable
+
+class Rectangle
+{
+    public virtual int Width { get; set; }
+    public virtual int Height { get; set; }
+    public int Area() =&gt; Width * Height;
+}
+
+class Square : Rectangle
+{
+    public override int Width { set { base.Width = value; base.Height = value; } get =&gt; base.Width; }
+    public override int Height { set { base.Width = value; base.Height = value; } get =&gt; base.Height; }
+}</code></pre>
+<p><b>Fix:</b> don't model Square as a subtype of a <i>mutable</i> Rectangle — make both implement <code>IShape</code> (as in the OCP example) or make them immutable.</p>
+<p><b>Other LSP violations to mention:</b> an override that throws <code>NotImplementedException</code> (e.g. <code>Penguin : Bird</code> with <code>Fly()</code>), an
+override that requires stricter input (precondition strengthened), returns <code>null</code> where the base never did, or a derived
+<code>ReadOnlyCollection</code> whose <code>Add</code> throws. <b>Project example to give:</b> &quot;all our <code>INotificationSender</code>/<code>IPaymentMethod</code>/<code>IRepository&lt;T&gt;</code>
+implementations honour the same contract, so the service code never checks the concrete type.&quot;</p>
+</section>
+
+<section class="topic" data-title="I — Interface Segregation">
+<h2>I — Interface Segregation</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Interface Segregation with an example&quot;, &quot;can a single interface have all methods instead of multiple interfaces?&quot;.</i></div>
+<pre data-lang="csharp"><code class="language-csharp">IPrinter basic = new BasicPrinter();
+basic.Print(&quot;doc&quot;);                                   // Printing doc
+IMultiFunctionDevice mfd = new OfficeMachine();
+mfd.Scan(&quot;doc&quot;); mfd.Fax(&quot;doc&quot;);                      // Scanning doc / Faxing doc
+
+// Fat interface (bad): BasicPrinter would be forced to implement Scan/Fax and throw.
+// Segregated:
+interface IPrinter { void Print(string doc); }
+interface IScanner { void Scan(string doc); }
+interface IFax { void Fax(string doc); }
+interface IMultiFunctionDevice : IPrinter, IScanner, IFax { }
+
+class BasicPrinter : IPrinter { public void Print(string d) =&gt; Console.WriteLine($&quot;Printing {d}&quot;); }
+class OfficeMachine : IMultiFunctionDevice
+{
+    public void Print(string d) =&gt; Console.WriteLine($&quot;Printing {d}&quot;);
+    public void Scan(string d) =&gt; Console.WriteLine($&quot;Scanning {d}&quot;);
+    public void Fax(string d) =&gt; Console.WriteLine($&quot;Faxing {d}&quot;);
+}</code></pre>
+<p>A single big interface <i>can</i> compile, but every implementer and every client is coupled to methods it doesn't use; changes ripple
+to all of them. Real example: separate <code>IReadRepository&lt;T&gt;</code> and <code>IWriteRepository&lt;T&gt;</code> (fits CQRS — read services never get <code>Delete</code>).</p>
+</section>
+
+<section class="topic" data-title="D — Dependency Inversion vs Dependency Injection vs IoC (asked many times)">
+<h2>D — Dependency Inversion vs Dependency Injection vs IoC (asked many times)</h2>
+<table>
+<tr><th>Term</th><th>What it is</th></tr>
+<tr><td><b>Dependency Inversion Principle</b></td><td>A <i>design principle</i> (the D in SOLID): high-level code and low-level code both depend on an <b>abstraction</b>; the abstraction is owned by the high-level side.</td></tr>
+<tr><td><b>Inversion of Control</b></td><td>A broader <i>idea</i>: the framework/container controls object creation and flow (&quot;don't call us, we'll call you&quot;). Events, template methods and DI containers are all IoC.</td></tr>
+<tr><td><b>Dependency Injection</b></td><td>A <i>technique</i> to achieve DIP/IoC: dependencies are <b>passed in</b> (constructor, method, or property injection) instead of created inside with <code>new</code>.</td></tr>
+<tr><td><b>IoC / DI container</b></td><td>The tool that builds the object graph and manages lifetimes (<code>Microsoft.Extensions.DependencyInjection</code>, Autofac, Unity…).</td></tr>
+</table>
+<p><b>Before / after (asked as: &quot;which principle violates here?&quot; for <code>UserService</code> that does <code>new BirthDetailsService()</code> in its constructor):</b></p>
+<pre data-lang="csharp"><code class="language-csharp">// BEFORE (no-run): untestable - you cannot mock BirthDetailsService; Age uses DateTime.Now directly
+// public UserService() { _birthDetailsService = new BirthDetailsService(); _educationDetailsService = new EducationDetailsService(); }
+
+var service = new UserService(new FakeBirthDetails(), new FakeEducation(), new FixedClock(new DateTime(2026, 1, 1)));
+var data = await service.GetUserDataAsync(1);
+Console.WriteLine($&quot;{data.Age} {data.Education}&quot;);   // 36 MSc
+
+record BirthDetails(DateTime Birthday);
+record UserData(int Age, string Education);
+interface IBirthDetailsService { Task&lt;BirthDetails&gt; GetAsync(int userId); }
+interface IEducationDetailsService { Task&lt;string&gt; GetAsync(int userId); }
+interface IClock { DateTime Now { get; } }      // or .NET 8 TimeProvider - makes &quot;DateTime.Now&quot; mockable
+
+class UserService
+{
+    private readonly IBirthDetailsService _birth;
+    private readonly IEducationDetailsService _education;
+    private readonly IClock _clock;
+    public UserService(IBirthDetailsService birth, IEducationDetailsService education, IClock clock)
+        =&gt; (_birth, _education, _clock) = (birth, education, clock);
+
+    public async Task&lt;UserData&gt; GetUserDataAsync(int userId)
+    {
+        var birthTask = _birth.GetAsync(userId);          // independent calls -&gt; run in parallel
+        var educationTask = _education.GetAsync(userId);
+        await Task.WhenAll(birthTask, educationTask);
+        var birth = await birthTask;
+        int age = _clock.Now.Year - birth.Birthday.Year;
+        if (birth.Birthday.Date &gt; _clock.Now.AddYears(-age)) age--;   // birthday not reached yet this year
+        return new UserData(age, await educationTask);
+    }
+}
+
+class FakeBirthDetails : IBirthDetailsService { public Task&lt;BirthDetails&gt; GetAsync(int id) =&gt; Task.FromResult(new BirthDetails(new DateTime(1990, 1, 1))); }
+class FakeEducation : IEducationDetailsService { public Task&lt;string&gt; GetAsync(int id) =&gt; Task.FromResult(&quot;MSc&quot;); }
+class FixedClock : IClock { public FixedClock(DateTime now) =&gt; Now = now; public DateTime Now { get; } }</code></pre>
+<p>Benefits of DIP to say: loose coupling, <b>unit testing with mocks</b>, swap implementations (SQL → Cosmos) without touching business
+code, parallel team work against interfaces.</p>
+</section>
+
+<section class="topic" data-title="KISS, DRY, YAGNI and friends">
+<h2>KISS, DRY, YAGNI and friends</h2>
+<table>
+<tr><th>Principle</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><b>KISS</b> – Keep It Simple</td><td>Simplest solution that works; avoid cleverness.</td><td>A <code>switch</code> expression instead of a 4-level inheritance tree for 3 cases that never change.</td></tr>
+<tr><td><b>DRY</b> – Don't Repeat Yourself</td><td>Every piece of <i>knowledge</i> has one source of truth.</td><td>Validation rules in one <code>FluentValidation</code> validator, not copied into 3 controllers.</td></tr>
+<tr><td><b>YAGNI</b> – You Aren't Gonna Need It</td><td>Don't build features/abstractions &quot;for the future&quot;.</td><td>No plugin framework until a second plugin actually exists.</td></tr>
+<tr><td><b>Separation of Concerns</b></td><td>Each layer/module handles one concern.</td><td>UI ↔ API ↔ Business ↔ Data layers.</td></tr>
+<tr><td><b>Composition over inheritance</b></td><td>Prefer &quot;has-a&quot; to &quot;is-a&quot; for reuse.</td><td><code>OrderService</code> <i>has</i> an <code>IDiscountPolicy</code> instead of <code>DiscountedOrderService : OrderService</code>.</td></tr>
+<tr><td><b>Law of Demeter</b></td><td>Talk only to your direct friends.</td><td>Avoid <code>order.Customer.Address.City.Name</code> chains.</td></tr>
+<tr><td><b>Principle of least privilege</b></td><td>Give code/users/identities only the permissions they need.</td><td>Managed identity with <i>Key Vault Secrets User</i> role only.</td></tr>
+</table>
+<p><b>Coupling vs cohesion (asked):</b> <i>Coupling</i> = how much one module depends on another's internals — want it <b>low</b>.
+<i>Cohesion</i> = how closely the responsibilities inside one module belong together — want it <b>high</b>. SRP raises cohesion; DIP/interfaces lower coupling.
+<b>Tightly coupled application</b> = classes create and know concrete details of each other (<code>new</code>, static calls, shared DB tables
+across services), so one change ripples everywhere and nothing can be tested in isolation.</p>
+<div class="qa"><div class="q">&quot;Are there SOLID principles or practices you think are unnecessary?&quot;</div><div class="a">a balanced answer scores best: <i>&quot;All are useful
+guidelines, but applied dogmatically they over-engineer small code — an interface for every class with one implementation
+and no test seam is YAGNI. I apply them where change is likely.&quot;</i></div></div>
+<div class="qa"><div class="q">&quot;Your senior asks you to implement something that violates coding principles — what do you do?&quot;</div><div class="a">raise it with the trade-off
+(cost now vs maintenance later) and a concrete alternative; if the decision stands (deadline, hotfix), comply, document it as tech
+debt and create a backlog item.</div></div>
+<p><b>Design pattern vs design principle (asked):</b> a <i>principle</i> is a guideline (SOLID, DRY) that says <i>what</i> good design looks like;
+a <i>pattern</i> is a reusable, named <i>solution</i> to a recurring problem (Strategy, Factory) that usually applies those principles.
+An <b>architectural pattern/style</b> works at system level (microservices, layered, event-driven, CQRS).</p>
+</section>
+
+<section class="topic" data-title="Clean code checklist (asked as &quot;clean code practices&quot;, &quot;code review checklist&quot;, &quot;what tools do you use for coding guidelines&quot;)">
+<h2>Clean code checklist (asked as &quot;clean code practices&quot;, &quot;code review checklist&quot;, &quot;what tools do you use for coding guidelines&quot;)</h2>
+<ul>
+<li>Meaningful names (<code>customerCount</code>, not <code>cc</code>), small methods doing one thing, no magic numbers (named constants), early returns over deep nesting.</li>
+<li>No swallowed exceptions; specific exceptions; guard clauses for inputs.</li>
+<li><code>async</code> all the way, no <code>.Result</code>; dispose <code>IDisposable</code> with <code>using</code>.</li>
+<li>Tests for new logic; no commented-out code; consistent formatting (<code>.editorconfig</code>, <code>dotnet format</code>).</li>
+<li>Tools: Roslyn analyzers / StyleCop, SonarQube / SonarLint, ReSharper, <code>.editorconfig</code>, PR templates and branch policies.</li>
+<li><b>Code smells</b> (asked): long method, large class, duplicate code, long parameter list, feature envy, primitive obsession, shotgun surgery, switch on type.</li>
+<li><b>Cyclomatic complexity</b> (asked): number of independent paths through a method (≈ 1 + number of <code>if/case/&amp;&amp;/||/loops</code>).
+Keep it low (Sonar's default limit for <i>cognitive</i> complexity is 15; teams often target ≤ 10) by extracting methods, guard clauses,
+polymorphism instead of <code>switch</code>, and lookup tables.</li>
+</ul>
+<h3>Code review — what to look for (asked as &quot;review this code&quot;)</h3>
+<p>Typical code they hand out (OrderService from one company):</p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run - spot the issues
+public class OrderService
+{
+    public static IServiceLocator ServiceLocator { get; set; }            // 1. Service locator: hidden dependency (DIP)
+    public async void CreateOrder(Guid userId, string userEmail, Guid accountId, int price, int amount, string modelIP)  // 2. async void, 3. long parameter list
+    {
+        try
+        {
+            if (accountId == Guid.Parse(_accountGuid))                     // 4. magic config compared inline
+            {
+                if (price == 0 || price &lt; 0) throw new Exception(&quot;Invalid price exception&quot;);   // 5. generic Exception, use ArgumentOutOfRange / validation result
+                if (amount == 0 || amount &gt; 10) throw new Exception(&quot;Invalid amount exception&quot;); // 6. magic number 10, amount &lt; 0 not checked
+                var o = new Order();                                       // 7. meaningless names (o, ro, i2)
+                o.Price = price * amount + 2.15;                           // 8. magic number, money as double -&gt; use decimal
+                var i2 = &quot;@gmail.com&quot;;
+                var ro = ServiceLocator.GetInstance&lt;IRepositoryOrder&gt;();
+                if (userEmail.Contains(i2))                                // 9. business rule hidden in a string check
+                    await ro.SavingExecute(o, modelIP, userEmail, userId, accountId);
+                else throw new Exception(&quot;This account does not support order creation.&quot;);
+                System.IO.StreamWriter file = new System.IO.StreamWriter(modelIP);   // 10. not disposed, sync I/O inside async
+            }
+        }
+        catch (Exception ex) { throw; }                                    // 11. pointless catch
+    }
+}</code></pre>
+<p>Fixes to propose: constructor injection, <code>async Task</code>, a request DTO + validator, <code>decimal</code> for money, named constants/config
+via <code>IOptions&lt;T&gt;</code>, specific exceptions or a result type, <code>await using</code> for streams, split validation/pricing/persistence (SRP), add tests.</p>
+</section>
+
+<div class="footer-nav"><a href="03-coding-linq.html">&larr; Coding Questions — LINQ</a><a href="05-design-patterns.html">Next: Design Patterns &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

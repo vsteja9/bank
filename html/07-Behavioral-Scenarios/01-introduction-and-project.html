@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Introduction, Project Explanation, Strengths/Weaknesses - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="07-01-introduction-and-project">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Behavioral and Scenarios home</a>
+  <h1>&#128075; Self-Introduction, Project Explanation, Strengths/Weaknesses</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128075; Self-Introduction, Project Explanation, Strengths/Weaknesses</h1>
+  <p>Behavioral and Scenarios: page 1 of 4. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">5 topics</span></div>
+</div>
+<div class="intro">
+<div class="box tip"><b>&#128161; Key point</b><p>One candidate's note in the sheet: <i>&quot;These questions originated from my last project, so prepare your resume project carefully —
+the interview will revolve around that.&quot;</i> Most client rounds start here and every answer leads to follow-ups.</p>
+</div>
+</div>
+
+<section class="topic" data-title="&quot;Tell me about yourself&quot; (60–90 seconds)">
+<h2>&quot;Tell me about yourself&quot; (60–90 seconds)</h2>
+<p>Structure: <b>present → past → highlights → why this role</b>.</p>
+<div class="box tip"><b>&#128161; Key point</b><p><i>&quot;I'm a full-stack .NET developer with <b>N years</b> of experience building web applications with <b>ASP.NET Core Web APIs, C#, EF Core/Dapper,
+SQL Server and React</b>, deployed on <b>Azure</b> with <b>CI/CD in Azure DevOps</b>. Currently at <b>[company]</b> I work on <b>[domain: e.g. a loan origination
+platform]</b> where I own the <b>[module]</b> — I designed REST APIs, optimised SQL queries (reduced a key report from 40 s to 3 s), and built React
+screens. Before that I worked on <b>[legacy → modern migration / microservices]</b>. I enjoy solving performance and design problems and mentoring
+juniors. I'm looking for a role where I can work on <b>[their product/stack]</b>.&quot;</i></p>
+</div>
+<p>Tips: tailor the stack to the job description, include <b>one measurable achievement</b>, keep it under 2 minutes, don't recite your CV line by line.</p>
+</section>
+
+<section class="topic" data-title="&quot;Explain your last project&quot; — template">
+<h2>&quot;Explain your last project&quot; — template</h2>
+<ol>
+<li><b>Domain and purpose</b>: who uses it, what problem it solves, scale (users, transactions/day, data size).</li>
+<li><b>Architecture</b>: front end (React SPA) → gateway/APIM → services (monolith/modular/microservices) → databases → messaging → hosting (App Service/AKS).
+Draw it. Mention <b>why</b> (e.g. &quot;Service Bus because order processing must survive the CRM being down&quot;).</li>
+<li><b>Tech stack</b>: .NET version, EF Core/Dapper, SQL Server/Cosmos, Redis, Service Bus, Functions, React + Redux/React Query, Azure DevOps, Docker.</li>
+<li><b>Patterns/principles</b>: clean architecture, repository/UoW, CQRS, DI, SOLID examples, caching, retry/circuit breaker.</li>
+<li><b>Your role and responsibilities</b>: features you built end-to-end, reviews, deployments, production support, mentoring.</li>
+<li><b>Process</b>: Agile/Scrum, sprint length, team size, tools (Jira/Azure Boards), Definition of Done.</li>
+<li><b>Challenges and how you solved them</b> (have 2 ready — STAR format below).</li>
+<li><b>Results</b>: performance numbers, defects reduced, delivery dates met.</li>
+</ol>
+<p><b>Questions that follow:</b> how layers connect, why this DB/messaging choice, how you deploy, how you secure APIs, how secrets are stored, how you monitor
+(App Insights), how you test, what you would change if you rebuilt it, team size and your contribution, domain questions.</p>
+<p><b>Roles &amp; responsibilities example:</b> <i>&quot;Requirement analysis with the BA, technical design of APIs and DB tables, implementation in .NET 8 and React, unit
+tests, code reviews for 4 developers, CI/CD pipeline maintenance, production support rotation, performance tuning, and onboarding new joiners.&quot;</i></p>
+</section>
+
+<section class="topic" data-title="STAR method for &quot;challenge&quot; questions">
+<h2>STAR method for &quot;challenge&quot; questions</h2>
+<p><b>S</b>ituation → <b>T</b>ask → <b>A</b>ction (what <i>you</i> did — use &quot;I&quot;) → <b>R</b>esult (numbers, learning).</p>
+<p><b>Technical challenge example:</b></p>
+<div class="box tip"><b>&#128161; Key point</b><p><b>S:</b> After a release, the order-search API became slow (8–10 s) for large customers. <b>T:</b> I owned the fix before the month-end peak.
+<b>A:</b> Using App Insights I found one SQL query took 90% of the time; the execution plan showed a scan + key lookups and parameter sniffing. I added a
+covering index, rewrote a non-sargable date filter, switched the EF query to a projection with <code>AsNoTracking</code>, and added Redis caching for reference data.
+<b>R:</b> p95 dropped to 400 ms; I added an alert on query duration and documented the pattern for the team.</p>
+</div>
+<p><b>Non-technical challenge example:</b> a disagreement on an approach, unclear requirements, a tight deadline with a key person on leave — show communication,
+prioritisation, ownership, and the positive outcome.</p>
+<p><b>Toughest problem you faced:</b> pick one with real depth (a memory leak, a production deadlock, a data migration) and explain the investigation steps.</p>
+</section>
+
+<section class="topic" data-title="Strengths, weaknesses, rating yourself">
+<h2>Strengths, weaknesses, rating yourself</h2>
+<ul>
+<li><b>Strengths</b>: choose 2–3 with evidence (&quot;strong at debugging production performance issues — e.g. …&quot;, &quot;I write maintainable code and good tests&quot;,
+&quot;I communicate clearly with business stakeholders&quot;).</li>
+<li><b>Weakness</b>: a real but non-critical one + what you're doing about it (&quot;I used to take on too much myself; now I break work down and delegate/ask for
+help earlier&quot;, &quot;I had limited Kubernetes exposure, so I completed AKS labs and deployed our dev environment&quot;).</li>
+<li><b>Rate yourself (out of 10)</b> per technology: be honest and consistent with your CV (7–8 for your core stack); overclaiming invites deep questions.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Other common HR/managerial questions">
+<h2>Other common HR/managerial questions</h2>
+<ul>
+<li><b>Why are you leaving / why this company?</b> Growth, technology, domain — stay positive about the previous employer.</li>
+<li><b>What will you do in your first week on a project?</b> Get access and set up the environment; read architecture docs/README; run the app locally; walk
+through one request end to end; meet the team and stakeholders; understand the backlog, DoD and release process; pick up a small bug to learn the codebase.</li>
+<li><b>How do you understand a large existing application?</b> Run it, read docs and tests, follow a request in the debugger, look at the DB schema and main
+entities, check logs/telemetry for the busiest paths, draw a diagram, ask the team, start with small changes.</li>
+<li><b>Only a 2-sentence requirement from the client?</b> Ask clarifying questions (users, goals, constraints, acceptance criteria, NFRs), propose assumptions in
+writing, build a quick prototype/mock for feedback, break it into stories, confirm before heavy build.</li>
+<li><b>Communicating with non-technical stakeholders:</b> plain language, focus on impact/options/risks and dates, visuals/demos, avoid jargon, confirm understanding in writing.</li>
+<li><b>Have you written high-level design documents?</b> Yes — context, requirements/NFRs, architecture diagram, components, data model, integration contracts,
+security, deployment, risks and alternatives; reviewed with architects.</li>
+<li><b>How do you contribute beyond code?</b> Design discussions, reviews, documentation, mentoring, improving CI/CD, estimating, talking to the business, production support.</li>
+<li><b>Integrations (Salesforce or similar)?</b> Describe auth (OAuth), API limits, retries/queues, mapping, idempotency, monitoring.</li>
+<li><b>Notice period / CTC expectations</b> — answer factually; research the market range.</li>
+<li><b>Experience with technical writing/design?</b> Mention ADRs (architecture decision records), API docs (OpenAPI), wiki pages, runbooks.</li>
+</ul>
+</section>
+
+<div class="footer-nav"><a href="index.html">&larr; Section home</a><a href="02-production-support.html">Next: Production Support and Troubleshooting Scenarios &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

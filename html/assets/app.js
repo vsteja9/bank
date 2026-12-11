@@ -89,6 +89,53 @@ function toggleTheme() {
   if (window.mermaid) location.reload();
 }
 
+// Lightweight C# syntax highlighting + copy buttons (no CDN needed)
+(function () {
+  const KW = new Set(('abstract as async await base bool break byte case catch char checked class const continue decimal default delegate do double ' +
+    'else enum event explicit extern false finally fixed float for foreach get goto if implicit in init int interface internal is lock long ' +
+    'namespace new null object operator out override params private protected public readonly record ref required return sbyte sealed set short ' +
+    'sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using var virtual void volatile ' +
+    'when where while yield with select from let join on equals orderby descending ascending group by into value nameof dynamic global partial').split(' '));
+  const RE = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(\$?@?"(?:[^"\\\n]|\\.|"")*"|'(?:[^'\\\n]|\\.)')|(\b\d[\d_]*(?:\.\d+)?[mMfFdDlLuU]?\b)|(\b[A-Za-z_]\w*\b)/g;
+  const escHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  function highlight(code) {
+    const src = code.textContent;
+    let out = '', last = 0, m;
+    RE.lastIndex = 0;
+    while ((m = RE.exec(src))) {
+      out += escHtml(src.slice(last, m.index));
+      const t = escHtml(m[0]);
+      if (m[1]) out += '<span class="tk-c">' + t + '</span>';
+      else if (m[2]) out += '<span class="tk-s">' + t + '</span>';
+      else if (m[3]) out += '<span class="tk-n">' + t + '</span>';
+      else if (KW.has(m[4])) out += '<span class="tk-k">' + t + '</span>';
+      else if (/^[A-Z]/.test(m[4])) out += '<span class="tk-t">' + t + '</span>';
+      else out += t;
+      last = m.index + m[0].length;
+    }
+    code.innerHTML = out + escHtml(src.slice(last));
+  }
+
+  document.querySelectorAll('pre').forEach((pre) => {
+    const code = pre.querySelector('code');
+    if (!code) return;
+    const lang = (pre.dataset.lang || '').toLowerCase();
+    if (/language-(csharp|cs|c#)/.test(code.className) || /^c#/.test(lang)) highlight(code);
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      navigator.clipboard.writeText(code.textContent).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = 'Copy'), 1500);
+      });
+    };
+    pre.append(btn);
+  });
+})();
+
 // Mermaid diagrams (needs internet for the CDN; pages still work without it)
 (function () {
   if (!document.querySelector('.mermaid')) return;

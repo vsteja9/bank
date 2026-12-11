@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security — Authentication, Authorization, JWT, OAuth2/OIDC, CORS, OWASP - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-09-security-authentication">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#128274; Security — Authentication, Authorization, JWT, OAuth2/OIDC, CORS, OWASP</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128274; Security — Authentication, Authorization, JWT, OAuth2/OIDC, CORS, OWASP</h1>
+  <p>.NET and C#: page 9 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">9 topics</span><span class="chip">7 code samples</span><span class="chip">3 click-to-reveal Q&amp;A</span></div>
+</div>
+
+<section class="topic" data-title="Authentication vs Authorization">
+<h2>Authentication vs Authorization</h2>
+<table>
+<tr><th></th><th>Authentication (AuthN)</th><th>Authorization (AuthZ)</th></tr>
+<tr><td>Question</td><td><b>Who are you?</b></td><td><b>What are you allowed to do?</b></td></tr>
+<tr><td>Happens</td><td>First</td><td>After authentication</td></tr>
+<tr><td>Failure</td><td><b>401 Unauthorized</b></td><td><b>403 Forbidden</b></td></tr>
+<tr><td>ASP.NET Core</td><td><code>AddAuthentication().AddJwtBearer()</code> + <code>UseAuthentication()</code></td><td><code>[Authorize(Roles/Policy)]</code> + <code>UseAuthorization()</code></td></tr>
+<tr><td>Examples</td><td>Password, JWT, cookie, certificate, Entra ID login, API key</td><td>Roles, claims, policies, resource-based checks, scopes</td></tr>
+</table>
+<p><b>Authentication schemes used in projects:</b> JWT bearer tokens (APIs/SPAs), cookie authentication (server-rendered MVC), OAuth2/OpenID
+Connect with Entra ID (Azure AD)/Auth0/Okta/IdentityServer, Windows authentication (intranet), API keys (partner integrations), client
+certificates/mTLS (service-to-service), managed identity (Azure resources). <i>&quot;Why JWT?&quot;</i> — stateless (no server session store), works across
+services/domains and mobile, carries claims, standard (RFC 7519), validated with just the issuer's key.</p>
+</section>
+
+<section class="topic" data-title="JWT (JSON Web Token) — structure and flow">
+<h2>JWT (JSON Web Token) — structure and flow</h2>
+<p><code>header.payload.signature</code> — three <b>Base64Url</b>-encoded parts separated by dots.</p>
+<ul>
+<li><b>Header</b>: <code>{ &quot;alg&quot;: &quot;HS256&quot; | &quot;RS256&quot;, &quot;typ&quot;: &quot;JWT&quot;, &quot;kid&quot;: &quot;key-id&quot; }</code>.</li>
+<li><b>Payload (claims)</b>: registered claims <code>iss</code> (issuer), <code>sub</code> (subject/user id), <code>aud</code> (audience — which API it's for), <code>exp</code> (expiry),
+<code>nbf</code>, <code>iat</code>, <code>jti</code> (unique id); plus custom claims (<code>role</code>, <code>email</code>, <code>scope</code>, <code>tenantId</code>). <b>Not encrypted</b> — anyone can Base64-decode it,
+so <b>never put secrets/PII</b> in it.</li>
+<li><b>Signature</b>: <code>HMACSHA256(base64Url(header) + &quot;.&quot; + base64Url(payload), secret)</code> (symmetric HS256) or an RSA/ECDSA signature with the
+issuer's <b>private key</b> (RS256/ES256), verified with the <b>public key</b> (published at the issuer's JWKS endpoint).</li>
+</ul>
+<div class="qa"><div class="q">&quot;If we modify the header or payload, will the signature still work?&quot;</div><div class="a">No — the signature covers both; any change makes validation fail.
+<b>&quot;How does encryption/decryption happen in JWT?&quot;</b> Normal JWTs (JWS) are <b>signed, not encrypted</b> — integrity, not confidentiality. JWE is
+the encrypted variant (rarely used); confidentiality in transit comes from HTTPS.
+<b>Issuer</b> = who issued the token (<code>https://login.microsoftonline.com/{tenant}/v2.0</code>). <b>Audience</b> = who it's intended for (<code>api://orders-api</code>) —
+an API must reject tokens issued for another audience. <b>Claims</b> = statements about the user (id, roles, email, scopes).
+<b>&quot;Can we use a stage-environment JWT in prod?&quot;</b> No — different signing keys/issuer/audience per environment; validation fails (and must).</div></div>
+<p><b>Whole flow, client to server (asked in many rounds):</b></p>
+<ol>
+<li>User logs in (credentials or redirect to the identity provider).</li>
+<li>Auth server validates and issues an <b>access token</b> (short-lived, e.g. 5–60 min) + a <b>refresh token</b> (long-lived).</li>
+<li>The client stores them (SPA: memory / secure cookie via BFF; mobile: secure storage) and sends <code>Authorization: Bearer &lt;access token&gt;</code>
+on every API call — <i>&quot;how are tokens added to each HTTP request from the frontend?&quot;</i> → an <b>axios/fetch interceptor</b> (or Angular <code>HttpInterceptor</code>).</li>
+<li>The API's JWT middleware <b>validates</b>: signature (key), <code>iss</code>, <code>aud</code>, <code>exp</code>/<code>nbf</code> (with clock skew), algorithm; builds <code>HttpContext.User</code> (ClaimsPrincipal).</li>
+<li>Authorization checks roles/policies/scopes → 403 if not allowed.</li>
+<li>When the access token expires (401), the client calls the token endpoint with the <b>refresh token</b> to get a new pair (refresh token
+<b>rotation</b>: each refresh token works once; reuse detection revokes the family).</li>
+</ol>
+<div class="qa"><div class="q">How is expiration handled?</div><div class="a">The <code>exp</code> claim; the middleware rejects expired tokens (default <code>ClockSkew</code> 5 min — set it lower); the client refreshes.
+<b>Where is the token stored?</b> Best for browsers: <b>not</b> in <code>localStorage</code> (XSS can steal it) — use an HttpOnly, Secure, SameSite cookie through a
+<b>BFF</b>, or keep it in memory and refresh silently. <b>Logout / revocation:</b> delete client tokens, revoke refresh tokens server-side; access
+tokens stay valid until expiry (keep them short) unless you keep a deny-list.</div></div>
+<pre data-lang="csharp"><code class="language-csharp">// no-run (Program.cs) - NuGet: Microsoft.AspNetCore.Authentication.JwtBearer
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =&gt;
+    {
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,  ValidIssuer = builder.Configuration[&quot;Jwt:Issuer&quot;],
+            ValidateAudience = true, ValidAudience = builder.Configuration[&quot;Jwt:Audience&quot;],
+            ValidateLifetime = true, ClockSkew = TimeSpan.FromSeconds(30),
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration[&quot;Jwt:Key&quot;]!)) // from Key Vault
+        };
+        // With Entra ID instead: o.Authority = &quot;https://login.microsoftonline.com/{tenant}/v2.0&quot;; o.Audience = &quot;api://orders&quot;;
+        // -&gt; keys are downloaded automatically from the authority's JWKS endpoint.
+    });
+builder.Services.AddAuthorization(o =&gt;
+{
+    o.AddPolicy(&quot;CanReadOrders&quot;, p =&gt; p.RequireClaim(&quot;scope&quot;, &quot;orders.read&quot;));
+    o.AddPolicy(&quot;AdminOnly&quot;, p =&gt; p.RequireRole(&quot;Admin&quot;, &quot;SuperAdmin&quot;));
+});
+app.UseAuthentication();
+app.UseAuthorization();</code></pre>
+<p><b>Generating a JWT in C# (asked &quot;JWT token code in C#&quot;):</b></p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run - NuGet: System.IdentityModel.Tokens.Jwt
+public string CreateToken(User user)
+{
+    var claims = new[]
+    {
+        new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+        new Claim(JwtRegisteredClaimNames.Email, user.Email),
+        new Claim(ClaimTypes.Role, user.Role),
+        new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+    };
+    var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.Key));      // &gt;= 256-bit secret from Key Vault
+    var token = new JwtSecurityToken(
+        issuer: _options.Issuer, audience: _options.Audience, claims: claims,
+        expires: DateTime.UtcNow.AddMinutes(15),
+        signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+    return new JwtSecurityTokenHandler().WriteToken(token);
+}</code></pre>
+<p><b>Decoding a JWT payload without any library (shows it's only Base64):</b></p>
+<pre data-lang="csharp"><code class="language-csharp">string jwt = &quot;eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiIsInJvbGUiOiJBZG1pbiJ9.signature&quot;;
+string payload = jwt.Split('.')[1].Replace('-', '+').Replace('_', '/');
+payload = payload.PadRight(payload.Length + (4 - payload.Length % 4) % 4, '=');
+Console.WriteLine(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(payload)));   // {&quot;sub&quot;:&quot;42&quot;,&quot;role&quot;:&quot;Admin&quot;}</code></pre>
+<div class="qa"><div class="q">&quot;An attacker has your client ID, secret and token URL and can generate access tokens — what do you do?&quot;</div><div class="a">Rotate the client secret
+immediately (Key Vault), revoke issued tokens/refresh tokens, audit logs; prevent recurrence: use <b>certificates or managed identity /
+workload identity federation</b> instead of secrets, restrict the app's permissions (least privilege), conditional access/IP restrictions,
+short token lifetimes, secret scanning in repos.</div></div>
+<p><b>JWT alternatives:</b> opaque reference tokens (validated by introspection — revocable), session cookies, PASETO, API keys, mTLS.</p>
+</section>
+
+<section class="topic" data-title="OAuth 2.0 vs OpenID Connect vs Entra ID">
+<h2>OAuth 2.0 vs OpenID Connect vs Entra ID</h2>
+<ul>
+<li><b>OAuth 2.0</b> — an <b>authorization</b> framework: lets a client obtain an <b>access token</b> to call an API on behalf of a user (delegation).
+It does not define who the user is.</li>
+<li><b>OpenID Connect (OIDC)</b> — an <b>authentication</b> layer on top of OAuth 2.0: adds the <b>ID token</b> (a JWT about the user), <code>/userinfo</code>, standard scopes <code>openid profile email</code>.</li>
+<li><b>Azure AD / Microsoft Entra ID</b> — Microsoft's identity provider implementing OAuth2/OIDC (and SAML). <i>&quot;Azure AD vs OAuth2 vs JWT — when to use?&quot;</i>
+→ Entra ID is the <b>service</b>, OAuth2/OIDC the <b>protocols</b>, JWT the <b>token format</b>.</li>
+</ul>
+<p><b>Grant types (flows):</b></p>
+<table>
+<tr><th>Flow</th><th>Use</th></tr>
+<tr><td><b>Authorization Code + PKCE</b></td><td>Web apps, SPAs, mobile — the recommended user flow. <b>PKCE</b> (Proof Key for Code Exchange): the client sends a hash of a random <code>code_verifier</code> with the request and the verifier itself when redeeming the code, so a stolen code is useless.</td></tr>
+<tr><td><b>Client Credentials</b></td><td>Service-to-service / daemons (no user). Token represents the app.</td></tr>
+<tr><td><b>On-Behalf-Of</b></td><td>An API calls another API on behalf of the signed-in user.</td></tr>
+<tr><td><b>Device Code</b></td><td>Devices without browsers (TVs, CLIs).</td></tr>
+<tr><td><b>Refresh Token</b></td><td>Get new access tokens without re-login.</td></tr>
+<tr><td>Implicit, Resource Owner Password</td><td><b>Deprecated/legacy</b> — avoid.</td></tr>
+</table>
+<p><b>Service-to-service auth</b> (asked): client credentials or <b>managed identity</b> (no secrets at all in Azure), or forward the user's token / OBO.
+<b>&quot;Each time I don't want to enter credentials — how to set up authentication between Azure resources?&quot;</b> → <b>Managed identity</b>.</p>
+<p><b>Implementing OAuth2 for a REST API (e.g. library management system):</b> register the API in Entra ID (expose scopes <code>books.read</code>,
+<code>books.write</code>), register the client app, the client gets tokens via auth code + PKCE, the API validates tokens (<code>AddMicrosoftIdentityWebApi</code>
+or <code>AddJwtBearer</code> with Authority/Audience) and enforces scopes/roles with policies per endpoint.</p>
+</section>
+
+<section class="topic" data-title="Role-based, claims-based and policy-based authorization">
+<h2>Role-based, claims-based and policy-based authorization</h2>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+[Authorize]                                        // any authenticated user
+public class ReportsController : ControllerBase
+{
+    [HttpGet] [Authorize(Roles = &quot;Admin,SuperAdmin&quot;)]           // &quot;allow specific roles to use an endpoint&quot;
+    public IActionResult All() =&gt; Ok();
+
+    [HttpGet(&quot;mine&quot;)] [Authorize(Policy = &quot;CanReadOrders&quot;)]       // policy = claims/scopes/custom requirements
+    public IActionResult Mine() =&gt; Ok();
+
+    [HttpPost(&quot;login&quot;)] [AllowAnonymous]                          // excluded from auth
+    public IActionResult Login() =&gt; Ok();
+}</code></pre>
+<ul>
+<li><b>Read vs write permissions for different users</b> (asked): policies <code>CanRead</code>/<code>CanWrite</code> mapped to roles/scopes; <code>[Authorize(Policy=&quot;CanWrite&quot;)]</code> on POST/PUT/DELETE.</li>
+<li><b>Resource-based</b> authorization (user can edit only <i>their own</i> order): <code>IAuthorizationService.AuthorizeAsync(User, order, &quot;OwnerPolicy&quot;)</code>.</li>
+<li><b>Restrict which UI components a user sees</b> (asked): the API returns the user's permissions/roles; the UI hides components (React
+conditional rendering / route guards) — but <b>always enforce on the server</b>.</li>
+<li><b>Different roles in middleware</b> (asked): <code>context.User.IsInRole(&quot;Admin&quot;)</code> inside middleware, or better, endpoint policies.</li>
+<li><b>File: two people can read, only one can write</b> → ACLs/RBAC: Azure Storage RBAC roles (<i>Storage Blob Data Reader</i> vs <i>Contributor</i>) or app-level permission table + policy.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="CORS">
+<h2>CORS</h2>
+<p><b>What:</b> browsers block JavaScript from calling a <b>different origin</b> (scheme + host + port) unless the server allows it via CORS headers
+(<code>Access-Control-Allow-Origin</code>, <code>-Methods</code>, <code>-Headers</code>, <code>-Credentials</code>). Non-simple requests trigger a <b>preflight</b> <code>OPTIONS</code> request.
+CORS is enforced <b>by browsers only</b> — it does not protect an API from Postman/servers (<i>&quot;can we restrict both client and backend jobs with
+CORS?&quot;</i> — no; backend-to-backend calls ignore CORS, use authentication/network rules for those).
+<b>Typical error:</b> <i>&quot;Access to fetch at 'https://api...' from origin 'https://app...' has been blocked by CORS policy: No
+'Access-Control-Allow-Origin' header is present on the requested resource.&quot;</i></p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+builder.Services.AddCors(o =&gt;
+{
+    o.AddPolicy(&quot;SpaPolicy&quot;, p =&gt; p.WithOrigins(&quot;https://app.contoso.com&quot;)      // never AllowAnyOrigin with credentials
+                                    .WithMethods(&quot;GET&quot;, &quot;POST&quot;)
+                                    .WithHeaders(&quot;Authorization&quot;, &quot;Content-Type&quot;)
+                                    .AllowCredentials());
+    o.AddPolicy(&quot;PostOnly&quot;, p =&gt; p.WithOrigins(&quot;https://partner.com&quot;).WithMethods(&quot;POST&quot;));  // &quot;allow only POST for one endpoint&quot;
+});
+app.UseRouting();
+app.UseCors();                       // after UseRouting, before UseAuthorization
+app.MapPost(&quot;/api/webhooks&quot;, () =&gt; Results.Ok()).RequireCors(&quot;PostOnly&quot;);
+// or [EnableCors(&quot;PostOnly&quot;)] on a controller/action, [DisableCors] to opt out</code></pre>
+</section>
+
+<section class="topic" data-title="OWASP Top 10 and common attacks">
+<h2>OWASP Top 10 and common attacks</h2>
+<p><b>OWASP</b> (Open Worldwide Application Security Project) publishes the <b>Top 10</b> web risks (2021 list): A01 Broken Access Control,
+A02 Cryptographic Failures, A03 Injection (incl. XSS), A04 Insecure Design, A05 Security Misconfiguration, A06 Vulnerable &amp; Outdated
+Components, A07 Identification &amp; Authentication Failures, A08 Software &amp; Data Integrity Failures, A09 Security Logging &amp; Monitoring
+Failures, A10 Server-Side Request Forgery. (There is also an <b>OWASP API Security Top 10</b>.)</p>
+<table>
+<tr><th>Attack</th><th>What</th><th>Prevention in .NET</th></tr>
+<tr><td><b>SQL injection</b></td><td>User input concatenated into SQL changes the query (<code>' OR 1=1 --</code>)</td><td><b>Parameterised queries</b> (<code>SqlParameter</code>, Dapper <code>@p</code>, EF Core LINQ / <code>FromSqlInterpolated</code>), stored procedures with parameters, least-privilege DB user, input validation; never <code>&quot;... WHERE Name = '&quot; + input + &quot;'&quot;</code></td></tr>
+<tr><td><b>XSS</b> (Cross-Site Scripting)</td><td>Attacker's script runs in another user's browser (stored/reflected/DOM)</td><td>Output encoding (Razor and React encode by default; avoid <code>Html.Raw</code>/<code>dangerouslySetInnerHTML</code>), Content-Security-Policy header, HttpOnly cookies, sanitise HTML input</td></tr>
+<tr><td><b>CSRF</b> (Cross-Site Request Forgery)</td><td>A malicious site makes the victim's browser send an authenticated request (cookies are sent automatically)</td><td><b>Anti-forgery tokens</b> (<code>[ValidateAntiForgeryToken]</code>, <code>@Html.AntiForgeryToken()</code> / automatic in Razor forms), <code>SameSite</code> cookies, use bearer tokens in headers for APIs (not auto-sent)</td></tr>
+<tr><td>Broken access control / IDOR</td><td><code>/orders/124</code> returns someone else's order</td><td>Check ownership server-side for every resource</td></tr>
+<tr><td>Mass assignment / over-posting</td><td>Client sets <code>IsAdmin=true</code></td><td>Input DTOs, <code>[BindNever]</code></td></tr>
+<tr><td>Sensitive data exposure</td><td>Secrets/PII in logs, URLs, responses</td><td>HTTPS, encryption at rest, mask PII in logs, DTOs</td></tr>
+<tr><td>Brute force</td><td>Password guessing</td><td>Rate limiting, lockout, MFA, CAPTCHA</td></tr>
+<tr><td>SSRF</td><td>Server fetches attacker-supplied URLs</td><td>Allow-list outbound hosts</td></tr>
+</table>
+<pre data-lang="csharp"><code class="language-csharp">// no-run - the vulnerable code they showed:
+// string sql = &quot;SELECT * FROM Users WHERE Name = '&quot; + userInput + &quot;'&quot;;
+// Fixed:
+// using var cmd = new SqlCommand(&quot;SELECT Id, Name FROM Users WHERE Name = @name&quot;, conn);
+// cmd.Parameters.Add(&quot;@name&quot;, SqlDbType.NVarChar, 100).Value = userInput;</code></pre>
+<p><b>Tools to find vulnerabilities:</b> SonarQube/SonarCloud (SAST), GitHub Advanced Security/CodeQL, OWASP ZAP / Burp Suite (DAST),
+<code>dotnet list package --vulnerable</code>, Dependabot/Snyk/Mend (dependencies), Microsoft Defender for Cloud, container scanning (Trivy).</p>
+</section>
+
+<section class="topic" data-title="Securing an API end to end (asked: &quot;how to secure a Web API&quot;, &quot;best practices for an endpoint&quot;, &quot;data in transit&quot;)">
+<h2>Securing an API end to end (asked: &quot;how to secure a Web API&quot;, &quot;best practices for an endpoint&quot;, &quot;data in transit&quot;)</h2>
+<ol>
+<li><b>HTTPS everywhere</b> (TLS 1.2+), HSTS, redirect HTTP → HTTPS — protects data <b>in transit</b>.</li>
+<li><b>Authenticate</b> every call (OAuth2/JWT, managed identity, API keys + IP restrictions for partners); <b>authorize</b> with least privilege (policies, scopes, resource checks).</li>
+<li><b>Validate all input</b>, limit payload sizes, parameterised queries.</li>
+<li><b>Rate limiting</b> / throttling, request size limits, timeouts.</li>
+<li><b>Don't leak information</b>: ProblemDetails without stack traces, generic auth errors, remove <code>Server</code>/<code>X-Powered-By</code> headers.</li>
+<li><b>Secrets</b> in Key Vault, never in code or appsettings in Git.</li>
+<li><b>CORS</b> whitelist; security headers (CSP, X-Content-Type-Options, X-Frame-Options).</li>
+<li><b>Network</b>: private endpoints/VNet integration, WAF (Front Door/App Gateway), APIM in front with policies.</li>
+<li><b>Logging &amp; monitoring</b>: audit logs (who did what — <i>&quot;how audit was maintained for CRUD&quot;</i>: audit table written in <code>SaveChanges</code> interceptor
+or temporal tables, with user, timestamp, old/new values), alerts on anomalies, no PII in logs.</li>
+<li><b>Dependencies</b> patched, SAST/DAST in CI, penetration tests.</li>
+<li><b>Data at rest</b>: TDE for SQL, Always Encrypted / column encryption for sensitive fields, hash passwords.</li>
+</ol>
+<p><b>API keys (<code>x-api-key</code>)</b> (asked): a static key sent in a header (<code>x-api-key: abc123</code>) identifying the calling application; validate in
+middleware or APIM; easy but weaker than OAuth (no user identity, long-lived) — rotate them and combine with IP allow-lists.</p>
+<p><b>Prevent external users from calling an endpoint</b> (asked): require authentication, put internal APIs on a private network (VNet,
+private endpoints, internal ingress), IP restrictions/NSGs, expose only selected APIs via APIM, mTLS.</p>
+<p><b>Encryption/decryption in a Web API</b> (asked): TLS for transport; for sensitive payload fields use <b>AES</b> (symmetric) with keys in Key
+Vault (or the ASP.NET Core <b>Data Protection</b> API for app-level protection); asymmetric (RSA) when the sender only has a public key.</p>
+</section>
+
+<section class="topic" data-title="Cryptography basics">
+<h2>Cryptography basics</h2>
+<ul>
+<li><b>Symmetric</b> (AES): one shared key encrypts and decrypts — fast, used for bulk data; problem is key distribution.</li>
+<li><b>Asymmetric</b> (RSA, ECC): public key encrypts/verifies, private key decrypts/signs — used for key exchange, signatures, certificates (TLS, JWT RS256).</li>
+<li><b>Hashing</b> (SHA-256): one-way digest for integrity. <b>Passwords</b>: never encrypt or plain-hash them — use a slow salted algorithm:
+<b>PBKDF2</b> (ASP.NET Core Identity <code>PasswordHasher</code>), bcrypt, Argon2. <i>&quot;How to protect passwords in the database?&quot;</i> → that.</li>
+<li><b>How TLS/HTTPS works:</b> client hello → server sends its <b>certificate</b> (public key, signed by a CA) → client validates the chain → they
+agree on a <b>symmetric session key</b> via (EC)DHE key exchange (asymmetric crypto) → all traffic encrypted with that session key.
+HTTP vs HTTPS: HTTPS = HTTP over TLS (encryption, integrity, server authentication), port 443.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">using System.Security.Cryptography;
+
+// Password hashing with PBKDF2 (what ASP.NET Core Identity does conceptually)
+byte[] salt = RandomNumberGenerator.GetBytes(16);
+byte[] hash = Rfc2898DeriveBytes.Pbkdf2(&quot;P@ssw0rd!&quot;, salt, 100_000, HashAlgorithmName.SHA256, 32);
+byte[] attempt = Rfc2898DeriveBytes.Pbkdf2(&quot;P@ssw0rd!&quot;, salt, 100_000, HashAlgorithmName.SHA256, 32);
+Console.WriteLine(CryptographicOperations.FixedTimeEquals(hash, attempt));   // True
+
+// Symmetric AES encryption/decryption
+using var aes = Aes.Create();
+byte[] cipher = aes.EncryptCbc(System.Text.Encoding.UTF8.GetBytes(&quot;card ending 4242&quot;), aes.IV);
+Console.WriteLine(System.Text.Encoding.UTF8.GetString(aes.DecryptCbc(cipher, aes.IV)));   // card ending 4242</code></pre>
+</section>
+
+<section class="topic" data-title="Secrets management (asked in many forms)">
+<h2>Secrets management (asked in many forms)</h2>
+<p><i>&quot;Where to store confidential data?&quot;, &quot;how to keep the connection string secure instead of appsettings.json&quot;, &quot;where to store client secrets&quot;,
+&quot;how did you manage secrets in the project?&quot;</i></p>
+<ul>
+<li><b>Azure Key Vault</b> (or AWS Secrets Manager / Parameter Store, HashiCorp Vault) accessed with <b>managed identity</b> — no secret needed to get secrets.</li>
+<li>App Service <b>Key Vault references</b> in app settings (<code>@Microsoft.KeyVault(SecretUri=...)</code>).</li>
+<li>Local dev: <b>user secrets</b> (<code>dotnet user-secrets set &quot;ConnectionStrings:Db&quot; &quot;...&quot;</code>) — stored outside the repo.</li>
+<li>CI/CD: pipeline secret variables / variable groups linked to Key Vault; GitHub Actions secrets + OIDC federation.</li>
+<li>Prefer <b>identity-based connections</b> (Entra ID auth to Azure SQL, Storage, Service Bus) so there's no connection-string password at all.</li>
+<li><b>Restrict Key Vault access</b>: RBAC (<i>Key Vault Secrets User</i> for the app's managed identity only), private endpoint, firewall, soft-delete + purge protection, audit logs.</li>
+<li><b>Mask PII in logs</b>: don't log request bodies blindly, use Serilog destructuring policies/enrichers or <code>Microsoft.Extensions.Compliance.Redaction</code> (.NET 8), log IDs instead of names/emails.</li>
+</ul>
+</section>
+
+<div class="footer-nav"><a href="08-rest-api-design.html">&larr; REST API Design — Verbs, Status Codes, Idempotency, Versioning, Caching, Rate Limiting</a><a href="10-exception-handling-logging.html">Next: Exception Handling, Logging and Observability in .NET &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

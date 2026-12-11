@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Async/Await, Tasks, Threads and Concurrency - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-05-async-multithreading">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#9889; Async/Await, Tasks, Threads and Concurrency</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#9889; Async/Await, Tasks, Threads and Concurrency</h1>
+  <p>.NET and C#: page 5 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">11 topics</span><span class="chip">12 code samples</span><span class="chip">2 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>One of the most-asked areas. Know the <b>definitions</b>, the <b>differences</b>, and be able to <b>predict output</b> of small async programs.</p>
+</div>
+
+<section class="topic" data-title="Definitions">
+<h2>Definitions</h2>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><b>Process</b></td><td>A running program with its own memory space; contains one or more threads.</td></tr>
+<tr><td><b>Thread</b></td><td>An OS-scheduled path of execution inside a process; has its own stack; shares the heap with other threads.</td></tr>
+<tr><td><b>ThreadPool</b></td><td>A pool of reusable worker threads managed by the CLR — avoids the cost (~1 MB stack + OS call) of creating threads; grows with hill-climbing.</td></tr>
+<tr><td><b>Task</b></td><td>A <b>promise of work/result</b> (TPL). Usually runs on ThreadPool threads, but an I/O-bound task may use <b>no thread</b> while waiting.</td></tr>
+<tr><td><b>async/await</b></td><td>Language feature to write <b>non-blocking</b> code sequentially; the compiler builds a state machine.</td></tr>
+<tr><td><b>Concurrency</b></td><td>Dealing with many things at once (interleaving) — e.g. a server handling 1000 requests on a few threads.</td></tr>
+<tr><td><b>Parallelism</b></td><td>Doing many things <b>at the same instant</b> on multiple cores — CPU-bound work split across cores.</td></tr>
+<tr><td><b>Multithreading</b></td><td>Using several threads — a means to achieve either.</td></tr>
+<tr><td><b>Asynchronous</b></td><td>Not blocking the caller while waiting (I/O). Async ≠ parallel ≠ new thread.</td></tr>
+</table>
+<p><b>Process vs thread:</b> processes are isolated (separate memory, crash doesn't affect others, expensive IPC); threads share memory (cheap
+communication, but need synchronisation). <b>IPC mechanisms:</b> named pipes, sockets, shared memory/memory-mapped files, message queues, gRPC.</p>
+</section>
+
+<section class="topic" data-title="Thread vs Task (asked in depth)">
+<h2>Thread vs Task (asked in depth)</h2>
+<table>
+<tr><th></th><th><code>Thread</code></th><th><code>Task</code></th></tr>
+<tr><td>Abstraction</td><td>Low-level OS thread</td><td>High-level unit of work</td></tr>
+<tr><td>Creation cost</td><td>Expensive (dedicated thread + stack)</td><td>Cheap (ThreadPool, or none for I/O)</td></tr>
+<tr><td>Return value</td><td>No (use shared state)</td><td><code>Task&lt;T&gt;</code> has a result</td></tr>
+<tr><td>Exceptions</td><td>Unhandled → <b>crashes the process</b></td><td>Captured in the task, rethrown on <code>await</code></td></tr>
+<tr><td>Composition</td><td>Manual <code>Join</code></td><td><code>await</code>, <code>WhenAll</code>, <code>WhenAny</code>, <code>ContinueWith</code></td></tr>
+<tr><td>Cancellation</td><td>Manual flags</td><td><code>CancellationToken</code> built in</td></tr>
+<tr><td>Managed by</td><td>The OS scheduler</td><td>The <b>TaskScheduler</b> (ThreadPool) — who manages tasks vs threads</td></tr>
+<tr><td>Use</td><td>Long-running dedicated work (or <code>TaskCreationOptions.LongRunning</code>), STA threads, thread priority</td><td>Almost everything else</td></tr>
+</table>
+<p><b><code>Task</code> vs <code>ValueTask</code>:</b> <code>ValueTask&lt;T&gt;</code> is a struct that avoids allocating a <code>Task</code> when the result is often available <b>synchronously</b>
+(cache hit). Rules: await it <b>once</b>, don't await concurrently, don't <code>.Result</code> before completion. Use only in hot paths where profiling shows allocations matter.</p>
+<p><b>Thread starvation:</b> all ThreadPool threads are blocked (sync-over-async <code>.Result</code>, <code>Thread.Sleep</code>, blocking I/O) so new work waits;
+the pool grows slowly (~1–2 threads/sec) → requests time out. <b>Avoid</b> by going async all the way, never blocking on tasks, using
+<code>Task.Run</code> only for CPU work. Diagnose with <code>dotnet-counters</code> (ThreadPool queue length) and dumps.</p>
+</section>
+
+<section class="topic" data-title="How async/await works">
+<h2>How async/await works</h2>
+<ul>
+<li><code>async</code> lets a method use <code>await</code>; it returns <code>Task</code>, <code>Task&lt;T&gt;</code>, <code>ValueTask</code>, <code>IAsyncEnumerable&lt;T&gt;</code> or <code>void</code> (events only).</li>
+<li>At an <code>await</code> on an incomplete task the method <b>returns to its caller</b> immediately, registering a continuation. <b>No thread is blocked
+while waiting for I/O</b> — the OS signals completion via I/O completion ports; then the rest of the method resumes (on the captured
+<code>SynchronizationContext</code> if any — UI thread — otherwise on a ThreadPool thread).</li>
+<li>The compiler turns the method into a <b>state machine</b> (<code>IAsyncStateMachine</code>) with one state per <code>await</code>.</li>
+<li><b>Does async create a new thread?</b> No. <b>Does await block the thread?</b> No — that's the point. <b>Does async/await make code run in
+parallel by default?</b> No; sequential awaits run one after another.</li>
+<li><b>Return types of async methods:</b> <code>Task</code>, <code>Task&lt;T&gt;</code>, <code>ValueTask</code>, <code>ValueTask&lt;T&gt;</code>, <code>void</code>, <code>IAsyncEnumerable&lt;T&gt;</code>.</li>
+<li><b>What happens if we don't await an async method?</b> It still starts and runs, but the caller doesn't wait; exceptions are unobserved
+(lost), and the work may be cut off (e.g. when the request ends). The compiler warns CS4014.</li>
+<li><b><code>async void</code></b>: exceptions can't be caught by the caller and crash the process; the caller can't await it. Only for event handlers.</li>
+</ul>
+<h3>Benefits (why use async)</h3>
+<p>Scalability of servers (threads are freed while waiting → more requests per server), responsive UIs (UI thread not blocked), efficient I/O.
+<b>When there is only one request, is async better?</b> Latency is about the same (tiny overhead); the benefit is <b>throughput under load</b>.</p>
+<h3>When NOT to use async / drawbacks (asked)</h3>
+<ul>
+<li><b>CPU-bound</b> work gets no benefit from <code>async</code> alone — it still uses a thread. In ASP.NET Core don't wrap CPU work in <code>Task.Run</code> just to
+look async (it only moves work to another pool thread). Use parallelism (<code>Parallel.For</code>) or a background queue for heavy CPU work.</li>
+<li>Small overhead (state machine allocation), harder debugging/stack traces, &quot;async all the way&quot; spreads through call chains, risk of
+deadlocks when mixed with blocking calls.</li>
+</ul>
+<h3>I/O-bound vs CPU-bound</h3>
+<ul>
+<li><b>I/O-bound</b>: waiting on DB, HTTP, disk, queues → <code>async/await</code>, no extra thread.</li>
+<li><b>CPU-bound</b>: calculations, image processing, compression → <code>Parallel.For/ForEach</code>, PLINQ, <code>Task.Run</code> (in UI apps), more cores.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Parallel calls, WhenAll, WaitAll, WhenAny">
+<h2>Parallel calls, WhenAll, WaitAll, WhenAny</h2>
+<pre data-lang="csharp"><code class="language-csharp">var sw = System.Diagnostics.Stopwatch.StartNew();
+string a = await GetAsync(&quot;A&quot;, 500);
+string b = await GetAsync(&quot;B&quot;, 500);                   // sequential: ~1000 ms
+Console.WriteLine($&quot;sequential {a}{b} ~{sw.ElapsedMilliseconds / 100 * 100} ms&quot;);
+
+sw.Restart();
+Task&lt;string&gt; ta = GetAsync(&quot;A&quot;, 500);                  // both started immediately
+Task&lt;string&gt; tb = GetAsync(&quot;B&quot;, 500);
+string[] both = await Task.WhenAll(ta, tb);            // parallel: ~500 ms
+Console.WriteLine($&quot;parallel {string.Concat(both)} ~{sw.ElapsedMilliseconds / 100 * 100} ms&quot;);
+
+Task&lt;string&gt; first = await Task.WhenAny(GetAsync(&quot;slow&quot;, 800), GetAsync(&quot;fast&quot;, 100));
+Console.WriteLine($&quot;WhenAny winner: {await first}&quot;);  // fast
+
+static async Task&lt;string&gt; GetAsync(string name, int ms)
+{
+    await Task.Delay(ms);                              // simulates an HTTP/DB call
+    return name;
+}</code></pre>
+<table>
+<tr><th></th><th><code>Task.WhenAll</code></th><th><code>Task.WaitAll</code></th><th><code>Parallel.ForEach</code> / <code>Parallel.ForEachAsync</code></th></tr>
+<tr><td>Blocks the thread?</td><td><b>No</b> (awaitable)</td><td><b>Yes</b> (blocks until done)</td><td><code>ForEach</code> blocks the caller; <code>ForEachAsync</code> (.NET 6) is awaitable</td></tr>
+<tr><td>Exceptions</td><td><code>await</code> rethrows the <b>first</b>; all in <code>task.Exception.InnerExceptions</code></td><td>Throws <code>AggregateException</code> with all</td><td><code>AggregateException</code></td></tr>
+<tr><td>Best for</td><td>Many I/O calls concurrently</td><td>Legacy sync code, console apps</td><td><b>CPU-bound</b> loops over data (uses multiple cores); <code>ForEachAsync</code> with <code>MaxDegreeOfParallelism</code> to throttle I/O</td></tr>
+</table>
+<p><i>&quot;In a list of tasks one failed — how will you handle it?&quot;</i> Await <code>WhenAll</code> in try/catch, then inspect every task (<code>t.IsFaulted</code>,
+<code>t.Exception</code>) or the aggregated <code>whenAllTask.Exception.InnerExceptions</code>; decide whether partial results are acceptable.</p>
+<pre data-lang="csharp"><code class="language-csharp">var tasks = new[] { Ok(1), Fail(&quot;one&quot;), Fail(&quot;two&quot;) };
+Task all = Task.WhenAll(tasks);
+try { await all; }
+catch (Exception ex)
+{
+    Console.WriteLine($&quot;await rethrew only: {ex.Message}&quot;);                                       // one
+    Console.WriteLine($&quot;all errors: {string.Join(&quot;,&quot;, all.Exception!.InnerExceptions.Select(e =&gt; e.Message))}&quot;);   // one,two
+    Console.WriteLine($&quot;successful results: {string.Join(&quot;,&quot;, tasks.Where(t =&gt; t.IsCompletedSuccessfully).Select(t =&gt; t.Result))}&quot;); // 1
+}
+
+static async Task&lt;int&gt; Ok(int v) { await Task.Delay(10); return v; }
+static async Task&lt;int&gt; Fail(string m) { await Task.Delay(10); throw new InvalidOperationException(m); }</code></pre>
+<div class="qa"><div class="q">&quot;How will you aggregate the results of two or more threads?&quot;</div><div class="a"><code>Task.WhenAll</code> returns all results as an array; with raw threads use
+<code>Join</code> + shared thread-safe collection.</div></div>
+<p><b>&quot;Call multiple APIs in a single call / combine data from 3–4 services&quot;</b> → start all calls, <code>await Task.WhenAll</code>, then merge (aggregator / BFF).</p>
+</section>
+
+<section class="topic" data-title="ConfigureAwait(false), deadlocks, .Result">
+<h2>ConfigureAwait(false), deadlocks, <code>.Result</code></h2>
+<ul>
+<li><code>await task</code> by default captures the current <code>SynchronizationContext</code> (UI thread in WinForms/WPF, the request context in <b>classic
+ASP.NET</b>) and resumes on it.</li>
+<li><code>ConfigureAwait(false)</code> says &quot;resume on any thread&quot; → avoids the cost of marshalling back and avoids a classic <b>deadlock</b>. Use it in
+<b>library code</b>. ASP.NET <b>Core</b> has <b>no</b> SynchronizationContext, so it matters less there (still recommended in libraries).</li>
+</ul>
+<p><b>The classic deadlock</b> (asked: &quot;what causes a deadlock in this async method and how to avoid it?&quot;):</p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run (WinForms/WPF or classic ASP.NET)
+public string GetData() =&gt; GetDataAsync().Result;       // 1. UI thread blocks waiting for the task
+async Task&lt;string&gt; GetDataAsync()
+{
+    await Task.Delay(1000);                              // 2. continuation wants to resume on the UI thread...
+    return &quot;data&quot;;                                       // 3. ...which is blocked by .Result -&gt; DEADLOCK
+}</code></pre>
+<p>Fixes: <b>async all the way</b> (<code>await GetDataAsync()</code>), or <code>ConfigureAwait(false)</code> inside the library method. <code>.Result</code>, <code>.Wait()</code> and
+<code>.GetAwaiter().GetResult()</code> all block; <code>GetAwaiter().GetResult()</code> only differs by throwing the original exception instead of
+<code>AggregateException</code>.</p>
+<p><b>Calling an async method from a non-async method</b> (asked): best — make the caller async. If impossible (e.g. <code>Main</code> in old C#,
+constructors): <code>Task.Run(() =&gt; DoAsync()).GetAwaiter().GetResult()</code> in contexts without a SynchronizationContext, or redesign (factory
+method <code>CreateAsync</code>, <code>IHostedService</code>). Since C# 7.1 <code>Main</code> can be <code>async Task Main</code>.</p>
+<p><b>Converting synchronous code to async</b> (asked): change the return type to <code>Task</code>/<code>Task&lt;T&gt;</code>, add <code>async</code>, call <code>*Async</code> versions of I/O
+APIs with <code>await</code>, pass <code>CancellationToken</code>, propagate up the call chain (controllers return <code>Task&lt;IActionResult&gt;</code>), remove <code>.Result</code>/<code>.Wait()</code>.</p>
+<p><b>Debugging async code:</b> Visual Studio <b>Tasks</b>/<b>Parallel Stacks</b> windows, async call stacks, break on exceptions, structured logging
+with correlation IDs; <code>dotnet-dump</code> + <code>dumpasync</code> for hangs.</p>
+<p><b>Error handling in async code:</b> use <code>try/catch</code> around <code>await</code> — exceptions are rethrown there. Unawaited tasks' exceptions go to
+<code>TaskScheduler.UnobservedTaskException</code>. With <code>ContinueWith</code>, check <code>t.IsFaulted</code>.</p>
+</section>
+
+<section class="topic" data-title="Predict-the-output async questions">
+<h2>Predict-the-output async questions</h2>
+<pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(&quot;1&quot;);
+var t = PrintAsync();
+Console.WriteLine(&quot;3&quot;);
+await t;
+Console.WriteLine(&quot;5&quot;);
+// 1, 2, 3, 4, 5 : the async method runs synchronously until its first incomplete await, then returns to the caller
+
+static async Task PrintAsync()
+{
+    Console.WriteLine(&quot;2&quot;);
+    await Task.Delay(100);      // returns to caller here
+    Console.WriteLine(&quot;4&quot;);
+}</code></pre>
+<pre data-lang="csharp"><code class="language-csharp">// &quot;Gave 3 implementations of async/await and asked the output&quot;
+await Scenario(&quot;not awaited&quot;, awaited: false);   // caller continues immediately: &quot;caller done&quot; before &quot;work done&quot;
+await Task.Delay(200);
+await Scenario(&quot;awaited&quot;, awaited: true);        // &quot;work done&quot; before &quot;caller done&quot;
+
+static async Task Scenario(string name, bool awaited)
+{
+    Console.WriteLine($&quot;[{name}] start&quot;);
+    Task work = Work(name);
+    if (awaited) await work;
+    Console.WriteLine($&quot;[{name}] caller done&quot;);
+}
+static async Task Work(string name)
+{
+    await Task.Delay(100);
+    Console.WriteLine($&quot;[{name}] work done&quot;);
+}
+// [not awaited] start / [not awaited] caller done / [not awaited] work done
+// [awaited] start / [awaited] work done / [awaited] caller done</code></pre>
+<pre data-lang="csharp"><code class="language-csharp">// Asked: &quot;var result1 = await MethodA(); var result2 = await MethodB(); Task.WhenAll(result1, result2);&quot; - what's wrong?
+// 1) result1/result2 are strings (already awaited) - WhenAll(string, string) doesn't even compile.
+// 2) The awaits are sequential: 2 s + 2 s = 4 s. Fix:
+var sw = System.Diagnostics.Stopwatch.StartNew();
+var taskA = MethodA();
+var taskB = MethodB();
+await Task.WhenAll(taskA, taskB);
+Console.WriteLine($&quot;{taskA.Result}{taskB.Result} in ~{sw.ElapsedMilliseconds / 1000} s&quot;);   // AB in ~2 s
+
+static async Task&lt;string&gt; MethodA() { await Task.Delay(2000); return &quot;A&quot;; }
+static async Task&lt;string&gt; MethodB() { await Task.Delay(2000); return &quot;B&quot;; }</code></pre>
+</section>
+
+<section class="topic" data-title="Cancellation">
+<h2>Cancellation</h2>
+<pre data-lang="csharp"><code class="language-csharp">using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));   // auto-cancel after 300 ms
+try
+{
+    await LongOperationAsync(cts.Token);
+}
+catch (OperationCanceledException)
+{
+    Console.WriteLine(&quot;Cancelled cleanly&quot;);       // Cancelled cleanly
+}
+
+static async Task LongOperationAsync(CancellationToken ct)
+{
+    for (int i = 0; i &lt; 10; i++)
+    {
+        ct.ThrowIfCancellationRequested();        // cooperative: the code must check
+        await Task.Delay(100, ct);                // pass the token down to every async API
+    }
+}</code></pre>
+<ul>
+<li>Cancellation is <b>cooperative</b>: the token signals, your code checks/passes it on.</li>
+<li>In ASP.NET Core, accept a <code>CancellationToken</code> parameter in actions — it fires when the <b>client disconnects</b> (<code>HttpContext.RequestAborted</code>);
+pass it to EF Core/HttpClient so abandoned requests stop using DB resources.</li>
+<li><i>&quot;How to cancel an API call from the front end (fetch)?&quot;</i> — <code>AbortController</code>: <code>fetch(url, { signal: controller.signal })</code> then <code>controller.abort()</code>.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="TPL (Task Parallel Library), PLINQ">
+<h2>TPL (Task Parallel Library), PLINQ</h2>
+<p>TPL = <code>System.Threading.Tasks</code>: <code>Task</code>, <code>Task.Run</code>, <code>Task.Factory.StartNew</code>, <code>Parallel.For/ForEach/Invoke</code>, <code>ContinueWith</code>, PLINQ
+(<code>AsParallel()</code>), schedulers, <code>TaskCompletionSource</code>. <i>&quot;If Task is there, why do we need TPL?&quot;</i> — <code>Task</code> <b>is part of</b> the TPL; TPL also
+gives data parallelism (<code>Parallel</code>), partitioning, PLINQ and continuation APIs.</p>
+<pre data-lang="csharp"><code class="language-csharp">int[] data = Enumerable.Range(1, 1_000_000).ToArray();
+long sum = 0;
+Parallel.ForEach(data, () =&gt; 0L,                          // per-thread local subtotal (avoids contention)
+    (n, _, local) =&gt; local + n,
+    local =&gt; Interlocked.Add(ref sum, local));            // combine once per thread
+Console.WriteLine(sum);                                   // 500000500000
+Console.WriteLine(data.AsParallel().Where(n =&gt; n % 2 == 0).LongCount());   // 500000  (PLINQ)</code></pre>
+<div class="qa"><div class="q">&quot;Parallel programming improves performance initially but stops scaling after a point — why?&quot;</div><div class="a">Amdahl's law (the serial part limits
+speed-up), more threads than cores → context switching, contention on shared locks/memory, memory bandwidth, false sharing, and the
+overhead of partitioning tiny work items.</div></div>
+<p><b>Sequential execution of threads / tasks</b> (asked): <code>thread2</code> calls <code>thread1.Join()</code>; tasks: <code>await task1; await task2;</code> or
+<code>task1.ContinueWith(_ =&gt; Task2())</code>.</p>
+<pre data-lang="csharp"><code class="language-csharp">var t1 = new Thread(() =&gt; Console.WriteLine(&quot;thread 1&quot;));
+var t2 = new Thread(() =&gt; { t1.Join(); Console.WriteLine(&quot;thread 2 (after 1)&quot;); });
+t2.Start(); t1.Start(); t2.Join();
+
+await Task.Run(() =&gt; Console.WriteLine(&quot;task 1&quot;))
+          .ContinueWith(_ =&gt; Console.WriteLine(&quot;task 2 (after 1)&quot;));</code></pre>
+</section>
+
+<section class="topic" data-title="Synchronisation: race conditions, lock, Monitor, Mutex, Semaphore, Interlocked">
+<h2>Synchronisation: race conditions, lock, Monitor, Mutex, Semaphore, Interlocked</h2>
+<p><b>Race condition</b>: the result depends on the timing of threads accessing shared data (e.g. two threads doing <code>count++</code> — read, add,
+write — and losing an update). <b>Fix</b>: make the critical section atomic.</p>
+<pre data-lang="csharp"><code class="language-csharp">int unsafeCounter = 0, lockedCounter = 0, interlockedCounter = 0;
+object gate = new();
+Parallel.For(0, 100_000, _ =&gt;
+{
+    unsafeCounter++;                                   // race: updates get lost
+    lock (gate) { lockedCounter++; }                   // Monitor.Enter/Exit under the hood
+    Interlocked.Increment(ref interlockedCounter);     // atomic CPU instruction, fastest for simple counters
+});
+Console.WriteLine($&quot;unsafe={unsafeCounter} (usually &lt; 100000), lock={lockedCounter}, interlocked={interlockedCounter}&quot;);</code></pre>
+<table>
+<tr><th>Primitive</th><th>Scope</th><th>Use</th></tr>
+<tr><td><code>lock</code> / <code>Monitor</code></td><td>One process, one owner</td><td>Protect a critical section. <code>lock(x)</code> = <code>Monitor.Enter(x)</code> + <code>try/finally Monitor.Exit(x)</code>. Re-entrant (same thread can enter again — <b>recursive lock</b>). Can't <code>await</code> inside <code>lock</code>. .NET 9 adds <code>System.Threading.Lock</code>.</td></tr>
+<tr><td><code>Interlocked</code></td><td>Single variable</td><td>Atomic <code>Increment</code>, <code>Add</code>, <code>Exchange</code>, <code>CompareExchange</code> — lock-free.</td></tr>
+<tr><td><code>Mutex</code></td><td><b>Cross-process</b> (named mutex), one owner, kernel object</td><td>Single-instance apps, cross-process file access. Slower. Must be released by the owning thread.</td></tr>
+<tr><td><code>Semaphore</code></td><td>Cross-process (named), <b>N</b> concurrent</td><td>Limit access to N. Kernel object.</td></tr>
+<tr><td><code>SemaphoreSlim</code></td><td>In-process, N concurrent, <b>supports <code>WaitAsync</code></b></td><td>Throttle async calls (e.g. max 5 concurrent API calls); the async-friendly &quot;lock&quot;.</td></tr>
+<tr><td><code>ReaderWriterLockSlim</code></td><td>In-process</td><td>Many readers or one writer.</td></tr>
+<tr><td><code>volatile</code></td><td>Field</td><td>Prevents compiler/CPU caching/reordering of reads/writes of a field; does <b>not</b> make <code>++</code> atomic.</td></tr>
+<tr><td><code>ManualResetEvent</code>/<code>AutoResetEvent</code>/<code>CountdownEvent</code>/<code>Barrier</code></td><td>Signalling</td><td>Thread coordination.</td></tr>
+</table>
+<p><b>Mutex vs Semaphore:</b> mutex = 1 owner and ownership (only the owner releases); semaphore = count N, no ownership.
+<b>Semaphore vs SemaphoreSlim:</b> SemaphoreSlim is lightweight, in-process only, supports async waiting; Semaphore is an OS object usable across processes.
+<b>Critical section vs mutex</b> (C++/OS question): a critical section is a lightweight in-process lock; a mutex is a kernel object that can be shared across processes.
+<b>Synchronization primitives</b> (asked: &quot;which are they?&quot;) — the table above.</p>
+<pre data-lang="csharp"><code class="language-csharp">using var throttle = new SemaphoreSlim(3);                  // max 3 concurrent &quot;API calls&quot;
+int running = 0, maxSeen = 0;
+await Task.WhenAll(Enumerable.Range(0, 10).Select(async i =&gt;
+{
+    await throttle.WaitAsync();
+    try
+    {
+        int now = Interlocked.Increment(ref running);
+        lock (throttle) maxSeen = Math.Max(maxSeen, now);
+        await Task.Delay(50);
+        Interlocked.Decrement(ref running);
+    }
+    finally { throttle.Release(); }
+}));
+Console.WriteLine($&quot;max concurrent = {maxSeen}&quot;);           // max concurrent = 3</code></pre>
+<h3>Deadlock, livelock, starvation</h3>
+<ul>
+<li><b>Deadlock</b>: two threads each hold a lock the other needs and wait forever (T1 locks A then B; T2 locks B then A).</li>
+<li><b>Livelock</b>: threads keep reacting to each other and changing state but make no progress (two people stepping aside in a corridor forever).</li>
+<li><b>Starvation</b>: a thread never gets the resource because others keep taking it (or ThreadPool starvation, above).</li>
+</ul>
+<p><b>Avoiding deadlocks:</b> always acquire locks in the <b>same global order</b>, keep locks short, never call unknown code while holding a lock,
+use <code>Monitor.TryEnter</code>/<code>SemaphoreSlim.WaitAsync</code> with a <b>timeout</b>, avoid nested locks, don't block on async code, prefer immutable data
+and concurrent collections. <b>Identify in production:</b> memory dump (<code>dotnet-dump analyze</code> → <code>clrstack -all</code>, <code>syncblk</code>), Visual Studio
+Parallel Stacks; in SQL — deadlock graphs (see SQL section).</p>
+<p><i>&quot;If T1 holds a lock and after some time T2 needs access&quot;</i> — T1 must release (exit the <code>lock</code> block); use <code>Monitor.Wait/Pulse</code> or
+<code>SemaphoreSlim</code> to signal, or design with a timeout.
+<i>&quot;Two threads read the same file — behaviour?&quot;</i> Concurrent <b>reads</b> are fine if both open with <code>FileShare.Read</code>; if one opens with
+exclusive access, the other gets an <code>IOException</code> (file in use). Writes need coordination.</p>
+</section>
+
+<section class="topic" data-title="Producer–consumer (asked with race conditions, deadlocks, livelocks)">
+<h2>Producer–consumer (asked with race conditions, deadlocks, livelocks)</h2>
+<p>Use <code>System.Threading.Channels</code> (or <code>BlockingCollection&lt;T&gt;</code>) — no busy waiting, built-in back-pressure, safe completion.</p>
+<pre data-lang="csharp"><code class="language-csharp">using System.Threading.Channels;
+
+var channel = Channel.CreateBounded&lt;int&gt;(capacity: 5);      // producer waits when 5 items are buffered
+
+var producer = Task.Run(async () =&gt;
+{
+    for (int i = 1; i &lt;= 10; i++)
+    {
+        await channel.Writer.WriteAsync(i);
+        Console.WriteLine($&quot;Sent {i}&quot;);
+    }
+    channel.Writer.Complete();                               // no more items
+});
+
+var consumer = Task.Run(async () =&gt;
+{
+    await foreach (var item in channel.Reader.ReadAllAsync())  // waits without spinning; ends after Complete()
+        Console.WriteLine($&quot;Received {item}&quot;);
+});
+
+await Task.WhenAll(producer, consumer);
+Console.WriteLine(&quot;Done&quot;);</code></pre>
+<p>The C++ version of this question (a <code>static queue</code> with <code>while (dataQueue.empty());</code> busy-waiting and no mutex) has: a data race on the
+shared queue (needs a mutex), <b>busy waiting</b> burning CPU (needs a condition variable), <code>isRunning</code> not atomic, and no graceful shutdown
+(join threads after setting the flag). The <code>Channel</code> above solves all of them in .NET.</p>
+</section>
+
+<section class="topic" data-title="Handling concurrency in Web APIs">
+<h2>Handling concurrency in Web APIs</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;how to handle multiple concurrent requests&quot;, &quot;best practices for handling concurrent requests in .NET Core APIs&quot;.</i></div>
+<ul>
+<li>Async I/O everywhere so threads aren't blocked; keep services stateless; avoid static mutable state.</li>
+<li>Scoped <code>DbContext</code> per request (it is <b>not</b> thread-safe — never share it across parallel tasks).</li>
+<li><b>Optimistic concurrency</b> for data: <code>rowversion</code>/ETag; return 409/412 on conflicts.</li>
+<li>Thread-safe singletons (<code>ConcurrentDictionary</code>, <code>IMemoryCache</code>).</li>
+<li>Rate limiting (<code>AddRateLimiter</code>), queue long work to background services, scale out horizontally.</li>
+<li>Idempotency keys for retried POSTs.</li>
+<li>Background work: <code>BackgroundService</code>/<code>IHostedService</code> (a <b>Worker Service</b> is the template for long-running background processes —
+Windows service, Linux daemon, container job).</li>
+</ul>
+</section>
+
+<div class="footer-nav"><a href="04-memory-gc-clr.html">&larr; CLR, Compilation, Memory Management and Garbage Collection</a><a href="06-aspnetcore-fundamentals.html">Next: ASP.NET Core Fundamentals — Hosting, Pipeline, Middleware, Filters, Routing, Configuration &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

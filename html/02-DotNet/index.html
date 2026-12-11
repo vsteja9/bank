@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>.NET and C# - Study Home</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<div class="topbar"><a href="../index.html">&larr; All sections</a><button class="done-btn" onclick="toggleTheme()">&#127769; Light/Dark</button></div>
+<div class="hero">
+  <h1>&#128311; .NET and C#</h1>
+  <p>Interactive study guide. Each page has a topic sidebar, search, highlighted code with copy buttons and click-to-reveal questions. Mark topics done as you go and track your progress here.</p>
+</div>
+<div class="pages">
+  <a class="card" href="01-csharp-fundamentals.html" data-page="02-01-csharp-fundamentals"><span class="emoji">&#128292;</span><h4>01 C# Language Fundamentals</h4>Value types vs reference types (asked everywhere), Boxing and unboxing, String, immutability, StringBuilder, const vs readonly vs static readonly, ref, out, in, params, optional/named parameters, returning multiple values, var vs dynamic vs object, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="02-oops.html" data-page="02-02-oops"><span class="emoji">&#129521;</span><h4>02 OOP in C#</h4>The four pillars (with code), Abstract class vs interface (the #1 OOP question), Multiple inheritance, virtual / override / new (method hiding) / abstract / sealed, Inheritance details, Composition, aggregation, association (&quot;has-a&quot;), ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="03-collections-linq.html" data-page="02-03-collections-linq"><span class="emoji">&#128218;</span><h4>03 Collections and LINQ Concepts</h4>Collection types and when to use them, IEnumerable vs ICollection vs IList vs IQueryable (asked in nearly every round), Deferred vs immediate execution, First vs FirstOrDefault vs Single vs SingleOrDefault, Other LINQ operators they ask about, Thread-safe collections and other multithreading collection questions.<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="04-memory-gc-clr.html" data-page="02-04-memory-gc-clr"><span class="emoji">&#129529;</span><h4>04 CLR, Compilation, Memory Management and Garbage Collection</h4>.NET runtime basics, Stack vs heap, Garbage collector, IDisposable, Dispose, Finalize, using, Memory leaks in .NET (yes, they happen), Performance-related memory tips (for &quot;optimise code cleanup without the GC&quot;).<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="05-async-multithreading.html" data-page="02-05-async-multithreading"><span class="emoji">&#9889;</span><h4>05 Async/Await, Tasks, Threads and Concurrency</h4>Definitions, Thread vs Task (asked in depth), How async/await works, Parallel calls, WhenAll, WaitAll, WhenAny, ConfigureAwait(false), deadlocks, .Result, Predict-the-output async questions, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="06-aspnetcore-fundamentals.html" data-page="02-06-aspnetcore-fundamentals"><span class="emoji">&#127760;</span><h4>06 ASP.NET Core Fundamentals — Hosting, Pipeline, Middleware, Filters, Routing, Configuration</h4>.NET Framework vs .NET Core vs .NET 5+ vs .NET Standard, Program.cs, hosting model, Kestrel, IIS, Request lifecycle / pipeline (asked: &quot;explain the request pipeline from a Postman hit to the response&quot;), Middleware, Filters (MVC / Web API), Routing, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="07-dependency-injection.html" data-page="02-07-dependency-injection"><span class="emoji">&#128268;</span><h4>07 Dependency Injection in .NET</h4>What and why, The three lifetimes, Captive dependency — mixing lifetimes (asked in many forms), One interface, multiple implementations (asked in ~10 companies), DI outside ASP.NET Core, Using DI in TDD / unit tests.<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="08-rest-api-design.html" data-page="02-08-rest-api-design"><span class="emoji">&#128279;</span><h4>08 REST API Design — Verbs, Status Codes, Idempotency, Versioning, Caching, Rate Limiting</h4>REST and its constraints, HTTP verbs, HTTP status codes, Designing an API from scratch (asked: &quot;explain endpoint creation from scratch&quot;, &quot;considerations for a new public API&quot;), Worked example: Task API with NFRs (one company's final round), API versioning, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="09-security-authentication.html" data-page="02-09-security-authentication"><span class="emoji">&#128274;</span><h4>09 Security — Authentication, Authorization, JWT, OAuth2/OIDC, CORS, OWASP</h4>Authentication vs Authorization, JWT (JSON Web Token) — structure and flow, OAuth 2.0 vs OpenID Connect vs Entra ID, Role-based, claims-based and policy-based authorization, CORS, OWASP Top 10 and common attacks, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="10-exception-handling-logging.html" data-page="02-10-exception-handling-logging"><span class="emoji">&#128680;</span><h4>10 Exception Handling, Logging and Observability in .NET</h4>Exception handling guidelines (asked: &quot;what guidelines do you follow?&quot;, &quot;what code goes inside a catch block?&quot;), Global exception handling in ASP.NET Core (asked to write in many rounds), Exceptions in Azure Functions and background jobs, Logging, Observability: logs, metrics, traces.<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="11-performance-troubleshooting.html" data-page="02-11-performance-troubleshooting"><span class="emoji">&#128640;</span><h4>11 Performance and Production Troubleshooting</h4>&quot;The API / page is slow — how do you find and fix it?&quot; (RCA with no prior knowledge of the app), API performance optimisation checklist (&quot;best practices for API, DB side and server side&quot;), Handling large data, Production-only issues (&quot;works in Dev/UAT but not in Prod&quot;), Memory / CPU diagnosis summary.<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="12-unit-testing.html" data-page="02-12-unit-testing"><span class="emoji">&#9989;</span><h4>12 Unit Testing, Mocking, TDD and Code Coverage</h4>Concepts, Frameworks, Mocks vs stubs vs fakes, Example: testing a service with Moq (xUnit), TDD and BDD, Code coverage, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="13-legacy-mvc-migration.html" data-page="02-13-legacy-mvc-migration"><span class="emoji">&#128666;</span><h4>13 ASP.NET MVC, Web Forms (legacy) and Migrating to Modern .NET</h4>ASP.NET MVC essentials, ASP.NET Web Forms (legacy questions), Migrating .NET Framework → .NET 8/10 (asked as &quot;step by step&quot;, &quot;challenges&quot;, &quot;tools&quot;, &quot;prerequisites&quot;), .NET versions — what changed (asked: &quot;.NET 6 vs 8&quot;, &quot;.NET 6 vs 7&quot;, &quot;major changes in .NET 6&quot;, &quot;latest features&quot;).<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="14-output-questions.html" data-page="02-14-output-questions"><span class="emoji">&#129300;</span><h4>14 &quot;What Is the Output?&quot; — Tricky C# Programs From the Interviews</h4>Deferred execution with a side effect in Select, override vs new (method hiding), Struct passed by value vs class passed by reference, Unawaited async method, ArrayList of different types — compile error, Reflection with internal properties, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+</div>
+</main>
+<script src="../assets/app.js"></script>
+<script>
+document.querySelectorAll('.pages a[data-page]').forEach(function (a) {
+  var p = JSON.parse(localStorage.getItem('prog:' + a.dataset.page) || 'null');
+  if (!p) return;
+  var pct = Math.round(p.done / p.total * 100);
+  a.querySelector('.progress > i').style.width = pct + '%';
+  a.querySelector('.pl').textContent = p.done + ' / ' + p.total + ' topics done';
+});
+</script>
+</body>
+</html>

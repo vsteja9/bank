@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding Questions — Strings - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="05-01-coding-strings">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Problem Solving and Design home</a>
+  <h1>&#128292; Coding Questions — Strings</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128292; Coding Questions — Strings</h1>
+  <p>Problem Solving and Design: page 1 of 7. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">22 topics</span><span class="chip">24 code samples</span><span class="chip">25 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>Every snippet is a <b>complete C# program</b> (top-level statements, .NET 6+). Paste it as-is into an online compiler
+(dotnetfiddle.net, Programiz, OneCompiler) and run it. The expected output is in the comments.</p>
+<p><b>How to answer a coding question in the interview:</b></p>
+<ol>
+<li>Repeat the problem and ask about edge cases (null/empty, case-sensitive?, spaces?, huge input?).</li>
+<li>Say the brute-force idea, then the better one, with time/space complexity.</li>
+<li>Write clean code with meaningful names, then dry-run one example out loud.</li>
+<li>Mention tests you would write (normal case, empty, single char, special characters).</li>
+</ol>
+</div>
+
+<section class="topic" data-title="Reverse a string (without Array.Reverse / LINQ)">
+<h2>Reverse a string (without <code>Array.Reverse</code> / LINQ)</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Reverse string code&quot;, &quot;reverse it in-place (char array) and discuss space complexity&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(Reverse(&quot;hello&quot;)); // olleh
+
+static string Reverse(string input)
+{
+    char[] chars = input.ToCharArray();
+    for (int left = 0, right = chars.Length - 1; left &lt; right; left++, right--)
+        (chars[left], chars[right]) = (chars[right], chars[left]);   // tuple swap
+    return new string(chars);
+}</code></pre></div></div>
+<ul>
+<li><b>Time O(n), space O(n)</b> for the new array. If the input is already a <code>char[]</code>, the swap loop is <b>O(1) extra space</b> (in place).</li>
+<li>Strings are immutable in .NET, so a &quot;reversed string&quot; always means a new string.</li>
+<li>Shortcut answers they may accept after you show the loop: <code>new string(input.Reverse().ToArray())</code> or <code>Array.Reverse(chars)</code>.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Palindrome check">
+<h2>Palindrome check</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;palindrome&quot;, &quot;C# program to check if a string is a palindrome: radar&quot;, &quot;palindrome using extension method&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(IsPalindrome(&quot;radar&quot;));  // True
+Console.WriteLine(IsPalindrome(&quot;Madam&quot;));  // True
+Console.WriteLine(&quot;hello&quot;.IsPal());        // False  (extension method version)
+
+static bool IsPalindrome(string s)
+{
+    for (int l = 0, r = s.Length - 1; l &lt; r; l++, r--)
+        if (char.ToLowerInvariant(s[l]) != char.ToLowerInvariant(s[r])) return false;
+    return true;
+}
+
+static class StringExtensions
+{
+    public static bool IsPal(this string s)
+    {
+        for (int l = 0, r = s.Length - 1; l &lt; r; l++, r--)
+            if (char.ToLowerInvariant(s[l]) != char.ToLowerInvariant(s[r])) return false;
+        return true;
+    }
+}</code></pre></div></div>
+<p>O(n) time, O(1) space. Ask: ignore case? ignore spaces/punctuation (&quot;A man, a plan...&quot;)? If yes, skip non-letters with <code>char.IsLetterOrDigit</code>.</p>
+</section>
+
+<section class="topic" data-title="Anagram check (+ the unit tests they asked for)">
+<h2>Anagram check (+ the unit tests they asked for)</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Check if 2 strings are anagram and write unit test cases&quot;, with these cases from one company:</i>
+<code>&quot;i am lord voldemort&quot;/&quot;tom marvolo riddle&quot; → YES</code>, <code>&quot;debit card&quot;/&quot;bad credit&quot; → YES</code>, <code>&quot;dormitory&quot;/&quot;dirt room&quot; → NO</code>.</div>
+<p>The given expected outputs only work if <b>spaces are ignored</b> (the first pair has 19 vs 18 characters with spaces).
+&quot;dormitory&quot; vs &quot;dirtroom&quot; → NO because &quot;dirt room&quot; has no <code>y</code>.</p>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(AreAnagrams(&quot;i am lord voldemort&quot;, &quot;tom marvolo riddle&quot;)); // True
+Console.WriteLine(AreAnagrams(&quot;debit card&quot;, &quot;bad credit&quot;));                 // True
+Console.WriteLine(AreAnagrams(&quot;dormitory&quot;, &quot;dirt room&quot;));                   // False
+
+static bool AreAnagrams(string a, string b)
+{
+    var counts = new Dictionary&lt;char, int&gt;();
+    foreach (char c in a)
+    {
+        if (c == ' ') continue;
+        char k = char.ToLowerInvariant(c);
+        counts[k] = counts.GetValueOrDefault(k) + 1;
+    }
+    foreach (char c in b)
+    {
+        if (c == ' ') continue;
+        char k = char.ToLowerInvariant(c);
+        if (!counts.TryGetValue(k, out int n) || n == 0) return false;
+        counts[k] = n - 1;
+    }
+    return counts.Values.All(v =&gt; v == 0);
+}</code></pre></div></div>
+<ul>
+<li>Counting: <b>O(n) time, O(k) space</b> (k = distinct chars). Sorting both strings: O(n log n) — simpler to say but slower.</li>
+<li><b>Test cases to list</b> (they asked &quot;what scenarios will you cover?&quot;): both anagrams, not anagrams, different lengths,
+same letters different counts (<code>&quot;aab&quot;/&quot;abb&quot;</code>), case difference (<code>&quot;Listen&quot;/&quot;Silent&quot;</code>), spaces, empty strings, <code>null</code> → <code>ArgumentNullException</code>.</li>
+</ul>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">// xUnit style, if they ask you to write the tests
+[Theory]
+[InlineData(&quot;debit card&quot;, &quot;bad credit&quot;, true)]
+[InlineData(&quot;dormitory&quot;, &quot;dirt room&quot;, false)]
+[InlineData(&quot;aab&quot;, &quot;abb&quot;, false)]
+[InlineData(&quot;&quot;, &quot;&quot;, true)]
+public void AreAnagrams_ReturnsExpected(string a, string b, bool expected)
+    =&gt; Assert.Equal(expected, Anagram.AreAnagrams(a, b));   // Arrange-Act-Assert in one line</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Reverse the order of words / reverse each word">
+<h2>Reverse the order of words / reverse each word</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Welcome to CSharp interview&quot; → &quot;interview CSharp to Welcome&quot;; &quot;john bob ted roy&quot; → &quot;roy ted bob john&quot;;
+&quot;This is my world&quot; → &quot;sihT si ym dlrow&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(ReverseWordOrder(&quot;Welcome to CSharp interview&quot;)); // interview CSharp to Welcome
+Console.WriteLine(ReverseEachWord(&quot;This is my world&quot;));            // sihT si ym dlrow
+
+static string ReverseWordOrder(string s)
+{
+    string[] words = s.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    Array.Reverse(words);
+    return string.Join(' ', words);
+}
+
+static string ReverseEachWord(string s)
+{
+    var sb = new System.Text.StringBuilder(s.Length);
+    int start = 0;
+    for (int i = 0; i &lt;= s.Length; i++)
+    {
+        if (i == s.Length || s[i] == ' ')
+        {
+            for (int j = i - 1; j &gt;= start; j--) sb.Append(s[j]);   // copy the word backwards
+            if (i &lt; s.Length) sb.Append(' ');
+            start = i + 1;
+        }
+    }
+    return sb.ToString();
+}</code></pre></div></div>
+<p>Both O(n). Use <code>StringBuilder</code> when concatenating in a loop (string <code>+=</code> in a loop is O(n²) because each <code>+</code> creates a new string).</p>
+</section>
+
+<section class="topic" data-title="Character count / duplicate characters">
+<h2>Character count / duplicate characters</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;print each char count&quot;, &quot;Reversible → r, count 2; e, count 3&quot;, &quot;letters count of your name&quot;,
+&quot;number of chars and its count where count &gt; 1&quot;, <code>&quot;abbcdeeefg&quot;.GetCount()</code> returning a dictionary.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">foreach (var (ch, count) in CharCounts(&quot;Reversible&quot;).Where(kv =&gt; kv.Value &gt; 1))
+    Console.WriteLine($&quot;{ch}, count {count}&quot;);     // r, count 2   e, count 3
+
+foreach (var kv in &quot;abbcdeeefg&quot;.GetCount())
+    Console.Write($&quot;[{kv.Key}, {kv.Value}] &quot;);     // [a, 1] [b, 2] [c, 1] [d, 1] [e, 3] [f, 1] [g, 1]
+
+static List&lt;KeyValuePair&lt;char, int&gt;&gt; CharCounts(string s)
+{
+    var order = new List&lt;char&gt;();               // keeps first-seen order
+    var counts = new Dictionary&lt;char, int&gt;();
+    foreach (char raw in s)
+    {
+        char c = char.ToLowerInvariant(raw);
+        if (!counts.ContainsKey(c)) { counts[c] = 0; order.Add(c); }
+        counts[c]++;
+    }
+    return order.Select(c =&gt; new KeyValuePair&lt;char, int&gt;(c, counts[c])).ToList();
+}
+
+static class Ext
+{
+    public static Dictionary&lt;char, int&gt; GetCount(this string s)
+    {
+        var d = new Dictionary&lt;char, int&gt;();
+        foreach (char c in s) d[c] = d.GetValueOrDefault(c) + 1;
+        return d;
+    }
+}</code></pre></div></div>
+<p>LINQ one-liner (say it after the loop version):
+<code>s.GroupBy(c =&gt; c).Where(g =&gt; g.Count() &gt; 1).Select(g =&gt; $&quot;{g.Key}:{g.Count()}&quot;)</code>.</p>
+<div class="qa"><div class="q">Follow-up — &quot;consider characters are not case-sensitive, how does it change?&quot;</div><div class="a">Normalise with <code>char.ToLowerInvariant</code>
+(or use a dictionary with a case-insensitive comparer for strings).</div></div>
+</section>
+
+<section class="topic" data-title="String compression (run-length encoding)">
+<h2>String compression (run-length encoding)</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;aaabbcaadddd → a3b2c1a2d4&quot; (time-boxed, 7 minutes), &quot;AAABBBCCCAAADDDCCBB → A3B3C3A3D3C2B2&quot;.</i></div>
+<p>Note the output counts <b>consecutive runs</b>, not totals (the <code>a</code> appears twice: <code>a3</code> … <code>a2</code>).</p>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(Compress(&quot;aaabbcaadddd&quot;));         // a3b2c1a2d4
+Console.WriteLine(Compress(&quot;AAABBBCCCAAADDDCCBB&quot;));  // A3B3C3A3D3C2B2
+
+static string Compress(string s)
+{
+    var sb = new System.Text.StringBuilder();
+    for (int i = 0; i &lt; s.Length;)
+    {
+        char current = s[i];
+        int run = 0;
+        while (i &lt; s.Length &amp;&amp; s[i] == current) { run++; i++; }
+        sb.Append(current).Append(run);
+    }
+    return sb.ToString();
+}</code></pre></div></div>
+<p>O(n) time — each character is visited once even though there are two loops.</p>
+</section>
+
+<section class="topic" data-title="Remove duplicate characters without built-in functions">
+<h2>Remove duplicate characters without built-in functions</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;GOOGLE → GOLE remove duplicate characters without using any built in functions&quot;, &quot;remove duplicate chars in a string&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(RemoveDuplicates(&quot;GOOGLE&quot;)); // GOLE
+
+static string RemoveDuplicates(string s)
+{
+    bool[] seen = new bool[char.MaxValue + 1];   // lookup table instead of HashSet/Distinct
+    char[] result = new char[s.Length];
+    int length = 0;
+    foreach (char c in s)
+    {
+        if (seen[c]) continue;
+        seen[c] = true;
+        result[length++] = c;
+    }
+    return new string(result, 0, length);
+}</code></pre></div></div>
+<p>O(n) time; the 65,536-entry table is constant space. With built-ins: <code>new string(s.Distinct().ToArray())</code> (Distinct keeps first occurrence order).</p>
+</section>
+
+<section class="topic" data-title="Longest common prefix">
+<h2>Longest common prefix</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>{&quot;geeksforgeeks&quot;,&quot;geeks&quot;,&quot;geek&quot;,&quot;geezer&quot;} → &quot;gee&quot;; {&quot;apple&quot;,&quot;ape&quot;,&quot;april&quot;} → &quot;ap&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(LongestCommonPrefix(new[] { &quot;geeksforgeeks&quot;, &quot;geeks&quot;, &quot;geek&quot;, &quot;geezer&quot; })); // gee
+Console.WriteLine(LongestCommonPrefix(new[] { &quot;apple&quot;, &quot;ape&quot;, &quot;april&quot; }));                    // ap
+
+static string LongestCommonPrefix(string[] words)
+{
+    if (words.Length == 0) return &quot;&quot;;
+    string first = words[0];
+    for (int i = 0; i &lt; first.Length; i++)              // column by column
+        foreach (string w in words)
+            if (i &gt;= w.Length || w[i] != first[i]) return first[..i];
+    return first;
+}</code></pre></div></div>
+<p>O(S) where S = total characters. Alternative: sort the array and compare only the first and last string.</p>
+</section>
+
+<section class="topic" data-title="All substrings">
+<h2>All substrings</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;abcd → a ab abc abcd b bc bcd c cd d&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(string.Join(&quot; &quot;, AllSubstrings(&quot;abcd&quot;))); // a ab abc abcd b bc bcd c cd d
+
+static List&lt;string&gt; AllSubstrings(string s)
+{
+    var result = new List&lt;string&gt;();
+    for (int start = 0; start &lt; s.Length; start++)
+        for (int len = 1; start + len &lt;= s.Length; len++)
+            result.Add(s.Substring(start, len));
+    return result;
+}</code></pre></div></div>
+<p>There are n(n+1)/2 substrings, so the output itself is O(n²) items (O(n³) characters).</p>
+</section>
+
+<section class="topic" data-title="Permutations / &quot;can it be rearranged into a palindrome&quot;">
+<h2>Permutations / &quot;can it be rearranged into a palindrome&quot;</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;from an input string find all possible permutations of length 4&quot;, &quot;determine whether the string can be
+rearranged to form a palindrome&quot;, &quot;find if a string would yield a palindrome&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(string.Join(&quot;,&quot;, Permutations(&quot;abc&quot;, 2))); // ab,ac,ba,bc,ca,cb
+Console.WriteLine(CanFormPalindrome(&quot;carrace&quot;));             // True  (&quot;racecar&quot;)
+Console.WriteLine(CanFormPalindrome(&quot;abc&quot;));                 // False
+
+static SortedSet&lt;string&gt; Permutations(string s, int length)
+{
+    var results = new SortedSet&lt;string&gt;();          // set: duplicate letters give duplicate strings
+    var used = new bool[s.Length];
+    var current = new System.Text.StringBuilder();
+
+    void Backtrack()
+    {
+        if (current.Length == length) { results.Add(current.ToString()); return; }
+        for (int i = 0; i &lt; s.Length; i++)
+        {
+            if (used[i]) continue;
+            used[i] = true; current.Append(s[i]);   // choose
+            Backtrack();                            // explore
+            used[i] = false; current.Length--;      // un-choose
+        }
+    }
+    Backtrack();
+    return results;
+}
+
+// A palindrome can be formed when at most ONE character has an odd count.
+static bool CanFormPalindrome(string s)
+{
+    var odd = new HashSet&lt;char&gt;();
+    foreach (char c in s)
+        if (!odd.Add(c)) odd.Remove(c);   // toggles membership
+    return odd.Count &lt;= 1;
+}</code></pre></div></div>
+<p>Permutations: O(n!/(n−k)!) results — explain it is exponential by nature. Palindrome check: O(n).</p>
+</section>
+
+<section class="topic" data-title="Decode &quot;2(ab)3(de)5(f)&quot;">
+<h2>Decode &quot;2(ab)3(de)5(f)&quot;</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;2(ab)3(de)5(f) → ababdededefffff&quot;, &quot;2($0)1(<b></i>)5(@) → $0$0</b><i>@@@@@&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(Expand(&quot;2(ab)3(de)5(f)&quot;));    // ababdededefffff
+Console.WriteLine(Expand(&quot;2($0)1(***)5(@)&quot;));   // $0$0***@@@@@
+
+static string Expand(string pattern)
+{
+    var sb = new System.Text.StringBuilder();
+    int i = 0;
+    while (i &lt; pattern.Length)
+    {
+        int count = 0;
+        while (char.IsDigit(pattern[i])) count = count * 10 + (pattern[i++] - '0'); // supports &quot;10(x)&quot;
+        int close = pattern.IndexOf(')', i);       // pattern[i] is '('
+        string chunk = pattern.Substring(i + 1, close - i - 1);
+        for (int k = 0; k &lt; count; k++) sb.Append(chunk);
+        i = close + 1;
+    }
+    return sb.ToString();
+}</code></pre></div></div>
+<p>If they add <b>nesting</b> (<code>3(a2(b))</code>), switch to a stack of (count, builder) pairs — LeetCode 394 &quot;Decode String&quot;.</p>
+</section>
+
+<section class="topic" data-title="Increment every character">
+<h2>Increment every character</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i><code>&quot;absd123456&quot;</code> → increase every char by 1 so &quot;a&quot; becomes &quot;b&quot;, &quot;1&quot; becomes &quot;2&quot;.</i></div>
+<div class="box tip"><b>&#128161; Key point</b><p>The example output in the sheet (<code>&quot;bsde234567&quot;</code>) is a typo: applying the rule gives <b><code>&quot;bcte234567&quot;</code></b>
+(a→b, b→c, s→t, d→e). Point this out politely — interviewers like candidates who verify examples.
+Also ask what happens to <code>z</code> and <code>9</code>; this solution wraps them to <code>a</code> and <code>0</code>.</p>
+</div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(Increment(&quot;absd123456&quot;)); // bcte234567
+Console.WriteLine(Increment(&quot;zZ9&quot;));        // aA0
+
+static string Increment(string s)
+{
+    char[] c = s.ToCharArray();
+    for (int i = 0; i &lt; c.Length; i++)
+        c[i] = c[i] switch
+        {
+            'z' =&gt; 'a', 'Z' =&gt; 'A', '9' =&gt; '0',
+            &gt;= 'a' and &lt; 'z' or &gt;= 'A' and &lt; 'Z' or &gt;= '0' and &lt; '9' =&gt; (char)(c[i] + 1),
+            _ =&gt; c[i]                                   // leave other characters unchanged
+        };
+    return new string(c);
+}</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Maximum numeric value inside a string">
+<h2>Maximum numeric value inside a string</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i><code>&quot;abc123212nb32uyt545hg34342434234gt&quot;</code> → get the maximum number.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(MaxNumber(&quot;abc123212nb32uyt545hg34342434234gt&quot;)); // 34342434234
+
+static string MaxNumber(string s)
+{
+    string best = &quot;&quot;;
+    int i = 0;
+    while (i &lt; s.Length)
+    {
+        if (!IsDigit(s[i])) { i++; continue; }
+        int start = i;
+        while (i &lt; s.Length &amp;&amp; IsDigit(s[i])) i++;
+        string run = s[start..i].TrimStart('0');
+        if (run == &quot;&quot;) run = &quot;0&quot;;
+        // compare as strings: longer is bigger; same length -&gt; lexicographic. No overflow for huge numbers.
+        if (run.Length &gt; best.Length || (run.Length == best.Length &amp;&amp; string.CompareOrdinal(run, best) &gt; 0))
+            best = run;
+    }
+    return best;
+}
+
+static bool IsDigit(char c) =&gt; c &gt;= '0' &amp;&amp; c &lt;= '9';</code></pre></div></div>
+<p><code>34342434234</code> does <b>not fit in <code>int</code></b> (max 2,147,483,647) — mention that, then either use <code>long</code>/<code>BigInteger</code> or compare as strings as above.</p>
+</section>
+
+<section class="topic" data-title="Keep only words starting with an uppercase letter">
+<h2>Keep only words starting with an uppercase letter</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i><code>&quot;I am in EPAM pune Now!&quot;</code> → <code>'I EPAM Now'</code>.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(UppercaseWords(&quot;I am in EPAM pune Now!&quot;)); // I EPAM Now
+
+static string UppercaseWords(string s) =&gt;
+    string.Join(' ', s.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Select(w =&gt; new string(w.Where(char.IsLetterOrDigit).ToArray()))   // strip &quot;!&quot; etc.
+        .Where(w =&gt; w.Length &gt; 0 &amp;&amp; char.IsUpper(w[0])));</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Smooth sentence">
+<h2>Smooth sentence</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>a sentence is smooth when the last letter of each word equals the first letter of the next word (case-insensitive).
+&quot;Carlos swam masterfully&quot; is smooth.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(IsSmooth(&quot;Carlos swam masterfully&quot;));        // True
+Console.WriteLine(IsSmooth(&quot;Someone is outside the doorway&quot;)); // False
+
+static bool IsSmooth(string s)
+{
+    string[] w = s.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    for (int i = 1; i &lt; w.Length; i++)
+        if (char.ToLowerInvariant(w[i - 1][^1]) != char.ToLowerInvariant(w[i][0])) return false;
+    return true;
+}</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Merge strings alternately">
+<h2>Merge strings alternately</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>word1 = &quot;abc&quot;, word2 = &quot;pqr&quot; → &quot;apbqcr&quot;; longer string's leftover goes at the end (&quot;ab&quot;,&quot;pqrs&quot; → &quot;apbqrs&quot;).</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(Merge(&quot;abc&quot;, &quot;pqr&quot;));  // apbqcr
+Console.WriteLine(Merge(&quot;ab&quot;, &quot;pqrs&quot;));  // apbqrs
+Console.WriteLine(Merge(&quot;abcd&quot;, &quot;pq&quot;));  // apbqcd
+
+static string Merge(string a, string b)
+{
+    var sb = new System.Text.StringBuilder(a.Length + b.Length);
+    for (int i = 0; i &lt; Math.Max(a.Length, b.Length); i++)
+    {
+        if (i &lt; a.Length) sb.Append(a[i]);
+        if (i &lt; b.Length) sb.Append(b[i]);
+    }
+    return sb.ToString();
+}</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Valid / balanced brackets">
+<h2>Valid / balanced brackets</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Validate braces in the text — (, ), {, }, [, ]&quot;, &quot;check whether a string contains properly balanced brackets&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(IsBalanced(&quot;{[()]}&quot;));  // True
+Console.WriteLine(IsBalanced(&quot;([)]&quot;));    // False
+Console.WriteLine(IsBalanced(&quot;((&quot;));      // False
+
+static bool IsBalanced(string s)
+{
+    var stack = new Stack&lt;char&gt;();
+    var pairs = new Dictionary&lt;char, char&gt; { [')'] = '(', [']'] = '[', ['}'] = '{' };
+    foreach (char c in s)
+    {
+        if (c is '(' or '[' or '{') stack.Push(c);
+        else if (pairs.TryGetValue(c, out char open))
+            if (stack.Count == 0 || stack.Pop() != open) return false;
+    }
+    return stack.Count == 0;   // leftovers mean unclosed brackets
+}</code></pre></div></div>
+<p>O(n) time, O(n) space. Key insight: the most recent unmatched opener must close first → <b>stack</b> (LIFO).</p>
+</section>
+
+<section class="topic" data-title="Uppercase letters first">
+<h2>Uppercase letters first</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;AppDev&quot; → &quot;ADppev&quot; (uppercase to the start, lowercase to the end).</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(UpperFirst(&quot;AppDev&quot;)); // ADppev
+
+static string UpperFirst(string s)
+{
+    var upper = new System.Text.StringBuilder();
+    var rest = new System.Text.StringBuilder();
+    foreach (char c in s) (char.IsUpper(c) ? upper : rest).Append(c);
+    return upper.Append(rest).ToString();   // stable: relative order kept in both groups
+}</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Title case with minor words">
+<h2>Title case with minor words</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Program that converts a sentence into title case while keeping minor words in lowercase&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(TitleCase(&quot;the lord of the rings&quot;)); // The Lord of the Rings
+
+static string TitleCase(string s)
+{
+    var minor = new HashSet&lt;string&gt;(StringComparer.OrdinalIgnoreCase)
+        { &quot;a&quot;, &quot;an&quot;, &quot;the&quot;, &quot;and&quot;, &quot;but&quot;, &quot;or&quot;, &quot;for&quot;, &quot;nor&quot;, &quot;of&quot;, &quot;on&quot;, &quot;in&quot;, &quot;at&quot;, &quot;to&quot;, &quot;by&quot;, &quot;up&quot;, &quot;as&quot; };
+    string[] w = s.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    for (int i = 0; i &lt; w.Length; i++)
+        if (i == 0 || i == w.Length - 1 || !minor.Contains(w[i]))   // first/last word always capitalised
+            w[i] = char.ToUpperInvariant(w[i][0]) + w[i][1..];
+    return string.Join(' ', w);
+}</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Add two huge numbers stored as strings">
+<h2>Add two huge numbers stored as strings</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;sum of 2 huge numbers stored as a string, take care of carry over&quot; (<code>addLargeNumbers(&quot;9999999&quot;, &quot;99000999&quot;)</code>).</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(AddLarge(&quot;9999999&quot;, &quot;99000999&quot;));     // 109000998
+Console.WriteLine(AddLarge(&quot;111222222&quot;, &quot;2222233338&quot;)); // 2333455560
+Console.WriteLine(AddLarge(&quot;999&quot;, &quot;1&quot;));                // 1000
+
+static string AddLarge(string a, string b)
+{
+    var sb = new System.Text.StringBuilder();
+    int i = a.Length - 1, j = b.Length - 1, carry = 0;
+    while (i &gt;= 0 || j &gt;= 0 || carry &gt; 0)          // keep going while a digit or a carry is left
+    {
+        int sum = carry;
+        if (i &gt;= 0) sum += a[i--] - '0';           // char digit -&gt; int
+        if (j &gt;= 0) sum += b[j--] - '0';
+        sb.Insert(0, (char)('0' + sum % 10));
+        carry = sum / 10;
+    }
+    return sb.ToString();
+}</code></pre></div></div>
+<p>O(max(n, m)). (<code>Insert(0, …)</code> is O(n) each; for very long inputs append and reverse at the end.) In real code: <code>System.Numerics.BigInteger.Parse(a) + BigInteger.Parse(b)</code>.</p>
+</section>
+
+<section class="topic" data-title="Most frequent character in an infinitely repeated string">
+<h2>Most frequent character in an infinitely repeated string</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;An INFINITE STRING with the given string repeating. Find the character repeated maximum times in the first n characters.&quot;</i></div>
+<p>Never build the n-length string (n can be 10¹²). Count full repetitions + the leftover prefix.</p>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(MostFrequent(&quot;abcac&quot;, 10));             // (a, 4)  -&gt; &quot;abcacabcac&quot;: a=4, c=4, b=2; tie -&gt; first in pattern
+Console.WriteLine(MostFrequent(&quot;aba&quot;, 1_000_000_000_000)); // (a, 666666666667)
+
+static (char, long) MostFrequent(string pattern, long n)
+{
+    long full = n / pattern.Length;
+    int remainder = (int)(n % pattern.Length);
+    var counts = new Dictionary&lt;char, long&gt;();
+    for (int i = 0; i &lt; pattern.Length; i++)
+        counts[pattern[i]] = counts.GetValueOrDefault(pattern[i]) + full + (i &lt; remainder ? 1 : 0);
+    char best = pattern[0];
+    foreach (char c in pattern) if (counts[c] &gt; counts[best]) best = c;
+    return (best, counts[best]);
+}</code></pre></div></div>
+<p>O(|pattern|) regardless of n. Ask how ties should be broken (the question did not say).</p>
+</section>
+
+<section class="topic" data-title="Small ones that were asked">
+<h2>Small ones that were asked</h2>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">// 123 -&gt; &quot;321123&quot; : the integer backwards followed by the original
+int n = 123;
+Console.WriteLine(new string(n.ToString().Reverse().ToArray()) + n);          // 321123
+
+// Unique words: &quot;is var are is&quot; -&gt; is, var, are
+Console.WriteLine(string.Join(&quot;, &quot;, &quot;is var are is&quot;.Split(' ').Distinct()));  // is, var, are
+
+// Sort names alphabetically, uppercase them, print comma separated
+var names = new List&lt;string&gt; { &quot;carol&quot;, &quot;Alice&quot;, &quot;bob&quot; };
+Console.WriteLine(string.Join(&quot;,&quot;, names.OrderBy(x =&gt; x, StringComparer.OrdinalIgnoreCase)
+                                        .Select(x =&gt; x.ToUpperInvariant())));   // ALICE,BOB,CAROL
+
+// Duplicate count in a string ARRAY
+var fruits = new[] { &quot;apple&quot;, &quot;kiwi&quot;, &quot;apple&quot;, &quot;pear&quot;, &quot;kiwi&quot;, &quot;apple&quot; };
+foreach (var g in fruits.GroupBy(f =&gt; f).Where(g =&gt; g.Count() &gt; 1))
+    Console.WriteLine($&quot;{g.Key}: {g.Count()}&quot;);                                 // apple: 3  kiwi: 2
+
+// Distinct characters from a char array, keeping order
+char[] chars = { 'a', 'b', 'a', 'c', 'b' };
+Console.WriteLine(new string(chars.Distinct().ToArray()));                      // abc
+
+// String comparison WITHOUT loops and predefined methods -&gt; recursion
+Console.WriteLine(Same(&quot;abc&quot;, &quot;abc&quot;, 0));                                       // True
+static bool Same(string a, string b, int i) =&gt;
+    a.Length == b.Length &amp;&amp; (i == a.Length || (a[i] == b[i] &amp;&amp; Same(a, b, i + 1)));</code></pre></div></div>
+<h3>&quot;Find the single city mentioned exactly once, else print None&quot;</h3>
+<div class="box story"><b>&#127908; How it was asked</b><i>cities = &quot;Paris, London, Kyiv, New York&quot;; &quot;I live in London, but used to live in Kyiv&quot; → None.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">using System.Text.RegularExpressions;
+
+var cities = new[] { &quot;Paris&quot;, &quot;London&quot;, &quot;Kyiv&quot;, &quot;New York&quot; };
+foreach (var s in new[] { &quot;I used to live in Paris.&quot;, &quot;I live in Erevan.&quot;,
+                          &quot;I live in London, but used to live in Kyiv&quot;, &quot;I live in New York&quot;, &quot;I used to live in New.&quot; })
+    Console.WriteLine(FindCity(s, cities));   // Paris, None, None, New York, None
+
+static string FindCity(string sentence, string[] cities)
+{
+    var found = cities.SelectMany(c =&gt; Regex.Matches(sentence, $@&quot;\b{Regex.Escape(c)}\b&quot;).Select(_ =&gt; c)).ToList();
+    return found.Count == 1 ? found[0] : &quot;None&quot;;   // whole-word match so &quot;New&quot; != &quot;New York&quot;
+}</code></pre></div></div>
+</section>
+
+<div class="footer-nav"><a href="index.html">&larr; Section home</a><a href="02-coding-arrays-numbers.html">Next: Coding Questions — Arrays, Numbers, Linked Lists, Trees &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Coding Tasks From the Interviews - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="01-07-react-coding-tasks">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; React and Frontend home</a>
+  <h1>&#128187; React Coding Tasks From the Interviews</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128187; React Coding Tasks From the Interviews</h1>
+  <p>React and Frontend: page 7 of 7. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">7 topics</span><span class="chip">7 code samples</span><span class="chip">7 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>Each task is a complete <code>App.jsx</code>. Open <b>codesandbox.io</b> or <b>stackblitz.com</b> → &quot;React&quot; template → replace <code>App.jsx</code> (or <code>App.js</code>) with the code.</p>
+</div>
+
+<section class="topic" data-title="Counter with increment and decrement">
+<h2>Counter with increment and decrement</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Create a sample React app with increment and decrement counter (coding in a React editor)&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="jsx"><code class="language-jsx">import { useState } from &quot;react&quot;;
+
+export default function App() {
+  const [count, setCount] = useState(0);
+  return (
+    &lt;div style={{ fontFamily: &quot;sans-serif&quot;, padding: 16 }}&gt;
+      &lt;h2&gt;Counter&lt;/h2&gt;
+      &lt;button onClick={() =&gt; setCount(c =&gt; c - 1)} disabled={count === 0}&gt;-&lt;/button&gt;
+      &lt;span style={{ margin: &quot;0 12px&quot; }}&gt;{count}&lt;/span&gt;
+      &lt;button onClick={() =&gt; setCount(c =&gt; c + 1)}&gt;+&lt;/button&gt;
+      &lt;button onClick={() =&gt; setCount(0)} style={{ marginLeft: 12 }}&gt;Reset&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div></div>
+<p>Talking points: functional updates (<code>c =&gt; c + 1</code>) avoid stale state; disabling &quot;−&quot; at 0 is a business rule; state is local because no other component needs it.</p>
+</section>
+
+<section class="topic" data-title="Display a table with dummy data (with sorting and filtering)">
+<h2>Display a table with dummy data (with sorting and filtering)</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Writing code to display a table with dummy data — React&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="jsx"><code class="language-jsx">import { useMemo, useState } from &quot;react&quot;;
+
+const employees = [
+  { id: 1, name: &quot;John&quot;, department: &quot;IT&quot;, salary: 10000 },
+  { id: 2, name: &quot;Alice&quot;, department: &quot;HR&quot;, salary: 9000 },
+  { id: 3, name: &quot;Mark&quot;, department: &quot;IT&quot;, salary: 7500 },
+  { id: 4, name: &quot;Carol&quot;, department: &quot;Finance&quot;, salary: 12000 },
+];
+
+export default function App() {
+  const [search, setSearch] = useState(&quot;&quot;);
+  const [sort, setSort] = useState({ key: &quot;name&quot;, asc: true });
+
+  const rows = useMemo(() =&gt; {
+    const filtered = employees.filter(e =&gt; e.name.toLowerCase().includes(search.toLowerCase()));
+    return [...filtered].sort((a, b) =&gt; {                       // copy before sorting: never mutate the source
+      const r = a[sort.key] &gt; b[sort.key] ? 1 : a[sort.key] &lt; b[sort.key] ? -1 : 0;
+      return sort.asc ? r : -r;
+    });
+  }, [search, sort]);
+
+  const header = (key, label) =&gt; (
+    &lt;th onClick={() =&gt; setSort(s =&gt; ({ key, asc: s.key === key ? !s.asc : true }))} style={{ cursor: &quot;pointer&quot; }}&gt;
+      {label} {sort.key === key ? (sort.asc ? &quot;▲&quot; : &quot;▼&quot;) : &quot;&quot;}
+    &lt;/th&gt;
+  );
+
+  return (
+    &lt;div style={{ padding: 16 }}&gt;
+      &lt;input placeholder=&quot;Search name...&quot; value={search} onChange={e =&gt; setSearch(e.target.value)} /&gt;
+      &lt;table border=&quot;1&quot; cellPadding=&quot;6&quot; style={{ marginTop: 8, borderCollapse: &quot;collapse&quot; }}&gt;
+        &lt;thead&gt;&lt;tr&gt;{header(&quot;name&quot;, &quot;Name&quot;)}{header(&quot;department&quot;, &quot;Department&quot;)}{header(&quot;salary&quot;, &quot;Salary&quot;)}&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;
+          {rows.map(e =&gt; (
+            &lt;tr key={e.id}&gt;&lt;td&gt;{e.name}&lt;/td&gt;&lt;td&gt;{e.department}&lt;/td&gt;&lt;td&gt;{e.salary.toLocaleString()}&lt;/td&gt;&lt;/tr&gt;
+          ))}
+          {rows.length === 0 &amp;&amp; &lt;tr&gt;&lt;td colSpan={3}&gt;No results&lt;/td&gt;&lt;/tr&gt;}
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Horizontal menu that opens a dynamic vertical menu">
+<h2>Horizontal menu that opens a dynamic vertical menu</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Given an image of a horizontal menu and a vertical menu (on click of any option in the horizontal menu a dynamic vertical menu opens),
+develop that using React&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="jsx"><code class="language-jsx">import { useState } from &quot;react&quot;;
+
+const menu = [
+  { id: &quot;products&quot;, label: &quot;Products&quot;, items: [&quot;Laptops&quot;, &quot;Phones&quot;, &quot;Tablets&quot;] },
+  { id: &quot;services&quot;, label: &quot;Services&quot;, items: [&quot;Repair&quot;, &quot;Installation&quot;] },
+  { id: &quot;support&quot;, label: &quot;Support&quot;, items: [&quot;FAQ&quot;, &quot;Contact&quot;, &quot;Warranty&quot;, &quot;Downloads&quot;] },
+];
+
+export default function App() {
+  const [activeId, setActiveId] = useState(menu[0].id);
+  const [selected, setSelected] = useState(null);
+  const active = menu.find(m =&gt; m.id === activeId);
+
+  return (
+    &lt;div style={{ fontFamily: &quot;sans-serif&quot; }}&gt;
+      &lt;nav style={{ display: &quot;flex&quot;, gap: 8, background: &quot;#20232a&quot;, padding: 8 }}&gt;
+        {menu.map(m =&gt; (
+          &lt;button key={m.id} onClick={() =&gt; { setActiveId(m.id); setSelected(null); }}
+                  style={{ color: &quot;white&quot;, background: m.id === activeId ? &quot;#61dafb33&quot; : &quot;transparent&quot;, border: 0, padding: 8 }}&gt;
+            {m.label}
+          &lt;/button&gt;
+        ))}
+      &lt;/nav&gt;
+      &lt;div style={{ display: &quot;flex&quot; }}&gt;
+        &lt;aside style={{ width: 160, borderRight: &quot;1px solid #ddd&quot; }}&gt;
+          &lt;ul style={{ listStyle: &quot;none&quot;, margin: 0, padding: 8 }}&gt;
+            {active.items.map(item =&gt; (                               // vertical menu built from data -&gt; &quot;dynamic&quot;
+              &lt;li key={item}&gt;
+                &lt;button onClick={() =&gt; setSelected(item)}
+                        style={{ width: &quot;100%&quot;, textAlign: &quot;left&quot;, border: 0, padding: 6, background: item === selected ? &quot;#eee&quot; : &quot;transparent&quot; }}&gt;
+                  {item}
+                &lt;/button&gt;
+              &lt;/li&gt;
+            ))}
+          &lt;/ul&gt;
+        &lt;/aside&gt;
+        &lt;main style={{ padding: 16 }}&gt;{selected ? `${active.label} › ${selected}` : `Choose a ${active.label} option`}&lt;/main&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div></div>
+<p>In a real app the menu would come from an API and each item would be a <code>&lt;NavLink&gt;</code> route.</p>
+</section>
+
+<section class="topic" data-title="Fetch products from an API and show them as cards">
+<h2>Fetch products from an API and show them as cards</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Make an HTTP GET to <code>https://fakestoreapi.com/products?limit={limit}</code>, parse the response and return it to the UI&quot;,
+&quot;I want to display a list of cards — which HTML tag?&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="jsx"><code class="language-jsx">import { useEffect, useState } from &quot;react&quot;;
+
+export default function App() {
+  const [limit, setLimit] = useState(5);
+  const [products, setProducts] = useState([]);
+  const [status, setStatus] = useState(&quot;idle&quot;);      // idle | loading | error | done
+
+  useEffect(() =&gt; {
+    const controller = new AbortController();
+    setStatus(&quot;loading&quot;);
+    fetch(`https://fakestoreapi.com/products?limit=${limit}`, { signal: controller.signal })
+      .then(res =&gt; { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
+      .then(data =&gt; { setProducts(data); setStatus(&quot;done&quot;); })
+      .catch(err =&gt; { if (err.name !== &quot;AbortError&quot;) setStatus(&quot;error&quot;); });
+    return () =&gt; controller.abort();                 // cancel if limit changes quickly or the component unmounts
+  }, [limit]);
+
+  return (
+    &lt;div style={{ padding: 16, fontFamily: &quot;sans-serif&quot; }}&gt;
+      &lt;label&gt;Limit: &lt;input type=&quot;number&quot; min=&quot;1&quot; max=&quot;20&quot; value={limit} onChange={e =&gt; setLimit(Number(e.target.value) || 1)} /&gt;&lt;/label&gt;
+      {status === &quot;loading&quot; &amp;&amp; &lt;p&gt;Loading...&lt;/p&gt;}
+      {status === &quot;error&quot; &amp;&amp; &lt;p role=&quot;alert&quot;&gt;Could not load products.&lt;/p&gt;}
+      &lt;ul style={{ display: &quot;grid&quot;, gridTemplateColumns: &quot;repeat(auto-fill, minmax(180px, 1fr))&quot;, gap: 12, listStyle: &quot;none&quot;, padding: 0 }}&gt;
+        {products.map(p =&gt; (
+          &lt;li key={p.id}&gt;
+            &lt;article style={{ border: &quot;1px solid #ddd&quot;, borderRadius: 8, padding: 8, height: &quot;100%&quot; }}&gt;
+              &lt;img src={p.image} alt={p.title} style={{ height: 100, objectFit: &quot;contain&quot;, width: &quot;100%&quot; }} /&gt;
+              &lt;h3 style={{ fontSize: 14 }}&gt;{p.title}&lt;/h3&gt;
+              &lt;p&gt;${p.price}&lt;/p&gt;
+            &lt;/article&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div></div>
+<p>(The .NET side of the same question — <code>HttpClientFactory</code> calling <code>products/category/jewelery</code> — is in
+<a href="../02-DotNet/06-aspnetcore-fundamentals.html">../02-DotNet/06-aspnetcore-fundamentals.md</a>.)</p>
+</section>
+
+<section class="topic" data-title="Debounced search box (call the server only after the user stops typing)">
+<h2>Debounced search box (call the server only after the user stops typing)</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;if the user types in an input field and stops for 100 ms, only then send a database call&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="jsx"><code class="language-jsx">import { useEffect, useState } from &quot;react&quot;;
+
+function useDebounce(value, delay) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() =&gt; {
+    const t = setTimeout(() =&gt; setDebounced(value), delay);
+    return () =&gt; clearTimeout(t);
+  }, [value, delay]);
+  return debounced;
+}
+
+export default function App() {
+  const [term, setTerm] = useState(&quot;&quot;);
+  const [results, setResults] = useState([]);
+  const [calls, setCalls] = useState(0);
+  const debounced = useDebounce(term, 300);
+
+  useEffect(() =&gt; {
+    if (debounced.trim().length &lt; 2) { setResults([]); return; }
+    const controller = new AbortController();
+    setCalls(c =&gt; c + 1);
+    fetch(`https://jsonplaceholder.typicode.com/users?name_like=${encodeURIComponent(debounced)}`, { signal: controller.signal })
+      .then(r =&gt; r.json())
+      .then(users =&gt; setResults(users.filter(u =&gt; u.name.toLowerCase().includes(debounced.toLowerCase()))))
+      .catch(() =&gt; {});
+    return () =&gt; controller.abort();                    // ignore responses for outdated terms
+  }, [debounced]);
+
+  return (
+    &lt;div style={{ padding: 16 }}&gt;
+      &lt;input placeholder=&quot;Search users...&quot; value={term} onChange={e =&gt; setTerm(e.target.value)} /&gt;
+      &lt;p&gt;&lt;small&gt;API calls made: {calls}&lt;/small&gt;&lt;/p&gt;
+      &lt;ul&gt;{results.map(u =&gt; &lt;li key={u.id}&gt;{u.name}&lt;/li&gt;)}&lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Parent ↔ child and unrelated components communication">
+<h2>Parent ↔ child and unrelated components communication</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;How to pass data between independent components?&quot;, &quot;communication between parent and child component&quot;, &quot;write the syntax&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="jsx"><code class="language-jsx">import { createContext, useContext, useState } from &quot;react&quot;;
+
+const SelectionContext = createContext(null);              // shared by unrelated components
+
+function ProductPicker() {                                 // writes to context
+  const { setSelected } = useContext(SelectionContext);
+  return [&quot;Pen&quot;, &quot;Book&quot;, &quot;Bag&quot;].map(p =&gt; &lt;button key={p} onClick={() =&gt; setSelected(p)}&gt;{p}&lt;/button&gt;);
+}
+
+function Summary() {                                       // reads from context (not a parent/child of ProductPicker)
+  const { selected } = useContext(SelectionContext);
+  return &lt;p&gt;Selected product: {selected ?? &quot;none&quot;}&lt;/p&gt;;
+}
+
+function Child({ value, onIncrement }) {                   // parent -&gt; child (props) and child -&gt; parent (callback)
+  return &lt;button onClick={onIncrement}&gt;Child sees {value}, click to tell parent&lt;/button&gt;;
+}
+
+export default function App() {
+  const [selected, setSelected] = useState(null);
+  const [clicks, setClicks] = useState(0);
+  return (
+    &lt;SelectionContext.Provider value={{ selected, setSelected }}&gt;
+      &lt;div style={{ padding: 16 }}&gt;
+        &lt;ProductPicker /&gt;
+        &lt;Summary /&gt;
+        &lt;Child value={clicks} onIncrement={() =&gt; setClicks(c =&gt; c + 1)} /&gt;
+      &lt;/div&gt;
+    &lt;/SelectionContext.Provider&gt;
+  );
+}</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Todo list (add / toggle / delete) — the most common &quot;build something small&quot; task">
+<h2>Todo list (add / toggle / delete) — the most common &quot;build something small&quot; task</h2>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="jsx"><code class="language-jsx">import { useState } from &quot;react&quot;;
+
+export default function App() {
+  const [todos, setTodos] = useState([]);
+  const [text, setText] = useState(&quot;&quot;);
+
+  const add = e =&gt; {
+    e.preventDefault();                                     // stop the form from reloading the page
+    if (!text.trim()) return;
+    setTodos(t =&gt; [...t, { id: crypto.randomUUID(), text: text.trim(), done: false }]);
+    setText(&quot;&quot;);
+  };
+  const toggle = id =&gt; setTodos(t =&gt; t.map(x =&gt; (x.id === id ? { ...x, done: !x.done } : x)));   // immutable update
+  const remove = id =&gt; setTodos(t =&gt; t.filter(x =&gt; x.id !== id));
+
+  return (
+    &lt;form onSubmit={add} style={{ padding: 16 }}&gt;
+      &lt;input value={text} onChange={e =&gt; setText(e.target.value)} placeholder=&quot;New task&quot; /&gt;
+      &lt;button type=&quot;submit&quot;&gt;Add&lt;/button&gt;
+      &lt;ul&gt;
+        {todos.map(t =&gt; (
+          &lt;li key={t.id}&gt;
+            &lt;label style={{ textDecoration: t.done ? &quot;line-through&quot; : &quot;none&quot; }}&gt;
+              &lt;input type=&quot;checkbox&quot; checked={t.done} onChange={() =&gt; toggle(t.id)} /&gt; {t.text}
+            &lt;/label&gt;
+            &lt;button type=&quot;button&quot; onClick={() =&gt; remove(t.id)}&gt;x&lt;/button&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+      &lt;p&gt;{todos.filter(t =&gt; !t.done).length} remaining&lt;/p&gt;
+    &lt;/form&gt;
+  );
+}</code></pre></div></div>
+</section>
+
+<div class="footer-nav"><a href="06-performance-security-testing.html">&larr; React Performance, Calling .NET APIs, Authentication, Security, Testing, Build Tools</a><a href="../index.html">All sections &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -9,6 +9,9 @@ entries), de-duplicated and organised by topic. Each file answers the questions 
   The expected output is in the comments. Blocks marked `// no-run` are fragments (ASP.NET Core, Azure SDK) meant for reading.
 - SQL blocks run on **SQL Server** (dbfiddle.uk → SQL Server, or SSMS). In [04-SQL/05-sql-query-problems.md](04-SQL/05-sql-query-problems.md) run the setup script first.
 - JavaScript blocks run in the browser console/Node; React (`jsx`) blocks run in CodeSandbox/StackBlitz (React template).
+- **Interactive HTML version** of all sections (01 to 07): open [html/index.html](html/index.html)
+  in a browser. It has a topic sidebar, search, highlighted code with copy buttons, click-to-reveal questions/outputs/solutions and saved progress.
+  Every section except 06 (hand-authored) is generated from the markdown. After editing those notes, rebuild with `node html/tools/build.mjs`.
 
 **Verification:** all runnable C# snippets were compiled and executed, all SQL was executed on SQL Server 2019, all JavaScript ran in Node, and all JSX was
 parsed and the React coding tasks rendered. Where a question's own example was wrong, the answer says so (e.g. the "increment each char" example).

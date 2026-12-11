@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OOP in C# - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-02-oops">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#129521; OOP in C#</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#129521; OOP in C#</h1>
+  <p>.NET and C#: page 2 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">8 topics</span><span class="chip">7 code samples</span><span class="chip">3 click-to-reveal Q&amp;A</span></div>
+</div>
+
+<section class="topic" data-title="The four pillars (with code)">
+<h2>The four pillars (with code)</h2>
+<table>
+<tr><th>Pillar</th><th>Meaning</th><th>C# mechanism</th></tr>
+<tr><td><b>Encapsulation</b></td><td>Bundle data + behaviour and <b>hide internal state</b>; expose only a controlled API</td><td><code>private</code> fields, properties with validation, methods</td></tr>
+<tr><td><b>Abstraction</b></td><td>Show <b>what</b> an object does, hide <b>how</b></td><td><code>interface</code>, <code>abstract class</code>, public methods hiding complex logic</td></tr>
+<tr><td><b>Inheritance</b></td><td>Reuse/extend a base type (&quot;is-a&quot;)</td><td><code>class Dog : Animal</code></td></tr>
+<tr><td><b>Polymorphism</b></td><td>One interface, many implementations; the call resolves to the right one</td><td>overloading (compile-time), <code>virtual</code>/<code>override</code> (run-time)</td></tr>
+</table>
+<p><b>Abstraction vs encapsulation (asked a lot):</b> abstraction is a <i>design-level</i> idea — decide what to expose (the ATM shows &quot;Withdraw&quot;);
+encapsulation is the <i>implementation-level</i> mechanism that hides the data and enforces rules (balance is private and can't go negative).
+<b>Inheritance vs abstraction:</b> inheritance reuses code from a parent; abstraction defines a contract regardless of code reuse.</p>
+<pre data-lang="csharp"><code class="language-csharp">Shape[] shapes = { new Circle(1), new Rectangle(2, 3) };
+foreach (var s in shapes) Console.WriteLine($&quot;{s.Name}: {s.Area():0.00}&quot;);   // runtime polymorphism
+// Circle: 3.14
+// Rectangle: 6.00
+
+var account = new BankAccount();
+account.Deposit(100);
+Console.WriteLine(account.Balance);          // 100
+try { account.Withdraw(500); } catch (InvalidOperationException e) { Console.WriteLine(e.Message); }  // Insufficient funds
+
+var calc = new Calculator();
+Console.WriteLine(calc.Add(1, 2));           // 3      compile-time polymorphism (overloading)
+Console.WriteLine(calc.Add(1.5, 2.5));       // 4
+Console.WriteLine(calc.Add(1, 2, 3));        // 6
+
+abstract class Shape                         // abstraction: no &quot;generic shape&quot; can exist
+{
+    public abstract double Area();           // must be implemented
+    public virtual string Name =&gt; GetType().Name;   // may be overridden
+}
+class Circle : Shape                         // inheritance
+{
+    private readonly double _r;
+    public Circle(double r) =&gt; _r = r;
+    public override double Area() =&gt; Math.PI * _r * _r;
+}
+class Rectangle : Shape
+{
+    private readonly double _w, _h;
+    public Rectangle(double w, double h) =&gt; (_w, _h) = (w, h);
+    public override double Area() =&gt; _w * _h;
+}
+
+class BankAccount                            // encapsulation: state can only change through rules
+{
+    public decimal Balance { get; private set; }
+    public void Deposit(decimal amount)
+    {
+        if (amount &lt;= 0) throw new ArgumentOutOfRangeException(nameof(amount));
+        Balance += amount;
+    }
+    public void Withdraw(decimal amount)
+    {
+        if (amount &gt; Balance) throw new InvalidOperationException(&quot;Insufficient funds&quot;);
+        Balance -= amount;
+    }
+}
+
+class Calculator                             // overloading: same name, different parameter lists
+{
+    public int Add(int a, int b) =&gt; a + b;
+    public double Add(double a, double b) =&gt; a + b;
+    public int Add(int a, int b, int c) =&gt; a + b + c;
+}</code></pre>
+</section>
+
+<section class="topic" data-title="Abstract class vs interface (the #1 OOP question)">
+<h2>Abstract class vs interface (the #1 OOP question)</h2>
+<table>
+<tr><th></th><th>Abstract class</th><th>Interface</th></tr>
+<tr><td>Instantiation</td><td>No</td><td>No</td></tr>
+<tr><td>Members</td><td>Fields, constructors, implemented + abstract members, any access modifier</td><td>Contract; since C# 8 <b>default implementations</b>, static members; no instance fields; no constructors</td></tr>
+<tr><td>Inheritance</td><td><b>One</b> base class</td><td><b>Many</b> interfaces</td></tr>
+<tr><td>State</td><td>Can hold state (fields)</td><td>No instance state</td></tr>
+<tr><td>Relationship</td><td>&quot;is-a&quot; with shared code (<code>Animal</code> → <code>Dog</code>)</td><td>&quot;can-do&quot; capability (<code>IDisposable</code>, <code>IComparable</code>)</td></tr>
+<tr><td>Versioning</td><td>Add a non-abstract member without breaking subclasses</td><td>Adding a member breaks implementers (unless it has a default implementation)</td></tr>
+<tr><td>Constructor</td><td><b>Yes</b> — called by derived classes via <code>base(...)</code></td><td>No</td></tr>
+</table>
+<p><b>When to use which (with a scenario):</b> use an <b>abstract class</b> when related classes share code and state — e.g. <code>PaymentBase</code> with
+common validation/logging and an abstract <code>ProcessCore()</code>; use an <b>interface</b> when unrelated classes share a capability or when you need
+a seam for DI/mocking — <code>IPaymentGateway</code>, <code>INotificationSender</code>. Often both: an interface for the contract + an abstract base for shared code.</p>
+<div class="qa"><div class="q">&quot;If interfaces can have default implementations (C# 8), what's the difference from abstract classes now?&quot;</div><div class="a">Interfaces still can't
+have instance fields or constructors, members are public by default, a class can implement many of them, and default methods are only
+callable through the interface type. Default methods exist mainly to <b>evolve</b> interfaces without breaking implementers.</div></div>
+<div class="qa"><div class="q">&quot;Why can't we instantiate an abstract class?&quot;</div><div class="a">It's incomplete by design (abstract members have no body). <b>&quot;Why does it have a
+constructor then?&quot;</b> To initialise its own fields when a derived object is created.</div></div>
+<p><b>Two interfaces with the same method name</b> → implement one or both <b>explicitly</b>:</p>
+<pre data-lang="csharp"><code class="language-csharp">var doc = new Document();
+((IPrinter)doc).Print();        // printing to paper
+((IExporter)doc).Print();       // exporting as PDF
+doc.Print();                    // default public one
+
+interface IPrinter { void Print(); }
+interface IExporter { void Print(); }
+class Document : IPrinter, IExporter
+{
+    public void Print() =&gt; Console.WriteLine(&quot;default public one&quot;);
+    void IPrinter.Print() =&gt; Console.WriteLine(&quot;printing to paper&quot;);    // explicit implementation
+    void IExporter.Print() =&gt; Console.WriteLine(&quot;exporting as PDF&quot;);
+}</code></pre>
+</section>
+
+<section class="topic" data-title="Multiple inheritance">
+<h2>Multiple inheritance</h2>
+<p>C# does <b>not</b> support multiple <i>class</i> inheritance (avoids the <b>diamond problem</b> — which parent's method wins?). A class can implement
+<b>multiple interfaces</b>, and interfaces can inherit multiple interfaces. Combine behaviour via <b>composition</b>.
+<i>&quot;Can we implement multiple abstract classes in one class?&quot;</i> No — only one base class. <i>&quot;Assume C# supported it and both abstract classes
+had the same method&quot;</i> — that's exactly the ambiguity C# avoids; with interfaces you resolve it via explicit implementation.</p>
+</section>
+
+<section class="topic" data-title="virtual / override / new (method hiding) / abstract / sealed">
+<h2><code>virtual</code> / <code>override</code> / <code>new</code> (method hiding) / <code>abstract</code> / <code>sealed</code></h2>
+<ul>
+<li><code>virtual</code>: base provides an implementation that <b>may</b> be overridden.</li>
+<li><code>abstract</code>: no implementation, <b>must</b> be overridden (only in abstract classes).</li>
+<li><code>override</code>: replaces the base implementation — <b>runtime</b> dispatch on the actual object type.</li>
+<li><code>new</code>: <b>hides</b> the base member — the method called depends on the <b>reference (compile-time) type</b>. Without <code>new</code> you get warning CS0108.</li>
+<li><code>sealed override</code>: no further overriding.</li>
+<li><i>&quot;Override without the override keyword?&quot;</i> → it becomes hiding (warning), not overriding.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">Base b = new Derived();
+b.Virtual();     // Derived.Virtual   (override: object type wins)
+b.Hidden();      // Base.Hidden       (new: reference type wins)
+((Derived)b).Hidden();   // Derived.Hidden
+
+class Base
+{
+    public virtual void Virtual() =&gt; Console.WriteLine(&quot;Base.Virtual&quot;);
+    public void Hidden() =&gt; Console.WriteLine(&quot;Base.Hidden&quot;);
+}
+class Derived : Base
+{
+    public override void Virtual() =&gt; Console.WriteLine(&quot;Derived.Virtual&quot;);
+    public new void Hidden() =&gt; Console.WriteLine(&quot;Derived.Hidden&quot;);
+}</code></pre>
+<p><b>Calling a virtual method from a constructor</b> (asked): allowed in C#, but the <b>derived override runs before the derived constructor
+body</b> — fields it uses may not be initialised. Avoid it.</p>
+<p><b>Overloading vs overriding:</b></p>
+<table>
+<tr><th></th><th>Overloading</th><th>Overriding</th></tr>
+<tr><td>Where</td><td>Same class (or derived)</td><td>Derived class</td></tr>
+<tr><td>Signature</td><td>Same name, <b>different parameters</b></td><td>Same signature</td></tr>
+<tr><td>Resolved</td><td><b>Compile time</b> (static polymorphism)</td><td><b>Run time</b> (dynamic polymorphism)</td></tr>
+<tr><td>Keywords</td><td>none</td><td><code>virtual</code>/<code>abstract</code> + <code>override</code></td></tr>
+</table>
+<p>Return type alone can't distinguish overloads. Types of overloading: number of parameters, types, order, <code>ref</code>/<code>out</code> (not both), operator overloading.</p>
+<div class="qa"><div class="q">&quot;I used overriding — why not overloading?&quot;</div><div class="a">(generator modelA/modelB scenario): overriding lets callers treat every generator as
+<code>Generator</code> and get model-specific behaviour at runtime; overloading only changes which method is picked at compile time based on arguments.</div></div>
+</section>
+
+<section class="topic" data-title="Inheritance details">
+<h2>Inheritance details</h2>
+<pre data-lang="csharp"><code class="language-csharp">Animal a = new Dog();     // upcast: implicit, always safe
+Dog d = (Dog)a;           // downcast: explicit, may throw InvalidCastException
+Console.WriteLine(d.Speak());                       // Woof
+Console.WriteLine(a is Dog);                        // True
+Console.WriteLine((a as Cat) == null);              // True  'as' returns null instead of throwing
+
+try { Cat c = (Cat)a; }
+catch (InvalidCastException) { Console.WriteLine(&quot;Runtime error: Dog is not a Cat&quot;); }
+// Dog dog = new Animal();   // COMPILE error: cannot implicitly convert base to derived
+
+class Animal { public virtual string Speak() =&gt; &quot;...&quot;; }
+class Dog : Animal { public override string Speak() =&gt; &quot;Woof&quot;; }
+class Cat : Animal { public override string Speak() =&gt; &quot;Meow&quot;; }</code></pre>
+<ul>
+<li><b>Which constructor runs first when creating a derived object?</b> The base constructor (see constructor-order demo in <a href="01-csharp-fundamentals.html">01-csharp-fundamentals.md</a>).</li>
+<li><b>Base class of everything:</b> <code>System.Object</code> (methods: <code>Equals</code>, <code>GetHashCode</code>, <code>ToString</code>, <code>GetType</code>, <code>MemberwiseClone</code>, <code>Finalize</code>).</li>
+<li><b>Restrict inheritance:</b> <code>sealed</code> class, or private constructors only.</li>
+<li><b>Limitations/drawbacks of inheritance:</b> tight coupling to the parent, fragile base class problem (a base change breaks children),
+deep hierarchies are hard to understand, single inheritance only → prefer <b>composition</b> for reuse.</li>
+<li><b>Can a struct inherit from a class?</b> No. Structs can only implement interfaces.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Composition, aggregation, association (&quot;has-a&quot;)">
+<h2>Composition, aggregation, association (&quot;has-a&quot;)</h2>
+<ul>
+<li><b>Association</b>: objects know each other (Teacher ↔ Student).</li>
+<li><b>Aggregation</b>: whole–part, the part can live alone (Team has Players).</li>
+<li><b>Composition</b>: whole owns the part's lifetime (Order has OrderLines; delete the order → lines go too).</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">var car = new Car(new PetrolEngine());
+Console.WriteLine(car.Start());          // Petrol engine started
+car = new Car(new ElectricEngine());     // behaviour swapped without inheritance
+Console.WriteLine(car.Start());          // Electric motor humming
+
+interface IEngine { string Start(); }
+class PetrolEngine : IEngine { public string Start() =&gt; &quot;Petrol engine started&quot;; }
+class ElectricEngine : IEngine { public string Start() =&gt; &quot;Electric motor humming&quot;; }
+class Car
+{
+    private readonly IEngine _engine;              // Car HAS-AN engine
+    public Car(IEngine engine) =&gt; _engine = engine;
+    public string Start() =&gt; _engine.Start();
+}</code></pre>
+<p><b>Runtime polymorphism via inheritance vs via interfaces/composition:</b> inheritance couples you to one base class and its state;
+interfaces + composition let unrelated classes participate and allow swapping behaviour at runtime/in tests.</p>
+</section>
+
+<section class="topic" data-title="Properties vs fields; auto-properties; init; immutability">
+<h2>Properties vs fields; auto-properties; <code>init</code>; immutability</h2>
+<ul>
+<li>A <b>field</b> is a variable; a <b>property</b> is a pair of methods (<code>get</code>/<code>set</code>) that can validate, compute, or be read-only.
+Properties work with data binding, serialization, interfaces; fields don't. <i>&quot;Difference between variables and properties&quot;</i> → same answer.</li>
+<li><b>Make a class immutable</b>: <code>private readonly</code> fields / <code>{ get; }</code> or <code>{ get; init; }</code> properties, set everything in the constructor,
+no setters, return copies of collections (<code>IReadOnlyList&lt;T&gt;</code>/<code>ImmutableList&lt;T&gt;</code>), seal the class — or simply use a <code>record</code>.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">var p = new Money(10m, &quot;EUR&quot;);
+var q = p with { Amount = 20m };          // new object; p is unchanged
+Console.WriteLine($&quot;{p.Amount} {q.Amount}&quot;);   // 10 20
+
+var order = new ImmutableOrder(1, new List&lt;string&gt; { &quot;pen&quot; });
+Console.WriteLine(order.Items.Count);     // 1 - callers cannot Add (IReadOnlyList)
+
+record Money(decimal Amount, string Currency);
+sealed class ImmutableOrder
+{
+    public int Id { get; }
+    public IReadOnlyList&lt;string&gt; Items { get; }
+    public ImmutableOrder(int id, IEnumerable&lt;string&gt; items) =&gt; (Id, Items) = (id, items.ToList().AsReadOnly());
+}</code></pre>
+</section>
+
+<section class="topic" data-title="Object-creation / output tracing questions">
+<h2>Object-creation / output tracing questions</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;code example for object count in memory&quot;, &quot;scenario-based questions on object creation&quot;, &quot;Interface and Abstract class code example&quot;.</i></div>
+<pre data-lang="csharp"><code class="language-csharp">new Counter(); new Counter(); new Counter();
+Console.WriteLine(Counter.Instances);   // 3
+
+class Counter
+{
+    public static int Instances;         // static = shared by all objects
+    public Counter() =&gt; Instances++;     // (use Interlocked.Increment if created concurrently)
+}</code></pre>
+<p>More &quot;predict the output&quot; questions are in <a href="14-output-questions.html">14-output-questions.md</a>.</p>
+</section>
+
+<div class="footer-nav"><a href="01-csharp-fundamentals.html">&larr; C# Language Fundamentals</a><a href="03-collections-linq.html">Next: Collections and LINQ Concepts &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

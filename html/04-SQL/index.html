@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL and Databases - Study Home</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<div class="topbar"><a href="../index.html">&larr; All sections</a><button class="done-btn" onclick="toggleTheme()">&#127769; Light/Dark</button></div>
+<div class="hero">
+  <h1>&#128202; SQL and Databases</h1>
+  <p>Interactive study guide. Each page has a topic sidebar, search, highlighted code with copy buttons and click-to-reveal questions. Mark topics done as you go and track your progress here.</p>
+</div>
+<div class="pages">
+  <a class="card" href="01-sql-fundamentals.html" data-page="04-01-sql-fundamentals"><span class="emoji">&#128221;</span><h4>01 SQL Fundamentals (SQL Server)</h4>Keys and constraints, Joins, WHERE vs HAVING, ORDER of execution, DELETE vs TRUNCATE vs DROP, Data types and NULL handling, UNION vs UNION ALL, INTERSECT, EXCEPT, IN vs EXISTS, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="02-indexes-performance.html" data-page="04-02-indexes-performance"><span class="emoji">&#128640;</span><h4>02 Indexes, Execution Plans and SQL Performance Tuning</h4>What is an index and how does it make search faster?, Clustered vs non-clustered index (asked by almost everyone), Other index types, When NOT to use indexes, Index Seek vs Index Scan, and other execution-plan operators, How to optimise a slow query — step by step (the most common &quot;scenario&quot; question), ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="03-transactions-concurrency.html" data-page="04-03-transactions-concurrency"><span class="emoji">&#128274;</span><h4>03 Transactions, ACID, Isolation Levels, Locking and Deadlocks</h4>Transaction and ACID, Concurrency problems, Isolation levels (SQL Server), Locks, blocking, deadlocks, Optimistic vs pessimistic concurrency, Distributed transactions, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="04-database-design-nosql.html" data-page="04-04-database-design-nosql"><span class="emoji">&#127959;&#65039;</span><h4>04 Database Design, Relationships and NoSQL (Cosmos DB, MongoDB, Redis, DynamoDB)</h4>Relationships and schema design exercises, SQL vs NoSQL, Azure Cosmos DB, MongoDB, Redis, AWS DynamoDB (asked by two companies), ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="05-sql-query-problems.html" data-page="04-05-sql-query-problems"><span class="emoji">&#129504;</span><h4>05 SQL Query Problems (SQL Server / T-SQL)</h4>Setup script (run once), N-th highest salary (2nd / 3rd / 5th) — the most asked SQL question, Highest / N-th highest salary in EACH department, Top N employees by salary, Duplicates — find them, delete them, keep the first, Employee with manager name (self join) — exact format asked, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+</div>
+</main>
+<script src="../assets/app.js"></script>
+<script>
+document.querySelectorAll('.pages a[data-page]').forEach(function (a) {
+  var p = JSON.parse(localStorage.getItem('prog:' + a.dataset.page) || 'null');
+  if (!p) return;
+  var pct = Math.round(p.done / p.total * 100);
+  a.querySelector('.progress > i').style.width = pct + '%';
+  a.querySelector('.pl').textContent = p.done + ' / ' + p.total + ' topics done';
+});
+</script>
+</body>
+</html>

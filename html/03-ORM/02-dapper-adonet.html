@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dapper and ADO.NET - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="03-02-dapper-adonet">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; ORM and Data Access home</a>
+  <h1>&#9889; Dapper and ADO.NET</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#9889; Dapper and ADO.NET</h1>
+  <p>ORM and Data Access: page 2 of 2. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">5 topics</span><span class="chip">5 code samples</span><span class="chip">1 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>Runnable snippets use SQLite in memory — NuGet packages <b>Dapper</b> and <b>Microsoft.Data.Sqlite</b>. With SQL Server swap
+<code>SqliteConnection</code> for <code>Microsoft.Data.SqlClient.SqlConnection</code>; the ADO.NET/Dapper code is identical.</p>
+</div>
+
+<section class="topic" data-title="ADO.NET building blocks">
+<h2>ADO.NET building blocks</h2>
+<table>
+<tr><th>Class</th><th>Purpose</th></tr>
+<tr><td><code>SqlConnection</code></td><td>Opens a connection (from the <b>connection pool</b>)</td></tr>
+<tr><td><code>SqlCommand</code></td><td>A SQL statement or stored procedure + parameters</td></tr>
+<tr><td><code>SqlParameter</code></td><td>Typed parameter — prevents SQL injection, enables plan reuse</td></tr>
+<tr><td><code>SqlDataReader</code></td><td><b>Connected</b>, forward-only, read-only, fastest streaming of rows</td></tr>
+<tr><td><code>SqlDataAdapter</code> + <code>DataSet</code>/<code>DataTable</code></td><td><b>Disconnected</b>: fills in-memory tables, connection opened/closed for you; can push changes back (<code>Update</code>)</td></tr>
+<tr><td><code>SqlTransaction</code></td><td>Groups commands into one transaction</td></tr>
+<tr><td><code>SqlBulkCopy</code></td><td>Very fast bulk insert of many rows</td></tr>
+</table>
+<p><b>Connected vs disconnected architecture:</b> <code>DataReader</code> needs an <b>open connection</b> while you read (connected); <code>DataAdapter</code>/<code>DataSet</code>
+loads everything into memory and closes the connection (disconnected). ADO.NET supports <b>both</b>.
+<b>DataReader vs DataSet — which is faster / requires an active connection?</b> <code>DataReader</code> is faster and lighter (streams one row at a
+time) but requires the connection to stay open; <code>DataSet</code> uses more memory but works offline, can hold multiple tables and relations,
+and is serialisable. Prefer <code>DataReader</code> (or Dapper/EF) for web apps.</p>
+<p><b>ExecuteNonQuery vs ExecuteScalar vs ExecuteReader:</b></p>
+<ul>
+<li><code>ExecuteNonQuery()</code> → INSERT/UPDATE/DELETE/DDL; returns <b>number of rows affected</b>.</li>
+<li><code>ExecuteScalar()</code> → returns the <b>first column of the first row</b> (<code>COUNT(*)</code>, <code>SCOPE_IDENTITY()</code>).</li>
+<li><code>ExecuteReader()</code> → returns a <code>DataReader</code> for result sets.</li>
+</ul>
+<div class="qa"><div class="q">Is it good practice to keep SQL connections open?</div><div class="a">No. Open <b>late</b>, close <b>early</b> (<code>using</code>). Connection pooling makes open/close cheap —
+&quot;closing&quot; returns the physical connection to the pool. Keeping connections open exhausts the pool (default <b>Max Pool Size = 100</b>),
+holds locks/resources and breaks under load. <b>Configure pooling</b> in the connection string: <code>Max Pool Size=200; Min Pool Size=10;
+Pooling=true;</code> — pools are per unique connection string, so keep strings identical.</div></div>
+<p><b>Calling a stored procedure with ADO.NET (asked &quot;write code&quot;):</b></p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run (SQL Server) - NuGet: Microsoft.Data.SqlClient
+await using var conn = new SqlConnection(connectionString);
+await using var cmd = new SqlCommand(&quot;dbo.GetOrdersByCustomer&quot;, conn) { CommandType = CommandType.StoredProcedure };
+cmd.Parameters.Add(&quot;@CustomerId&quot;, SqlDbType.Int).Value = customerId;
+var total = cmd.Parameters.Add(&quot;@Total&quot;, SqlDbType.Decimal); total.Precision = 18; total.Scale = 2;
+total.Direction = ParameterDirection.Output;                       // OUTPUT parameter
+
+await conn.OpenAsync(ct);
+await using (var reader = await cmd.ExecuteReaderAsync(ct))
+{
+    while (await reader.ReadAsync(ct))
+        orders.Add(new Order(reader.GetInt32(0), reader.GetDecimal(1)));
+}                                                                   // reader must be closed before reading output params
+decimal sum = (decimal)total.Value;</code></pre>
+<p><b>Passing a whole table to a stored procedure (asked):</b> a <b>table-valued parameter</b> — create a user-defined table type in SQL
+(<code>CREATE TYPE dbo.OrderIdList AS TABLE (Id INT PRIMARY KEY)</code>), then pass a <code>DataTable</code> with <code>SqlDbType.Structured</code> and <code>TypeName = &quot;dbo.OrderIdList&quot;</code>.
+SQL side is in <a href="../04-SQL/01-sql-fundamentals.html">../04-SQL/01-sql-fundamentals.md</a>.</p>
+<p><b>Advantage of SPs over inline queries in ADO.NET (asked):</b> security (grant EXECUTE only, no table access), reuse, fewer round trips for
+multi-statement logic, DBA-tunable without redeploying the app. (Parameterised inline SQL gets plan caching too.)</p>
+</section>
+
+<section class="topic" data-title="The &quot;refactor this ADO.NET code&quot; question">
+<h2>The &quot;refactor this ADO.NET code&quot; question</h2>
+<p><b>Given (one company's code):</b></p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+public List&lt;User&gt; GetUsers()
+{
+    var users = new List&lt;User&gt;();
+    var conn = new SqlConnection(&quot;Server=.;Database=Test;Trusted_Connection=True;&quot;);
+    string sql = &quot;SELECT * FROM Users WHERE IsActive = '&quot; + true + &quot;'&quot;;
+    var cmd = new SqlCommand(sql, conn);
+    conn.Open();
+    var reader = cmd.ExecuteReader();
+    while (reader.Read())
+    {
+        var u = new User();
+        u.Id = reader[&quot;Id&quot;];
+        u.Name = reader[&quot;Name&quot;];
+        u.IsActive = reader[&quot;IsActive&quot;];
+        users.Add(u);
+    }
+    return ok(users);
+}</code></pre>
+<p><b>Problems:</b> hard-coded connection string (should come from configuration/Key Vault), string-concatenated SQL (injection risk + no plan reuse),
+<code>SELECT *</code>, nothing disposed (connection/command/reader leak → pool exhaustion), synchronous I/O, <code>reader[&quot;Id&quot;]</code> returns <code>object</code> (needs typed
+getters/casts — doesn't compile as written), <code>return ok(users)</code> is not valid in a repository method, no error handling, no cancellation.</p>
+<p><b>Refactored (asked: &quot;add async programming and using statements&quot;):</b></p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+public sealed class UserRepository : IUserRepository
+{
+    private readonly string _connectionString;
+    public UserRepository(IConfiguration config) =&gt; _connectionString = config.GetConnectionString(&quot;Default&quot;)!;
+
+    public async Task&lt;List&lt;User&gt;&gt; GetActiveUsersAsync(CancellationToken ct = default)
+    {
+        const string sql = &quot;SELECT Id, Name, IsActive FROM dbo.Users WHERE IsActive = @isActive&quot;;
+        var users = new List&lt;User&gt;();
+        await using var conn = new SqlConnection(_connectionString);
+        await using var cmd = new SqlCommand(sql, conn);
+        cmd.Parameters.Add(&quot;@isActive&quot;, SqlDbType.Bit).Value = true;
+        await conn.OpenAsync(ct);
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+            users.Add(new User(reader.GetInt32(0), reader.GetString(1), reader.GetBoolean(2)));
+        return users;
+    }
+}
+// Controller: return Ok(await _repo.GetActiveUsersAsync(ct));</code></pre>
+</section>
+
+<section class="topic" data-title="Dapper">
+<h2>Dapper</h2>
+<p><b>Dapper</b> = a micro-ORM by Stack Overflow: extension methods on <code>IDbConnection</code> (<code>Query&lt;T&gt;</code>, <code>QueryFirstOrDefault</code>, <code>Execute</code>, <code>QueryMultiple</code>,
+<code>ExecuteScalar</code>) that map rows to objects very fast. You write the SQL.</p>
+<p><b>Advantages:</b> near raw ADO.NET speed, full SQL control (CTEs, window functions, hints), simple, tiny, works with any ADO.NET provider,
+parameterised by default (anonymous objects become parameters), multi-mapping, multiple result sets, works great with stored procedures.
+<b>Drawbacks:</b> no change tracking, no migrations, no LINQ, SQL strings aren't compile-checked, manual relationship mapping.</p>
+<h3>Dapper vs EF Core — which and when (asked many times)</h3>
+<table>
+<tr><th></th><th>EF Core</th><th>Dapper</th></tr>
+<tr><td>Type</td><td>Full ORM</td><td>Micro-ORM</td></tr>
+<tr><td>SQL</td><td>Generated from LINQ</td><td>Hand-written</td></tr>
+<tr><td>Change tracking / Unit of Work</td><td>Yes</td><td>No</td></tr>
+<tr><td>Migrations</td><td>Yes</td><td>No (use DbUp/Flyway/SSDT)</td></tr>
+<tr><td>Performance</td><td>Good (tuned)</td><td>Excellent (minimal overhead)</td></tr>
+<tr><td>Productivity for CRUD</td><td>High</td><td>Lower (write every query)</td></tr>
+<tr><td>Complex reporting queries</td><td>Possible, may need raw SQL</td><td>Natural</td></tr>
+<tr><td>Use</td><td>Write side / domain logic / CRUD apps</td><td>Read-heavy, performance-critical queries, reports, legacy DB with SPs</td></tr>
+</table>
+<p><b>Common answer:</b> <i>&quot;Use both — EF Core for commands (writes with validation, change tracking, transactions) and Dapper for queries (fast
+read models, dashboards). That fits CQRS and clean architecture: the Infrastructure layer hides which one is used behind repository/query interfaces.&quot;</i></p>
+<h3>Runnable Dapper demo</h3>
+<pre data-lang="csharp"><code class="language-csharp">// NuGet: Dapper, Microsoft.Data.Sqlite
+using Dapper;
+using Microsoft.Data.Sqlite;
+
+using var conn = new SqliteConnection(&quot;Data Source=:memory:&quot;);
+conn.Open();
+conn.Execute(@&quot;
+    CREATE TABLE Departments (Id INTEGER PRIMARY KEY, Name TEXT NOT NULL);
+    CREATE TABLE Employees (Id INTEGER PRIMARY KEY, Name TEXT NOT NULL, Salary REAL, DepartmentId INTEGER REFERENCES Departments(Id));
+    INSERT INTO Departments VALUES (1,'IT'),(2,'HR');&quot;);
+
+// Execute with a list -&gt; runs once per item (use a transaction for speed/atomicity)
+using (var tx = conn.BeginTransaction())
+{
+    int rows = conn.Execute(&quot;INSERT INTO Employees (Name, Salary, DepartmentId) VALUES (@Name, @Salary, @DepartmentId)&quot;,
+        new[] { new { Name = &quot;John&quot;, Salary = 10000.0, DepartmentId = 1 },
+                new { Name = &quot;Mark&quot;, Salary = 7500.0, DepartmentId = 1 },
+                new { Name = &quot;Alice&quot;, Salary = 9000.0, DepartmentId = 2 } }, tx);
+    tx.Commit();
+    Console.WriteLine($&quot;inserted {rows}&quot;);                                              // inserted 3
+}
+
+// Query&lt;T&gt; with parameters (safe from SQL injection)
+var rich = conn.Query&lt;Employee&gt;(&quot;SELECT Id, Name, Salary, DepartmentId FROM Employees WHERE Salary &gt; @min ORDER BY Salary DESC&quot;,
+                                new { min = 8000 }).ToList();
+Console.WriteLine(string.Join(&quot;, &quot;, rich.Select(e =&gt; e.Name)));                       // John, Alice
+
+// Scalar
+Console.WriteLine(conn.ExecuteScalar&lt;int&gt;(&quot;SELECT COUNT(*) FROM Employees&quot;));          // 3
+
+// Multi-mapping: JOIN -&gt; Employee with its Department object
+var withDept = conn.Query&lt;Employee, Department, Employee&gt;(
+    &quot;SELECT e.Id, e.Name, e.Salary, e.DepartmentId, d.Id, d.Name FROM Employees e JOIN Departments d ON d.Id = e.DepartmentId ORDER BY e.Id&quot;,
+    (e, d) =&gt; { e.Department = d; return e; },
+    splitOn: &quot;Id&quot;);                                                                     // second &quot;Id&quot; column starts the Department
+foreach (var e in withDept) Console.WriteLine($&quot;{e.Name} - {e.Department!.Name}&quot;);
+
+// Multiple result sets in one round trip
+using (var multi = conn.QueryMultiple(&quot;SELECT COUNT(*) FROM Employees; SELECT Name FROM Departments ORDER BY Name;&quot;))
+{
+    int count = multi.ReadSingle&lt;int&gt;();
+    var names = multi.Read&lt;string&gt;().ToList();
+    Console.WriteLine($&quot;{count} employees, departments: {string.Join(&quot;,&quot;, names)}&quot;);    // 3 employees, departments: HR,IT
+}
+
+// Aggregation query mapped to a DTO
+var stats = conn.Query&lt;DeptStat&gt;(
+    &quot;SELECT d.Name AS Department, COUNT(e.Id) AS Headcount, IFNULL(AVG(e.Salary),0) AS AvgSalary &quot; +
+    &quot;FROM Departments d LEFT JOIN Employees e ON e.DepartmentId = d.Id GROUP BY d.Name ORDER BY d.Name&quot;);
+foreach (var s in stats) Console.WriteLine($&quot;{s.Department}: {s.Headcount} people, avg {s.AvgSalary}&quot;);
+
+class Department { public long Id { get; set; } public string Name { get; set; } = &quot;&quot;; }
+class Employee
+{
+    public long Id { get; set; } public string Name { get; set; } = &quot;&quot;; public double Salary { get; set; }
+    public long DepartmentId { get; set; } public Department? Department { get; set; }
+}
+class DeptStat { public string Department { get; set; } = &quot;&quot;; public long Headcount { get; set; } public double AvgSalary { get; set; } }</code></pre>
+<p>(SQLite returns 64-bit integers, hence <code>long</code> here; with SQL Server use <code>int</code>.)</p>
+<p><b>Stored procedure with Dapper:</b></p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+var orders = await conn.QueryAsync&lt;Order&gt;(&quot;dbo.GetOrdersByCustomer&quot;, new { CustomerId = id }, commandType: CommandType.StoredProcedure);
+var p = new DynamicParameters();
+p.Add(&quot;@CustomerId&quot;, id);
+p.Add(&quot;@Total&quot;, dbType: DbType.Decimal, direction: ParameterDirection.Output);
+await conn.ExecuteAsync(&quot;dbo.GetCustomerTotal&quot;, p, commandType: CommandType.StoredProcedure);
+decimal total = p.Get&lt;decimal&gt;(&quot;@Total&quot;);</code></pre>
+</section>
+
+<section class="topic" data-title="Connecting to SQL Server from code — &quot;how many ways?&quot;">
+<h2>Connecting to SQL Server from code — &quot;how many ways?&quot;</h2>
+<p>ADO.NET (<code>SqlConnection</code>/<code>SqlCommand</code>), <b>EF Core</b> (LINQ, <code>FromSql</code>, <code>ExecuteSql</code>), <b>Dapper</b>, other ORMs (NHibernate, linq2db), <code>SqlBulkCopy</code>,
+and from Azure: identity-based auth (<code>Authentication=Active Directory Default</code> with managed identity in the connection string — no password).
+From C/C++: ODBC/OLE DB drivers.</p>
+<p><b>Retry on SQL exceptions (asked):</b> EF Core <code>EnableRetryOnFailure()</code> (built-in transient error list), <code>SqlRetryLogicOption</code> in Microsoft.Data.SqlClient,
+or a Polly retry policy for transient error numbers (e.g. 1205 deadlock victim, 40613/40501 Azure SQL unavailable/throttled, timeouts).</p>
+<p><b>Bind a DataTable result to class properties (asked):</b> loop rows and map (<code>row.Field&lt;int&gt;(&quot;Id&quot;)</code>), or use Dapper/AutoMapper.
+<b>AutoMapper</b> (asked &quot;how it works&quot;, &quot;will mapping work when names differ?&quot;): convention-based object-to-object mapping by matching
+property names (and flattening <code>Customer.Name</code> → <code>CustomerName</code>); when names differ configure <code>ForMember(d =&gt; d.FullName, o =&gt; o.MapFrom(s =&gt; s.Name))</code>.
+Profiles hold configuration; <code>AssertConfigurationIsValid()</code> catches unmapped members. (AutoMapper moved to a commercial licence for newer versions in 2025;
+many teams use Mapster or manual mapping/extension methods.)</p>
+</section>
+
+<section class="topic" data-title="NHibernate (asked by one company)">
+<h2>NHibernate (asked by one company)</h2>
+<p>Older full ORM (Java Hibernate port): mappings via XML/Fluent NHibernate/mapping-by-code; <code>ISession</code> (≈ DbContext) from an <code>ISessionFactory</code>;
+CRUD with <code>session.Save/Get/Update/Delete</code> inside <code>session.BeginTransaction()</code>; queries via LINQ (<code>session.Query&lt;T&gt;()</code>), HQL, Criteria/QueryOver.
+Load a child entity while selecting → eager fetch <code>Query&lt;Order&gt;().Fetch(o =&gt; o.Customer)</code> / <code>FetchMany</code>; select particular fields → projection
+<code>Query&lt;Order&gt;().Select(o =&gt; new { o.Id, o.Total })</code>. Lazy loading is <b>on</b> by default in NHibernate (proxies).</p>
+</section>
+
+<div class="footer-nav"><a href="01-entity-framework-core.html">&larr; Entity Framework Core</a><a href="../index.html">All sections &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

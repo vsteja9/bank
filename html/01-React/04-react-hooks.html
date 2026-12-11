@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Hooks - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="01-04-react-hooks">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; React and Frontend home</a>
+  <h1>&#129693; React Hooks</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#129693; React Hooks</h1>
+  <p>React and Frontend: page 4 of 7. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">7 topics</span><span class="chip">9 code samples</span></div>
+</div>
+<div class="intro">
+<p><b>Hooks</b> are functions (<code>use...</code>) that let function components use state, side effects, context, refs and more.
+<b>Rules of hooks:</b> call them only at the <b>top level</b> of a component/custom hook (never inside conditions, loops or nested functions) and only
+from React functions — React identifies each hook by its <b>call order</b>. The <code>eslint-plugin-react-hooks</code> enforces this.</p>
+<table>
+<tr><th>Hook</th><th>Purpose</th></tr>
+<tr><td><code>useState</code></td><td>Local state</td></tr>
+<tr><td><code>useEffect</code></td><td>Side effects after render (fetching, subscriptions, timers, DOM sync)</td></tr>
+<tr><td><code>useLayoutEffect</code></td><td>Like useEffect but runs <b>before paint</b> (measure layout, avoid flicker)</td></tr>
+<tr><td><code>useContext</code></td><td>Read a Context value without prop drilling</td></tr>
+<tr><td><code>useReducer</code></td><td>State with complex transitions (reducer + actions)</td></tr>
+<tr><td><code>useRef</code></td><td>Mutable box that survives renders <b>without causing re-render</b>; DOM refs</td></tr>
+<tr><td><code>useMemo</code></td><td>Cache a <b>computed value</b> between renders</td></tr>
+<tr><td><code>useCallback</code></td><td>Cache a <b>function reference</b> between renders</td></tr>
+<tr><td><code>useId</code></td><td>Stable unique IDs (labels/aria)</td></tr>
+<tr><td><code>useTransition</code> / <code>useDeferredValue</code></td><td>Mark updates as non-urgent (keep typing responsive)</td></tr>
+<tr><td><code>useImperativeHandle</code></td><td>Customise what a parent sees through a ref</td></tr>
+<tr><td><code>useSyncExternalStore</code></td><td>Subscribe to external stores (used by Redux/Zustand)</td></tr>
+<tr><td>React 19: <code>use</code>, <code>useActionState</code>, <code>useOptimistic</code>, <code>useFormStatus</code></td><td>Promises/context reading, form actions, optimistic UI</td></tr>
+</table>
+</div>
+
+<section class="topic" data-title="useState">
+<h2>useState</h2>
+<pre data-lang="jsx"><code class="language-jsx">// no-run
+function Counter() {
+  const [count, setCount] = useState(0);
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setCount(c =&gt; c - 1)}&gt;-&lt;/button&gt;   {/* functional update: uses the latest value */}
+      &lt;span&gt; {count} &lt;/span&gt;
+      &lt;button onClick={() =&gt; setCount(c =&gt; c + 1)}&gt;+&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+<ul>
+<li><code>setCount(count + 1)</code> three times in one handler adds <b>1</b> (same stale <code>count</code> in the closure); <code>setCount(c =&gt; c + 1)</code> three times adds <b>3</b>.</li>
+<li>State updates are <b>asynchronous/batched</b>: the new value is visible on the <b>next render</b>, not right after <code>setX</code>.</li>
+<li><b>&quot;If you have two useState calls updated in one event, will it re-render twice?&quot;</b> No — React 18 <b>batches</b> updates in the same event
+(and since React 18 also in promises/timeouts — <i>automatic batching</i>) → <b>one</b> re-render.</li>
+<li><b>Objects/arrays must be replaced, not mutated:</b> <code>setUser({ ...user, name })</code>, <code>setItems([...items, item])</code>, <code>setItems(items.filter(i =&gt; i.id !== id))</code>.</li>
+<li>Lazy initial state for expensive defaults: <code>useState(() =&gt; JSON.parse(localStorage.getItem(&quot;cart&quot;) ?? &quot;[]&quot;))</code>.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="useEffect">
+<h2>useEffect</h2>
+<pre data-lang="jsx"><code class="language-jsx">// no-run
+useEffect(() =&gt; {
+  // runs AFTER render when `userId` changes (and on mount)
+  const controller = new AbortController();
+  fetch(`/api/users/${userId}`, { signal: controller.signal })
+    .then(r =&gt; r.json())
+    .then(setUser)
+    .catch(e =&gt; { if (e.name !== &quot;AbortError&quot;) setError(e); });
+
+  return () =&gt; controller.abort();   // CLEANUP: before the next effect run and on unmount (avoids race conditions/leaks)
+}, [userId]);                         // dependency array</code></pre>
+<table>
+<tr><th>Dependency array</th><th>Runs</th></tr>
+<tr><td>none</td><td>After <b>every</b> render</td></tr>
+<tr><td><code>[]</code></td><td>Once after mount (cleanup on unmount)</td></tr>
+<tr><td><code>[a, b]</code></td><td>After mount and whenever <code>a</code> or <code>b</code> changes (<code>Object.is</code> comparison)</td></tr>
+</table>
+<ul>
+<li><b>&quot;Do you need two different useEffects if you have two different useStates?&quot;</b> Not because of the states — split effects by <b>concern</b>:
+if two pieces of logic depend on different values (fetch user when <code>userId</code> changes, update the title when <code>count</code> changes), use two effects
+with their own dependencies so each runs only when needed.</li>
+<li>Common mistakes: missing dependencies (stale values), objects/functions in deps re-created every render (infinite loops) → <code>useMemo/useCallback</code>
+or move them inside the effect; setting state unconditionally in an effect without deps → infinite loop; forgetting cleanup (timers, subscriptions, listeners).</li>
+<li><b>You might not need an effect</b>: derive values during render instead of syncing state with effects; handle user events in event handlers.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="useRef">
+<h2>useRef</h2>
+<ul>
+<li>Returns <code>{ current }</code> that <b>persists across renders</b> and changing it <b>does not re-render</b>.</li>
+<li>Uses: DOM access (<code>inputRef.current.focus()</code>), storing timers/interval ids, previous values, latest callback, instance-like variables.</li>
+</ul>
+<pre data-lang="jsx"><code class="language-jsx">// no-run
+function SearchBox() {
+  const inputRef = useRef(null);
+  const renders = useRef(0);
+  renders.current++;                                   // counts renders without causing one
+  return (
+    &lt;&gt;
+      &lt;input ref={inputRef} /&gt;
+      &lt;button onClick={() =&gt; inputRef.current.focus()}&gt;Focus&lt;/button&gt;
+      &lt;small&gt;rendered {renders.current} times&lt;/small&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+<p><b><code>React.memo</code> vs <code>useRef</code></b> (asked): unrelated tools. <code>React.memo</code> wraps a <b>component</b> so it skips re-rendering when its props are shallow-equal.
+<code>useRef</code> stores a <b>mutable value / DOM node</b> inside a component without triggering renders.</p>
+</section>
+
+<section class="topic" data-title="useMemo vs useCallback vs React.memo">
+<h2>useMemo vs useCallback vs React.memo</h2>
+<ul>
+<li><b><code>useMemo(() =&gt; compute(a, b), [a, b])</code></b> → caches the <b>result</b> of an expensive calculation; recomputes only when deps change.</li>
+<li><b><code>useCallback(fn, deps)</code></b> → caches the <b>function itself</b> (same reference between renders) — equivalent to <code>useMemo(() =&gt; fn, deps)</code>.
+Useful when passing callbacks to <code>React.memo</code> children or as effect dependencies.</li>
+<li><b><code>React.memo(Component)</code></b> → skip re-rendering a child when props haven't changed (shallow compare).</li>
+<li>Don't memoise everything — it costs memory and comparison time; use when profiling shows expensive renders/calculations or referential
+equality matters. (React 19's <b>React Compiler</b> can auto-memoise.)</li>
+</ul>
+<pre data-lang="jsx"><code class="language-jsx">// no-run
+const ProductRow = React.memo(function ProductRow({ product, onSelect }) {
+  console.log(&quot;render row&quot;, product.id);
+  return &lt;li onClick={() =&gt; onSelect(product.id)}&gt;{product.name}&lt;/li&gt;;
+});
+
+function ProductList({ products, filter }) {
+  const [selected, setSelected] = useState(null);
+
+  const visible = useMemo(                                   // expensive filter/sort only when inputs change
+    () =&gt; products.filter(p =&gt; p.name.includes(filter)).sort((a, b) =&gt; a.price - b.price),
+    [products, filter]);
+
+  const handleSelect = useCallback(id =&gt; setSelected(id), []);   // same function every render -&gt; memoised rows don't re-render
+
+  return (
+    &lt;&gt;
+      &lt;p&gt;Selected: {selected}&lt;/p&gt;
+      &lt;ul&gt;{visible.map(p =&gt; &lt;ProductRow key={p.id} product={p} onSelect={handleSelect} /&gt;)}&lt;/ul&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+</section>
+
+<section class="topic" data-title="useContext and the Context API">
+<h2>useContext and the Context API</h2>
+<p>Context provides a value to <b>all components below a Provider</b> without passing props through every level (fixes prop drilling).
+Good for: theme, current user/auth, locale, feature flags. <b>Caveat:</b> every consumer re-renders when the context value changes — split contexts
+and memoise the value; for frequently changing global state prefer Redux/Zustand.</p>
+<pre data-lang="jsx"><code class="language-jsx">// no-run
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const value = useMemo(() =&gt; ({ user, login: setUser, logout: () =&gt; setUser(null) }), [user]);
+  return &lt;AuthContext.Provider value={value}&gt;{children}&lt;/AuthContext.Provider&gt;;
+}
+
+export function useAuth() {                                  // custom hook wrapping the context
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error(&quot;useAuth must be used inside AuthProvider&quot;);
+  return ctx;
+}
+
+function Navbar() {
+  const { user, logout } = useAuth();
+  return user ? &lt;button onClick={logout}&gt;Logout {user.name}&lt;/button&gt; : &lt;a href=&quot;/login&quot;&gt;Login&lt;/a&gt;;
+}</code></pre>
+</section>
+
+<section class="topic" data-title="useReducer">
+<h2>useReducer</h2>
+<p>For state with several related fields or many transitions; the logic lives in a <b>pure reducer</b> <code>(state, action) =&gt; newState</code> (testable,
+same idea as Redux but local).</p>
+<pre data-lang="jsx"><code class="language-jsx">// no-run
+function cartReducer(state, action) {
+  switch (action.type) {
+    case &quot;add&quot;:    return { ...state, items: [...state.items, action.item] };
+    case &quot;remove&quot;: return { ...state, items: state.items.filter(i =&gt; i.id !== action.id) };
+    case &quot;clear&quot;:  return { ...state, items: [] };
+    default:       throw new Error(`Unknown action ${action.type}`);
+  }
+}
+function Cart() {
+  const [state, dispatch] = useReducer(cartReducer, { items: [] });
+  return (
+    &lt;&gt;
+      &lt;button onClick={() =&gt; dispatch({ type: &quot;add&quot;, item: { id: Date.now(), name: &quot;Pen&quot; } })}&gt;Add pen&lt;/button&gt;
+      &lt;button onClick={() =&gt; dispatch({ type: &quot;clear&quot; })}&gt;Clear&lt;/button&gt;
+      &lt;p&gt;{state.items.length} items&lt;/p&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+<p><b>useReducer + useContext</b> = a lightweight global store without Redux.</p>
+</section>
+
+<section class="topic" data-title="Custom hooks">
+<h2>Custom hooks</h2>
+<p>A custom hook is a function starting with <code>use</code> that calls other hooks to <b>reuse stateful logic</b> between components (each component gets its
+own state). Examples: <code>useFetch</code>, <code>useDebounce</code>, <code>useLocalStorage</code>, <code>useAuth</code>, <code>useWindowSize</code>.</p>
+<p><b>Asked: &quot;Write a custom hook that monitors page scroll and changes the body background to a random colour.&quot;</b></p>
+<pre data-lang="jsx"><code class="language-jsx">// no-run
+import { useEffect, useState } from &quot;react&quot;;
+
+function randomColor() {
+  return `hsl(${Math.floor(Math.random() * 360)}, 70%, 85%)`;
+}
+
+export function useScrollColor(throttleMs = 200) {
+  const [color, setColor] = useState(null);
+
+  useEffect(() =&gt; {
+    let last = 0;
+    const onScroll = () =&gt; {
+      const now = Date.now();
+      if (now - last &lt; throttleMs) return;          // throttle: scroll fires very often
+      last = now;
+      const c = randomColor();
+      document.body.style.backgroundColor = c;
+      setColor(c);
+    };
+    window.addEventListener(&quot;scroll&quot;, onScroll, { passive: true });
+    return () =&gt; {                                  // cleanup: remove the listener and restore the style
+      window.removeEventListener(&quot;scroll&quot;, onScroll);
+      document.body.style.backgroundColor = &quot;&quot;;
+    };
+  }, [throttleMs]);
+
+  return color;
+}
+
+// Usage
+export default function App() {
+  const color = useScrollColor();
+  return &lt;div style={{ height: &quot;300vh&quot;, padding: 16 }}&gt;Scroll me! Current colour: {color ?? &quot;none yet&quot;}&lt;/div&gt;;
+}</code></pre>
+<p><b>Data-fetching hook:</b></p>
+<pre data-lang="jsx"><code class="language-jsx">// no-run
+export function useFetch(url) {
+  const [state, setState] = useState({ data: null, loading: true, error: null });
+  useEffect(() =&gt; {
+    const controller = new AbortController();
+    setState(s =&gt; ({ ...s, loading: true }));
+    fetch(url, { signal: controller.signal })
+      .then(r =&gt; { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then(data =&gt; setState({ data, loading: false, error: null }))
+      .catch(error =&gt; { if (error.name !== &quot;AbortError&quot;) setState({ data: null, loading: false, error }); });
+    return () =&gt; controller.abort();
+  }, [url]);
+  return state;
+}</code></pre>
+<p><b>Debounce hook (search-as-you-type):</b></p>
+<pre data-lang="jsx"><code class="language-jsx">// no-run
+export function useDebounce(value, delay = 300) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() =&gt; {
+    const t = setTimeout(() =&gt; setDebounced(value), delay);
+    return () =&gt; clearTimeout(t);                   // a new keystroke cancels the pending update
+  }, [value, delay]);
+  return debounced;
+}</code></pre>
+<p><b>Custom events vs custom hooks</b> (asked): a <i>custom event</i> is a DOM <code>CustomEvent</code> dispatched with <code>element.dispatchEvent(new CustomEvent(&quot;cart:updated&quot;, { detail }))</code>
+and listened to with <code>addEventListener</code> (cross-framework communication); a <i>custom hook</i> reuses React stateful logic. In React prefer callbacks/props/context over DOM custom events.</p>
+</section>
+
+<div class="footer-nav"><a href="03-react-core.html">&larr; React Core Concepts</a><a href="05-state-management-redux.html">Next: State Management — Context, Redux / Redux Toolkit, alternatives &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

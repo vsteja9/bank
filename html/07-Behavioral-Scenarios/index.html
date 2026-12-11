@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behavioral and Scenarios - Study Home</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<div class="topbar"><a href="../index.html">&larr; All sections</a><button class="done-btn" onclick="toggleTheme()">&#127769; Light/Dark</button></div>
+<div class="hero">
+  <h1>&#128483;&#65039; Behavioral and Scenarios</h1>
+  <p>Interactive study guide. Each page has a topic sidebar, search, highlighted code with copy buttons and click-to-reveal questions. Mark topics done as you go and track your progress here.</p>
+</div>
+<div class="pages">
+  <a class="card" href="01-introduction-and-project.html" data-page="07-01-introduction-and-project"><span class="emoji">&#128075;</span><h4>01 Self-Introduction, Project Explanation, Strengths/Weaknesses</h4>&quot;Tell me about yourself&quot; (60–90 seconds), &quot;Explain your last project&quot; — template, STAR method for &quot;challenge&quot; questions, Strengths, weaknesses, rating yourself, Other common HR/managerial questions.<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="02-production-support.html" data-page="07-02-production-support"><span class="emoji">&#128680;</span><h4>02 Production Support and Troubleshooting Scenarios</h4>&quot;How do you handle a production issue?&quot; — the answer framework, Scenarios from the sheets, Observability and SLAs (asked: &quot;how do you manage observability/production issues/SLA in your project?&quot;), Testing priority when QA has no bandwidth (asked).<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="03-agile-scrum.html" data-page="07-03-agile-scrum"><span class="emoji">&#128260;</span><h4>03 Agile, Scrum, Kanban, Estimation</h4>Agile, Scrum, Definition of Done vs Definition of Ready vs Acceptance Criteria, Estimation, story points, velocity, Kanban vs Scrum, Sprint scenarios.<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="04-leadership-team.html" data-page="07-04-leadership-team"><span class="emoji">&#129309;</span><h4>04 Team Lead / Leadership Questions</h4>People situations, Delivery, quality and process, Stakeholders and communication, Tech-lead technical responsibilities to mention.<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+</div>
+</main>
+<script src="../assets/app.js"></script>
+<script>
+document.querySelectorAll('.pages a[data-page]').forEach(function (a) {
+  var p = JSON.parse(localStorage.getItem('prog:' + a.dataset.page) || 'null');
+  if (!p) return;
+  var pct = Math.round(p.done / p.total * 100);
+  a.querySelector('.progress > i').style.width = pct + '%';
+  a.querySelector('.pl').textContent = p.done + ' / ' + p.total + ' topics done';
+});
+</script>
+</body>
+</html>

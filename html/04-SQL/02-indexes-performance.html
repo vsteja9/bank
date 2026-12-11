@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indexes, Execution Plans and SQL Performance Tuning - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="04-02-indexes-performance">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; SQL and Databases home</a>
+  <h1>&#128640; Indexes, Execution Plans and SQL Performance Tuning</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128640; Indexes, Execution Plans and SQL Performance Tuning</h1>
+  <p>SQL and Databases: page 2 of 5. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">8 topics</span><span class="chip">1 code samples</span></div>
+</div>
+<div class="intro">
+<p>&quot;Indexes&quot; and &quot;how do you optimise a slow query / stored procedure&quot; were asked by more companies than any other SQL topic.</p>
+</div>
+
+<section class="topic" data-title="What is an index and how does it make search faster?">
+<h2>What is an index and how does it make search faster?</h2>
+<p>An index is a separate, <b>sorted B+ tree</b> structure on one or more columns that lets SQL Server <b>seek</b> directly to matching rows instead
+of <b>scanning</b> every row — like a book's index vs reading every page. Search goes root page → intermediate pages → leaf page in
+O(log n) page reads (a table with millions of rows is typically 3–4 levels deep).</p>
+<p><b>Structure (&quot;indexes inside: structure and traversing&quot;, &quot;internal algorithm of a clustered index&quot;):</b></p>
+<ul>
+<li><b>Root</b> and <b>intermediate (non-leaf) pages</b> hold key values + pointers to the next level.</li>
+<li><b>Leaf pages</b> hold either the <b>data rows themselves</b> (clustered index) or the <b>key + a row locator</b> (non-clustered index).</li>
+<li>Leaf pages are a <b>doubly linked list</b> in key order → efficient range scans (<code>BETWEEN</code>, <code>ORDER BY</code>).</li>
+<li>Pages are 8 KB; rows inserted into a full page cause a <b>page split</b> (fragmentation).</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Clustered vs non-clustered index (asked by almost everyone)">
+<h2>Clustered vs non-clustered index (asked by almost everyone)</h2>
+<table>
+<tr><th></th><th>Clustered</th><th>Non-clustered</th></tr>
+<tr><td>What it is</td><td>The table data itself, <b>physically ordered</b> by the key (leaf = data rows)</td><td>Separate structure; leaf = key + <b>row locator</b> (the clustered key, or a RID for heaps)</td></tr>
+<tr><td>How many per table</td><td><b>One</b> (data can be sorted only one way)</td><td>Up to <b>999</b></td></tr>
+<tr><td>Default</td><td>Created by the PRIMARY KEY (unless specified otherwise)</td><td>Created by UNIQUE constraints; manually</td></tr>
+<tr><td>Lookup</td><td>Direct</td><td>Seek in the index, then a <b>key lookup</b> into the clustered index for columns not in the index (unless covering)</td></tr>
+<tr><td>Best for</td><td>Range queries, ORDER BY on the key, frequently used unique, narrow, ever-increasing key (INT IDENTITY, sequential)</td><td>Selective filters/joins on other columns</td></tr>
+</table>
+<ul>
+<li><b>Why only one clustered index?</b> Because it <i>is</i> the table's physical row order.</li>
+<li><b>Can a clustered index have two columns?</b> Yes — a <b>composite</b> clustered key (e.g. <code>(CustomerId, OrderDate)</code>); still one clustered index.</li>
+<li><b>Which is used for sorting, which for searching?</b> Both help searching; the clustered index gives the table's order (great for range/sort on its
+key); a non-clustered index also returns rows in its key order, so it can satisfy <code>ORDER BY</code> on its columns too.</li>
+<li><b>Heap</b> = a table without a clustered index (rows unordered, RID locators).</li>
+<li><b>Problems with clustered indexes:</b> a wide or random key (GUID <code>NEWID()</code>) → page splits/fragmentation, and every non-clustered index stores
+the clustered key (wide key = bigger indexes); updating the clustered key moves rows.</li>
+<li><b>Problems with non-clustered indexes:</b> extra storage, slower INSERT/UPDATE/DELETE, key lookups if not covering, too many → optimizer
+confusion and write overhead.</li>
+<li><b>&quot;What happens if a table has 20 indexes?&quot;</b> Reads may get faster, but <b>every insert/update/delete must update all 20</b> → slower writes,
+more locks/log, more storage, longer maintenance. <i>&quot;Which operations do many non-clustered indexes slow down?&quot;</i> → <b>INSERT, UPDATE, DELETE</b>
+(reads benefit). <i>&quot;Can we index all columns?&quot;</i> Technically yes (up to the limit) but it's a bad idea for that reason.</li>
+<li><i>&quot;Index improves SELECT on one column but…&quot;</i> — the trade-off is always faster reads vs slower writes + space.</li>
+</ul>
+<p><b>How SQL Server finds a record using a clustered index:</b> start at the root page, compare the search key with the keys in the page to
+pick the child pointer, repeat through intermediate levels, arrive at the leaf <b>data page</b> containing the row — a few page reads.</p>
+</section>
+
+<section class="topic" data-title="Other index types">
+<h2>Other index types</h2>
+<table>
+<tr><th>Type</th><th>Notes</th></tr>
+<tr><td><b>Composite (multi-column)</b></td><td>Key on several columns; <b>column order matters</b> — usable for seeks on a <b>left prefix</b>: index <code>(UserId, CreatedDate)</code> helps <code>WHERE UserId = @u</code> and <code>WHERE UserId = @u AND CreatedDate &gt; @d</code>, but <b>not</b> <code>WHERE CreatedDate &gt; @d</code> alone. Put equality columns first, then range columns. &quot;How composite key works in a single-column filter&quot; → only if that column is the leading one.</td></tr>
+<tr><td><b>Covering index</b></td><td>Contains every column a query needs (key + <code>INCLUDE</code> columns) → no key lookup. <code>CREATE INDEX IX ON Orders(CustomerId) INCLUDE (OrderDate, Total)</code>.</td></tr>
+<tr><td><b>Unique index</b></td><td>Enforces uniqueness.</td></tr>
+<tr><td><b>Filtered index</b></td><td>Index on a subset: <code>WHERE IsActive = 1</code> / <code>WHERE Phone IS NOT NULL</code> — smaller, faster.</td></tr>
+<tr><td><b>Columnstore</b></td><td>Column-wise storage with heavy compression and batch-mode execution — <b>analytics/reporting/data warehouse</b> aggregations over millions of rows. Clustered or non-clustered columnstore.</td></tr>
+<tr><td><b>Full-text</b></td><td>Word/phrase search in text (<code>CONTAINS</code>, <code>FREETEXT</code>) — for <code>LIKE '%word%'</code> style searches.</td></tr>
+<tr><td><b>XML / spatial</b></td><td>Specialised.</td></tr>
+<tr><td><b>Indexed view</b></td><td>Materialised view with a unique clustered index.</td></tr>
+</table>
+</section>
+
+<section class="topic" data-title="When NOT to use indexes">
+<h2>When NOT to use indexes</h2>
+<p>Small tables (a scan is cheap), columns with <b>low selectivity</b> (Gender, IsActive — unless filtered), tables with very heavy writes and few
+reads (logging/staging), columns rarely used in WHERE/JOIN/ORDER BY, very wide columns. <i>&quot;Criteria to choose indexes?&quot;</i> — columns in
+WHERE/JOIN/ORDER BY/GROUP BY of frequent, important queries; high selectivity; narrow keys; check the query workload (Query Store, missing index DMVs).</p>
+<p><b>Check which indexes exist:</b> <code>EXEC sp_helpindex 'dbo.Orders';</code> or <code>SELECT * FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.Orders');</code>.
+<b>Index health (asked &quot;how do you make sure an index is in good health?&quot;):</b> fragmentation via <code>sys.dm_db_index_physical_stats</code>
+(REORGANIZE at ~5–30 %, REBUILD above ~30 % — guidance, not law), <b>statistics</b> up to date (<code>UPDATE STATISTICS</code>, auto-update), unused indexes
+(<code>sys.dm_db_index_usage_stats</code> — many writes, no seeks → drop), missing indexes (<code>sys.dm_db_missing_index_details</code>), duplicate/overlapping indexes.
+Schedule maintenance (Ola Hallengren scripts, Agent/Elastic Jobs).</p>
+<pre data-lang="sql"><code class="language-sql">-- Demo: seek vs scan, covering index (look at the actual execution plan in SSMS: Ctrl+M)
+CREATE TABLE #Orders (OrderId INT IDENTITY PRIMARY KEY, CustomerId INT, OrderDate DATE, Total DECIMAL(10,2), Notes CHAR(200));
+INSERT INTO #Orders (CustomerId, OrderDate, Total, Notes)
+SELECT TOP (50000) ABS(CHECKSUM(NEWID())) % 1000, DATEADD(DAY, -(ABS(CHECKSUM(NEWID())) % 365), '2025-12-31'), 100, 'x'
+FROM sys.all_objects a CROSS JOIN sys.all_objects b;
+
+SET STATISTICS IO ON;
+SELECT OrderDate, Total FROM #Orders WHERE CustomerId = 42;                    -- Clustered Index SCAN: reads every page
+CREATE INDEX IX_Orders_Customer ON #Orders(CustomerId) INCLUDE (OrderDate, Total);
+SELECT OrderDate, Total FROM #Orders WHERE CustomerId = 42;                    -- Index SEEK on the covering index: a handful of reads
+SET STATISTICS IO OFF;
+DROP TABLE #Orders;</code></pre>
+</section>
+
+<section class="topic" data-title="Index Seek vs Index Scan, and other execution-plan operators">
+<h2>Index Seek vs Index Scan, and other execution-plan operators</h2>
+<ul>
+<li><b>Seek</b>: navigates the B-tree to the matching range — efficient for selective predicates.</li>
+<li><b>Scan</b>: reads the whole index/table — fine for small tables or when most rows are needed; bad for selective queries.</li>
+<li><b>Key Lookup (Bookmark lookup)</b>: after a non-clustered seek, fetch missing columns from the clustered index — expensive in a loop → make the index covering.</li>
+<li><b>Table Scan</b>: scan of a heap.</li>
+<li><b>Join operators</b>: <b>Nested Loops</b> (small outer input + indexed inner), <b>Hash Match</b> (large unsorted inputs; needs memory), <b>Merge Join</b> (both inputs sorted on the join key).</li>
+<li><b>Sort</b>, <b>Spool</b>, <b>Parallelism</b> (exchange operators — &quot;parallel query mechanism&quot;: SQL Server splits a big query across CPU cores when cost &gt; <i>cost threshold for parallelism</i>, limited by MAXDOP).</li>
+</ul>
+<p><b>Estimated vs actual execution plan:</b> <i>estimated</i> is produced without running the query (optimizer's guesses); <i>actual</i> runs it and adds
+real row counts, executions, memory grants, warnings. Big differences between estimated and actual rows = stale statistics / parameter sniffing / bad cardinality estimates.</p>
+<p><b>How the optimiser creates a plan:</b> parse → bind (resolve objects) → <b>optimise</b> (cost-based: uses statistics/cardinality estimates to
+compare join orders, index choices, join algorithms) → plan is <b>cached</b> in the plan cache and reused for the same query shape/parameters.</p>
+<p><b>Red flags in an execution plan (asked):</b> table/index scans on large tables for selective queries, key lookups with high executions, big
+estimated vs actual row differences, <b>implicit conversions</b> (warning icon — e.g. NVARCHAR parameter vs VARCHAR column), sorts and hash
+joins spilling to tempdb (warnings), missing index suggestions, parallelism on small queries, nested loops over huge inputs, expensive
+user-defined function calls, <code>CONVERT_IMPLICIT</code> in predicates.</p>
+</section>
+
+<section class="topic" data-title="How to optimise a slow query — step by step (the most common &quot;scenario&quot; question)">
+<h2>How to optimise a slow query — step by step (the most common &quot;scenario&quot; question)</h2>
+<ol>
+<li><b>Find it</b>: Query Store (top resource consumers, regressed queries), <code>sys.dm_exec_query_stats</code> + <code>sys.dm_exec_sql_text</code> (top CPU/duration),
+Extended Events / SQL Profiler, App Insights dependency calls, Azure SQL Query Performance Insight. <i>&quot;How do you know poor-performing queries?&quot;</i> → these.</li>
+<li><b>Measure</b>: <code>SET STATISTICS IO, TIME ON</code> (logical reads matter most), actual execution plan.</li>
+<li><b>Read the plan</b> for the red flags above.</li>
+<li><b>Fix the query</b>:</li>
+</ol>
+<ul>
+<li>Select only needed columns (no <code>SELECT *</code>).</li>
+<li><b>Sargable</b> predicates — don't wrap indexed columns in functions: <code>WHERE YEAR(OrderDate) = 2024</code> → <code>WHERE OrderDate &gt;= '2024-01-01' AND OrderDate &lt; '2025-01-01'</code>;
+avoid leading-wildcard <code>LIKE '%abc'</code>, implicit conversions, <code>OR</code> across different columns (use <code>UNION ALL</code>), <code>ISNULL(col, ...) = ...</code>.</li>
+<li>Replace cursors/loops with set-based logic; correlated subqueries → joins/window functions.</li>
+<li><code>EXISTS</code> instead of <code>COUNT(*) &gt; 0</code>; <code>UNION ALL</code> instead of <code>UNION</code> when duplicates are impossible.</li>
+<li>Filter early; avoid unnecessary <code>DISTINCT</code>/<code>ORDER BY</code>.</li>
+<li>Paginate (<code>OFFSET/FETCH</code> or keyset).</li>
+</ul>
+<ol start="5">
+<li><b>Fix indexing</b>: add/adjust covering or composite indexes (right column order), remove unused ones.</li>
+<li><b>Statistics</b>: update stale stats; consider filtered stats.</li>
+<li><b>Parameter sniffing</b>: plan compiled for an atypical parameter → <code>OPTION (RECOMPILE)</code>, <code>OPTIMIZE FOR</code>, local variables, plan forcing in Query Store.</li>
+<li><b>Concurrency</b>: check blocking/deadlocks (<code>sys.dm_exec_requests</code>, <code>sp_WhoIsActive</code>), shorten transactions, RCSI.</li>
+<li><b>Architecture</b>: caching, read replicas, partitioning/archiving, pre-aggregated tables, columnstore for analytics.</li>
+<li><b>Verify</b> with the same measurements and monitor.</li>
+</ol>
+<p><b>Quick hacks/high-level recommendations:</b> covering indexes for top queries, sargability, fetch less data, set-based ops, update statistics,
+keep transactions short, avoid scalar UDFs in big SELECTs, use temp tables to break huge queries.
+<i>&quot;Two tables: one with 100 rows, one with millions — which first?&quot;</i> — the optimizer decides join order by cost (you don't control it with
+the FROM order); in principle you drive from the small/most selective input and seek into the big table via an index on the join key.
+<i>&quot;Improve a simple query with WHERE conditions&quot;</i> → index on the filter columns (equality first, then range) + covering INCLUDEs.
+<i>&quot;Improve a query with multiple joins&quot;</i> → indexes on join keys (FKs!), filter early, check join types/estimates, avoid joining to large tables
+just to get one column, consider breaking it into temp tables.</p>
+</section>
+
+<section class="topic" data-title="Optimising stored procedures (asked very often)">
+<h2>Optimising stored procedures (asked very often)</h2>
+<ul>
+<li>Same query techniques as above for each statement inside.</li>
+<li><b>Find the slow statement in a 500-line SP</b>: actual execution plan (each statement's cost), <code>SET STATISTICS IO/TIME ON</code>, Query Store per
+statement, <code>sys.dm_exec_query_stats</code> filtered by <code>plan_handle</code> of the procedure, Extended Events <code>sp_statement_completed</code> with duration,
+or temporary timing logs (<code>SYSDATETIME()</code> differences) around sections.</li>
+<li><code>SET NOCOUNT ON</code> (removes &quot;rows affected&quot; messages — less network chatter).</li>
+<li>Avoid cursors/RBAR; set-based operations; table-valued parameters for batches.</li>
+<li>Parameter sniffing fixes (<code>OPTION (RECOMPILE)</code> on volatile statements, <code>OPTIMIZE FOR UNKNOWN</code>).</li>
+<li>Temp tables over table variables for large intermediate results (statistics).</li>
+<li>Avoid dynamic SQL without <code>sp_executesql</code> parameters (plan cache bloat + injection).</li>
+<li>Keep transactions short; proper TRY/CATCH; schema-qualify objects (<code>dbo.</code>).</li>
+<li>Avoid <code>sp_</code> prefix for user procedures (SQL Server looks in master first).</li>
+<li><i>&quot;SP suddenly taking a long time&quot;</i> → parameter sniffing / plan change (Query Store &quot;Regressed queries&quot; → force the previous plan), stale
+statistics after a big data load, blocking, missing index after a deployment, data growth, tempdb/IO pressure.</li>
+<li><b>Finding bugs in SPs</b>: debugger in SSMS/Azure Data Studio (older versions), <code>PRINT</code>/<code>SELECT</code> debug output, TRY/CATCH with <code>ERROR_LINE()</code>,
+tSQLt unit tests, reviewing with sample data.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Database-side performance overview (&quot;how do you manage performance issues at DB end?&quot;, &quot;factors for a high-performance DB&quot;)">
+<h2>Database-side performance overview (&quot;how do you manage performance issues at DB end?&quot;, &quot;factors for a high-performance DB&quot;)</h2>
+<p>Good schema (normalised for OLTP, right data types, narrow keys), indexing strategy, query design, statistics/maintenance, appropriate
+isolation (RCSI), connection pooling, caching in the app, partitioning, read replicas / scale-out, archiving, monitoring (Query Store,
+alerts), right service tier (DTU/vCore, IOPS), tempdb configuration, and capacity testing.</p>
+<p><b>Replication</b> (asked as a production issue): copying data from a publisher to subscribers — snapshot, transactional (near real-time),
+merge (bidirectional). Issues: latency, conflicts, schema-change handling. In Azure: <b>active geo-replication / failover groups</b> for HA/DR,
+<b>read scale-out replicas</b> for reporting.</p>
+<p><b>Sharding</b> (asked &quot;use sharding for large databases in system design&quot;): horizontally split data across multiple databases by a <b>shard key</b>
+(CustomerId, TenantId, region) so each shard holds a subset. Benefits: scale writes/storage beyond one server. Costs: cross-shard queries and
+transactions are hard, rebalancing, choosing a key that avoids hot shards. Tools: Azure SQL Elastic Database tools, Cosmos DB/MongoDB do it automatically via partition/shard keys.</p>
+</section>
+
+<div class="footer-nav"><a href="01-sql-fundamentals.html">&larr; SQL Fundamentals (SQL Server)</a><a href="03-transactions-concurrency.html">Next: Transactions, ACID, Isolation Levels, Locking and Deadlocks &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

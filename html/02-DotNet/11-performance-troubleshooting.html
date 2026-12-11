@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance and Production Troubleshooting - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-11-performance-troubleshooting">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#128640; Performance and Production Troubleshooting</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128640; Performance and Production Troubleshooting</h1>
+  <p>.NET and C#: page 11 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">5 topics</span><span class="chip">2 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>Scenario questions about slow APIs and production-only bugs appear in almost every company sheet.
+(Behavioural/process side of production support is in <a href="../07-Behavioral-Scenarios/02-production-support.html">../07-Behavioral-Scenarios/02-production-support.md</a>.)</p>
+</div>
+
+<section class="topic" data-title="&quot;The API / page is slow — how do you find and fix it?&quot; (RCA with no prior knowledge of the app)">
+<h2>&quot;The API / page is slow — how do you find and fix it?&quot; (RCA with no prior knowledge of the app)</h2>
+<p><b>Step 1 — Measure and localise (don't guess):</b></p>
+<ul>
+<li>Reproduce and quantify: which endpoint/page, since when, for all users or some, p50/p95 latency, payload size.</li>
+<li>Browser <b>DevTools → Network/Performance</b>: is the time in the server (TTFB), download size, or front-end rendering/JS?</li>
+<li><b>Application Insights</b> (or APM like Datadog): end-to-end transaction view → which <b>dependency</b> (SQL, HTTP, Redis) takes the time; failure rates; Live Metrics.</li>
+<li>Correlate with deployments, traffic spikes, data growth, infrastructure metrics (CPU, memory, DTU/vCore, thread pool, GC).</li>
+</ul>
+<p><b>Step 2 — Database (most common culprit):</b> capture the actual SQL (EF logging/<code>ToQueryString</code>, Query Store, Extended Events/Profiler),
+look at the <b>execution plan</b> (scans, missing indexes, key lookups, bad estimates, parameter sniffing), N+1 queries, blocking/deadlocks,
+returning too many rows/columns. Details in <a href="../04-SQL/02-indexes-performance.html">../04-SQL/02-indexes-performance.md</a>.</p>
+<p><b>Step 3 — Application code:</b> sync-over-async/thread-pool starvation, chatty calls in loops (call once and batch), missing caching, large
+object allocations/GC pauses, serialising huge objects, lock contention, logging too much, exceptions used for control flow.
+Tools: <b>dotnet-counters</b> (CPU, GC, thread pool queue, exceptions/sec), <b>dotnet-trace</b>/PerfView (CPU hotspots), <b>dotnet-dump</b> (hangs/memory),
+Visual Studio Profiler, dotTrace/dotMemory, MiniProfiler, BenchmarkDotNet for micro-optimisations.</p>
+<p><b>Step 4 — Fix, verify, prevent:</b> fix the biggest bottleneck first, measure again, load test, add alerts/dashboards and a regression test.</p>
+<p><b>Example answer for &quot;page response from 40 s to 20 s&quot;:</b> found via App Insights that 32 s was one SQL query → added a covering index and
+removed an N+1 loop (40 queries → 1) → 6 s; added Redis cache for reference data and paging (return 50 rows not 10,000) → &lt; 1 s;
+scaled App Service plan only after code fixes.</p>
+</section>
+
+<section class="topic" data-title="API performance optimisation checklist (&quot;best practices for API, DB side and server side&quot;)">
+<h2>API performance optimisation checklist (&quot;best practices for API, DB side and server side&quot;)</h2>
+<p><b>API / server side</b></p>
+<ul>
+<li>Async I/O everywhere, <code>CancellationToken</code>, no <code>.Result</code>/<code>.Wait()</code>.</li>
+<li><b>Pagination/filtering</b>, return DTO projections (only needed fields), avoid over-fetching.</li>
+<li><b>Caching</b>: <code>IMemoryCache</code>/Redis/HybridCache, HTTP caching (ETag, Cache-Control), output caching, CDN for static assets.</li>
+<li><b>Response compression</b> (Brotli/gzip: <code>AddResponseCompression</code>).</li>
+<li><code>IHttpClientFactory</code> (connection reuse), parallel independent calls (<code>Task.WhenAll</code>), timeouts + circuit breakers.</li>
+<li>Offload long work to queues/background services (return 202).</li>
+<li><code>System.Text.Json</code> source generators, avoid reflection-heavy code in hot paths, pool objects/buffers (<code>ArrayPool</code>).</li>
+<li>Minimal APIs / Native AOT for very hot microservices; keep the newest .NET runtime (each version brings free performance gains).</li>
+<li>Use HTTP/2 or HTTP/3, keep-alive.</li>
+<li><b>Scale</b>: horizontal scale-out (stateless), autoscale rules, load balancer; scale up only when needed.</li>
+</ul>
+<p><b>DB side</b></p>
+<ul>
+<li>Proper indexes (covering, composite in the right order), avoid <code>SELECT *</code>, sargable predicates (no functions on indexed columns).</li>
+<li>Set-based operations instead of cursors/row-by-row; batch inserts (<code>SqlBulkCopy</code>, EF <code>ExecuteUpdate/ExecuteDelete</code>, <code>AddRange</code>).</li>
+<li><code>AsNoTracking</code>, compiled queries, <code>AsSplitQuery</code> for big includes, connection pooling (default on, keep connection strings identical).</li>
+<li>Read replicas for reporting, partitioning/archiving old data, caching.</li>
+<li>Keep transactions short; right isolation level (RCSI to reduce blocking).</li>
+</ul>
+<p><b>Front end</b> (see 01-React): bundle size, lazy loading, memoisation, virtualised lists, debounced search.</p>
+<div class="qa"><div class="q">&quot;Which latest .NET features improve API performance?&quot;</div><div class="a">Native AOT, <code>HybridCache</code>, output caching, rate limiting, <code>FrozenDictionary</code>,
+<code>SearchValues</code>, System.Text.Json source generation, PGO (dynamic profile-guided optimisation, on by default since .NET 8).</div></div>
+<p><b>&quot;Check request and response time of an API&quot;</b> — middleware with a <code>Stopwatch</code> (see the RequestTimingMiddleware in 06), <code>UseSerilogRequestLogging</code>,
+App Insights request telemetry (duration automatically), <code>Server-Timing</code> header.</p>
+</section>
+
+<section class="topic" data-title="Handling large data">
+<h2>Handling large data</h2>
+<ul>
+<li><b>10M / millions of records</b> — never load all: stream (<code>IAsyncEnumerable</code>, <code>SqlDataReader</code>), page, process in batches (<code>Chunk(1000)</code>), use
+set-based SQL, bulk copy for inserts, archive cold data, async export jobs (see system design §5 in 05-ProblemSolving-Design).</li>
+<li><b>50K records to process in one go</b> — batch them (e.g. 1,000 per batch) in a background job, bulk operations, parallelism with a limit
+(<code>Parallel.ForEachAsync</code> with <code>MaxDegreeOfParallelism</code>), idempotent + resumable (checkpoint processed IDs), progress reporting.</li>
+<li><b>Insert into a table with millions of rows is slow</b> — too many/wide indexes (each insert updates every index), triggers, a random GUID
+clustered key (page splits → use sequential IDs / <code>NEWSEQUENTIALID()</code>), blocking, log growth; fix with bulk inserts, fewer indexes,
+partitioning, batching, check waits.</li>
+<li><b>Continuous data coming to a POST endpoint</b> — accept quickly and enqueue (Service Bus/Event Hubs/Channel), process asynchronously in
+batches, rate-limit, scale consumers, return 202.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Production-only issues (&quot;works in Dev/UAT but not in Prod&quot;)">
+<h2>Production-only issues (&quot;works in Dev/UAT but not in Prod&quot;)</h2>
+<p>Differences to check, in this order:</p>
+<ol>
+<li><b>Configuration/secrets</b>: connection strings, feature flags, app settings, Key Vault access, environment variable (<code>ASPNETCORE_ENVIRONMENT</code>).</li>
+<li><b>Data</b>: volume (queries that are fine with 1k rows die with 10M), data quality/edge cases, missing reference data.</li>
+<li><b>Infrastructure</b>: scale (multiple instances → in-memory state/cache/session issues, sticky sessions), network rules/firewalls/private
+endpoints, DNS, TLS certificates, time zones/culture, resource limits.</li>
+<li><b>Dependencies</b>: third-party API keys/quotas/endpoints differ, versions of packages/runtime.</li>
+<li><b>Concurrency &amp; load</b>: race conditions and deadlocks appear only under real traffic.</li>
+<li><b>Permissions</b>: managed identity roles, SQL user permissions, file system access.</li>
+</ol>
+<p><b>How to investigate without access to debug prod:</b> logs + traces (App Insights search by user/operation ID), compare configuration,
+enable more detailed logging temporarily (dynamic log levels), <b>memory dump/profiler on the instance</b> (App Service diagnostic tools),
+reproduce with a copy of prod data (masked) in a staging slot, feature-flag a fix.</p>
+<p><b>&quot;Only one client faces an issue (e.g. wrong GST amount) while all others are fine&quot;</b> — it's data or configuration specific to that client:
+compare their master data/tax configuration, region/culture/rounding settings, tenant-specific feature flags, browser/cache (ask for a HAR),
+find their requests by user ID in logs and replay them in a test environment.</p>
+<p><b>&quot;Yesterday the report worked, today it times out&quot;</b> — what changed: deployment, data volume (month-end), statistics out of date/parameter
+sniffing (a cached plan compiled for a small customer reused for a huge one), blocking by another job, index fragmentation, infrastructure
+throttling (DTU limits). Check Query Store &quot;regressed queries&quot;.</p>
+<p><b>&quot;Day 1 fast, days 2–3 slow, then fast again (after restart?)&quot;</b> — memory leak / cache growing until restart, thread-pool starvation,
+connection pool exhaustion, scheduled jobs/backups competing for resources, log files filling the disk, statistics/plan changes.</p>
+<p><b>&quot;A scheduled task runs fine the first hour, fails the second&quot;</b> — previous run still holding a lock/file/connection (not disposed),
+overlapping runs (add a distributed lock / &quot;skip if running&quot;), expired token cached from the first run, state left over in static fields.</p>
+<p><b>&quot;Search API with 3–4 letters of first/last name is slow&quot;</b> — <code>LIKE '%abc%'</code> can't use a normal index (leading wildcard) → use prefix
+search <code>LIKE 'abc%'</code> with an index, full-text search, or a search engine (Azure AI Search/Elasticsearch), debounce on the UI, limit results, cache.</p>
+<p><b>&quot;One user reads a table while another uploads Excel data into it — the reader is blocked&quot;</b> — the upload's long transaction holds locks:
+upload into a staging table and switch/merge in small batches, use <b>READ COMMITTED SNAPSHOT</b> (readers don't block on writers), shorter transactions.</p>
+<p><b>&quot;API immediately stopped working — immediate and long-term solution&quot;</b> — Immediate: check health/status, recent deployment → <b>rollback</b>
+or swap slots back, restart/scale out, fail over to the secondary region, communicate status. Long-term: RCA (logs, dumps), fix + tests,
+alerts that would have caught it earlier, health checks/auto-heal, post-mortem.</p>
+<div class="qa"><div class="q">&quot;If the database is down, how do you handle production?&quot;</div><div class="a">Fail over (Azure SQL auto-failover group/geo-replica), serve cached/read-only
+data where possible, queue writes, circuit breaker to fail fast with a friendly message, status page/communication, then RCA.</div></div>
+</section>
+
+<section class="topic" data-title="Memory / CPU diagnosis summary">
+<h2>Memory / CPU diagnosis summary</h2>
+<table>
+<tr><th>Symptom</th><th>Tool / approach</th></tr>
+<tr><td>High CPU</td><td><code>dotnet-trace collect</code> → open in PerfView/VS; App Service &quot;CPU profiling&quot;; look for hot loops, regex, serialization, sync spin</td></tr>
+<tr><td>Memory growth / OOM</td><td><code>dotnet-counters monitor</code> (GC heap, Gen2 size), <code>dotnet-dump collect</code> ×2 and compare, dotMemory/VS heap diff, <code>!gcroot</code></td></tr>
+<tr><td>Hang / slow requests</td><td><code>dotnet-dump</code> → <code>clrstack -all</code>, <code>dumpasync</code>; thread pool queue length in counters; blocking <code>.Result</code> calls</td></tr>
+<tr><td>Many exceptions</td><td><code>dotnet-counters</code> exception rate, App Insights exceptions blade</td></tr>
+<tr><td>Slow SQL</td><td>Query Store, execution plans, <code>sys.dm_exec_query_stats</code>, Extended Events, Database Watcher</td></tr>
+<tr><td>RAM vs CPU starvation (vertical scaling question)</td><td>Watch memory % + GC/paging vs CPU % + thread pool; scale the resource that's saturated</td></tr>
+</table>
+</section>
+
+<div class="footer-nav"><a href="10-exception-handling-logging.html">&larr; Exception Handling, Logging and Observability in .NET</a><a href="12-unit-testing.html">Next: Unit Testing, Mocking, TDD and Code Coverage &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

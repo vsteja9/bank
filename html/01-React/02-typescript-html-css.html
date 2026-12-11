@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeScript, HTML and CSS Essentials - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="01-02-typescript-html-css">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; React and Frontend home</a>
+  <h1>&#127912; TypeScript, HTML and CSS Essentials</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#127912; TypeScript, HTML and CSS Essentials</h1>
+  <p>React and Frontend: page 2 of 7. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">3 topics</span><span class="chip">2 code samples</span></div>
+</div>
+
+<section class="topic" data-title="TypeScript">
+<h2>TypeScript</h2>
+<p><b>TypeScript vs JavaScript:</b> TS is a <b>superset</b> of JS that adds a <b>static type system</b>, compiled (transpiled) to plain JS. Types are
+erased at runtime.</p>
+<ul>
+<li><b>Pros:</b> compile-time error detection, IntelliSense/refactoring, self-documenting contracts (props, API DTOs), safer large codebases/teams.</li>
+<li><b>Cons:</b> build step, learning curve, type gymnastics for complex generics, types can lie at runtime (validate external data with zod etc.).</li>
+</ul>
+<pre data-lang="typescript"><code class="language-typescript">// no-run (TypeScript)
+type Status = &quot;Pending&quot; | &quot;InProgress&quot; | &quot;Completed&quot;;          // union of literal types
+interface Task { id: string; title: string; status: Status; dueDate?: Date }   // optional property
+
+function describe(task: Task): string { return `${task.title} is ${task.status}`; }
+
+// Generics
+function first&lt;T&gt;(items: T[]): T | undefined { return items[0]; }
+
+// any vs unknown vs never
+let a: any = 5;      a.foo();            // any: turns type-checking OFF (compiles, may crash)
+let u: unknown = 5;  // u.foo();         // unknown: must narrow before use (type-safe &quot;any&quot;)
+if (typeof u === &quot;number&quot;) console.log(u.toFixed(2));
+function fail(msg: string): never { throw new Error(msg); }      // never: a function that never returns
+function assertNever(x: never): never { throw new Error(`Unhandled: ${x}`); }   // exhaustive switch checks
+
+// Utility types
+type TaskPreview = Pick&lt;Task, &quot;id&quot; | &quot;title&quot;&gt;;
+type TaskUpdate = Partial&lt;Task&gt;;          // all optional
+type ReadonlyTask = Readonly&lt;Task&gt;;
+type ById = Record&lt;string, Task&gt;;
+
+// React props typing
+type ButtonProps = { label: string; onClick: () =&gt; void; disabled?: boolean };</code></pre>
+<ul>
+<li><b><code>interface</code> vs <code>type</code></b>: both describe shapes; interfaces can be <b>merged/extended</b> (<code>extends</code>), types can express unions/intersections/mapped types. Teams pick one convention.</li>
+<li><b><code>unknown</code> vs <code>any</code></b> (asked as &quot;Unknown vs ANY&quot;): <code>any</code> disables checks; <code>unknown</code> forces you to check the type first — prefer <code>unknown</code> for external data.</li>
+<li><b><code>never</code></b>: values that never occur — functions that throw/never end, exhaustive checks in <code>switch</code> on a union.</li>
+<li><b>Enums vs union literal types</b>: unions are lighter (no runtime object); enums exist at runtime.</li>
+<li><b>Decorators</b>, <b>namespaces vs modules</b> (use ES modules), <b><code>tsconfig.json</code></b> (<code>strict: true</code> recommended).</li>
+<li><b>&quot;zone&quot; in TypeScript</b> — Zone.js is an <b>Angular</b> change-detection library, not a TypeScript feature.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="HTML">
+<h2>HTML</h2>
+<ul>
+<li><b>Semantic tags</b>: <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;aside&gt;</code>, <code>&lt;footer&gt;</code>, <code>&lt;figure&gt;</code>, <code>&lt;time&gt;</code> — meaning for SEO and screen readers instead of <code>&lt;div&gt;</code> soup.</li>
+<li><b><code>&lt;!DOCTYPE html&gt;</code></b> tells the browser to use <b>standards mode</b> (HTML5). <b><code>&lt;meta&gt;</code></b> provides metadata: <code>charset=&quot;utf-8&quot;</code>, <code>viewport</code>
+(<code>width=device-width, initial-scale=1</code> for responsive design), description (SEO), Open Graph tags.</li>
+<li><b><code>&lt;p&gt;</code> vs <code>&lt;span&gt;</code></b>: <code>&lt;p&gt;</code> is a <b>block-level</b> paragraph (starts on a new line, has margins); <code>&lt;span&gt;</code> is <b>inline</b> and has no meaning — used to style part of text.</li>
+<li><b>Which tag to show a user name / print &quot;I live on earth&quot;?</b> Text content: <code>&lt;p&gt;</code> for a paragraph, <code>&lt;span&gt;</code> inline (e.g. <code>&lt;span class=&quot;user-name&quot;&gt;Ann&lt;/span&gt;</code> inside a header); headings <code>&lt;h1&gt;</code>–<code>&lt;h6&gt;</code> for titles.</li>
+<li><b>A list of cards</b>: a <code>&lt;ul&gt;</code>/<code>&lt;ol&gt;</code> with <code>&lt;li&gt;</code> items (each containing an <code>&lt;article&gt;</code>), or a CSS grid of <code>&lt;article&gt;</code> elements — semantic list structure helps accessibility.</li>
+<li><b>Forms</b>: <code>&lt;form&gt;</code>, <code>&lt;label for&gt;</code>, <code>&lt;input type=&quot;email|number|date&quot;&gt;</code>, built-in validation attributes (<code>required</code>, <code>pattern</code>, <code>min</code>, <code>max</code>).</li>
+<li><b>Attributes vs properties</b> (JavaScript): attributes are in the HTML (<code>getAttribute</code>), properties are on the DOM object (<code>input.value</code> changes, the <code>value</code> attribute is the initial value); <code>data-*</code> attributes for custom data.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="CSS">
+<h2>CSS</h2>
+<p><b>Box model</b>: every element = <b>content + padding + border + margin</b>. <code>box-sizing: border-box</code> makes <code>width</code> include padding and border (most projects set it globally).</p>
+<p><b>Specificity</b> (which rule wins): inline styles (1,0,0,0) &gt; <b>ID</b> (0,1,0,0) &gt; <b>class / attribute / pseudo-class</b> (0,0,1,0) &gt; <b>element / pseudo-element</b> (0,0,0,1);
+equal specificity → the <b>later</b> rule wins; <code>!important</code> overrides (avoid).</p>
+<p><b><code>display: none</code> vs <code>visibility: hidden</code></b>: <code>none</code> removes the element from the layout (takes <b>no space</b>, not rendered); <code>hidden</code> hides it but it
+<b>still occupies space</b>. (<code>opacity: 0</code> → invisible but still interactive.)</p>
+<p><b>Flexbox vs Grid:</b></p>
+<ul>
+<li><b>Flexbox</b> — <b>one-dimensional</b> layout (a row <b>or</b> a column): nav bars, aligning items, distributing space (<code>justify-content</code>, <code>align-items</code>, <code>flex: 1</code>, <code>gap</code>).</li>
+<li><b>Grid</b> — <b>two-dimensional</b> (rows <b>and</b> columns): page layouts, card galleries (<code>grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))</code>).</li>
+</ul>
+<p><b>Centre a div in its parent</b> (asked):</p>
+<pre data-lang="css"><code class="language-css">/* no-run */
+.parent { display: flex; justify-content: center; align-items: center; height: 300px; }   /* flexbox */
+.parent { display: grid; place-items: center; }                                            /* grid: shortest */
+.child  { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }     /* absolute positioning (parent: position: relative) */</code></pre>
+<p><b>Red colour to all <code>&lt;p&gt;</code> tags:</b> <code>p { color: red; }</code>. <b>All labels inside a container red:</b> <code>.container label { color: red; }</code> (descendant selector).</p>
+<p><b><code>z-index</code></b>: stacking order of <b>positioned</b> elements (<code>position</code> other than <code>static</code>) within the same stacking context — higher is on top.</p>
+<p><b>Position values</b>: <code>static</code> (default), <code>relative</code> (offset from itself, creates a reference for absolute children), <code>absolute</code> (relative to the
+nearest positioned ancestor), <code>fixed</code> (relative to the viewport), <code>sticky</code> (relative until a scroll threshold).</p>
+<p><b>Responsive design using only CSS</b>: fluid layouts (%, <code>fr</code>, <code>minmax</code>), flexbox/grid, <b>media queries</b> (<code>@media (max-width: 768px) {...}</code>), relative units
+(<code>rem</code>, <code>em</code>, <code>vw</code>, <code>vh</code>), responsive images (<code>max-width: 100%</code>, <code>srcset</code>), mobile-first approach, <code>clamp()</code> for fluid typography, container queries.</p>
+<p><b>SCSS vs CSS</b>: SCSS (Sass) is a <b>preprocessor</b> that compiles to CSS and adds variables (<code>$primary</code>), nesting, mixins, functions, partials/imports,
+<code>@extend</code>. Modern CSS now has native variables (<code>--primary</code>) and nesting, but SCSS is still common. <b>CSS Modules</b> (<code>Button.module.css</code>) scope class names
+per component; <b>styled-components/Emotion</b> = CSS-in-JS (styles written in JS, scoped, can use props); <b>Tailwind</b> = utility classes;
+<b>Material UI (MUI)</b> = React component library implementing Material Design.</p>
+<p><b>Basic CSS properties to know:</b> <code>color</code>, <code>background</code>, <code>font-*</code>, <code>margin/padding</code>, <code>border</code>, <code>width/height</code>, <code>display</code>, <code>position</code>, <code>overflow</code>, <code>opacity</code>,
+<code>transition</code>, <code>transform</code>, <code>cursor</code>, <code>box-shadow</code>, <code>flex*</code>, <code>grid*</code>.</p>
+</section>
+
+<div class="footer-nav"><a href="01-javascript-fundamentals.html">&larr; JavaScript Fundamentals (for React interviews)</a><a href="03-react-core.html">Next: React Core Concepts &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

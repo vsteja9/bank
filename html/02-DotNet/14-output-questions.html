@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&quot;What Is the Output?&quot; — Tricky C# Programs From the Interviews - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-14-output-questions">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#129300; &quot;What Is the Output?&quot; — Tricky C# Programs From the Interviews</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#129300; &quot;What Is the Output?&quot; — Tricky C# Programs From the Interviews</h1>
+  <p>.NET and C#: page 14 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">16 topics</span><span class="chip">17 code samples</span><span class="chip">12 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>These are the actual code-reading questions from the sheets, converted into runnable programs. Try to predict the output
+<b>before</b> reading the answer, then paste into an online compiler to confirm. (JavaScript output questions are in
+<a href="../01-React/01-javascript-fundamentals.html">../01-React/01-javascript-fundamentals.md</a>.)</p>
+</div>
+
+<section class="topic" data-title="Deferred execution with a side effect in Select">
+<h2>Deferred execution with a side effect in <code>Select</code></h2>
+<pre data-lang="csharp"><code class="language-csharp">var numbers = new List&lt;int&gt; { 1, 2, 3 };
+var numbersCount = 0;
+IEnumerable&lt;int&gt; transformed = numbers.Select(n =&gt;
+{
+    numbersCount++;
+    return n * 10;
+});
+Console.WriteLine($&quot;There are {numbersCount} numbers in a list&quot;);
+foreach (var n in transformed)
+    Console.WriteLine(n);</code></pre>
+<div class="qa"><div class="q">Predict the output first, then click to reveal</div><div class="a"><pre data-lang="output"><code>There are 0 numbers in a list
+10
+20
+30</code></pre><p><b>Why:</b> <code>Select</code> is <b>deferred</b>; the lambda hasn't run when the message is printed. It runs during the <code>foreach</code>. (After the loop
+<code>numbersCount</code> is 3; enumerate again and it becomes 6.)</p></div></div>
+</section>
+
+<section class="topic" data-title="override vs new (method hiding)">
+<h2><code>override</code> vs <code>new</code> (method hiding)</h2>
+<pre data-lang="csharp"><code class="language-csharp">Animal dog = new Dog();
+dog.Say();
+Animal cat = new Cat();
+cat.Say();
+Cat realCat = new Cat();
+realCat.Say();
+
+abstract class Animal { public virtual void Say() =&gt; Console.WriteLine(&quot;...&quot;); }
+sealed class Dog : Animal { public override void Say() =&gt; Console.WriteLine(&quot;Woof!&quot;); }
+sealed class Cat : Animal { public new void Say() =&gt; Console.WriteLine(&quot;Meow!&quot;); }</code></pre>
+<div class="qa"><div class="q">Predict the output first, then click to reveal</div><div class="a"><pre data-lang="output"><code>Woof!
+...
+Meow!</code></pre><p><b>Why:</b> <code>override</code> → the runtime type decides (Dog). <code>new</code> hides the base method → the <b>declared type</b> decides: through an <code>Animal</code>
+reference you get <code>Animal.Say</code> (&quot;...&quot;); through a <code>Cat</code> reference you get &quot;Meow!&quot;. (In one company's version the second call used
+<code>Cat cat = new Cat()</code> → &quot;Meow!&quot;.)</p></div></div>
+</section>
+
+<section class="topic" data-title="Struct passed by value vs class passed by reference">
+<h2>Struct passed by value vs class passed by reference</h2>
+<pre data-lang="csharp"><code class="language-csharp">var valueTypes = new List&lt;ValueType&gt;();
+var referenceTypes = new List&lt;ReferenceType&gt;();
+for (int i = 0; i &lt; 3; i++)                  // the original used 10 iterations
+{
+    var valueType = new ValueType();
+    valueType.Inc(valueType);
+    valueTypes.Add(valueType);
+
+    var referenceType = new ReferenceType();
+    referenceType.Inc(referenceType);
+    referenceTypes.Add(referenceType);
+}
+foreach (var item in valueTypes) Console.WriteLine(item.Index);
+foreach (var item in referenceTypes) Console.WriteLine(item.Index);
+
+public struct ValueType
+{
+    private int _index;
+    public int Index =&gt; _index;
+    public int Inc(ValueType type) =&gt; type._index++;   // increments the COPY passed in
+}
+public class ReferenceType
+{
+    private int _index;
+    public int Index =&gt; _index;
+    public int Inc(ReferenceType type) =&gt; type._index++; // increments the same object
+}</code></pre>
+<div class="qa"><div class="q">Predict the output first, then click to reveal</div><div class="a"><p><code>0 0 0</code> then <code>1 1 1</code> (with 10 iterations: ten <code>0</code>s then ten <code>1</code>s).
+<b>Why:</b> a struct argument is a <b>copy</b>, so the original <code>valueType</code> is never changed. The class argument is a copy of the <b>reference</b> —
+same object, so <code>_index</code> becomes 1. (Also: <code>List&lt;struct&gt;</code> stores copies; <code>valueTypes[0]</code> is yet another copy.)</p></div></div>
+</section>
+
+<section class="topic" data-title="Unawaited async method">
+<h2>Unawaited async method</h2>
+<pre data-lang="csharp"><code class="language-csharp">SaySomething();                 // not awaited (compiler warning CS4014)
+Console.WriteLine(result);
+Console.WriteLine(result == null ? &quot;(null - printed an empty line above)&quot; : &quot;&quot;);
+
+static async Task&lt;string&gt; SaySomething()
+{
+    await Task.Delay(5);
+    result = &quot;Hello World&quot;;
+    return &quot;Something&quot;;
+}
+
+partial class Program { static string? result; }</code></pre>
+<div class="qa"><div class="q">Predict the output first, then click to reveal</div><div class="a"><p>an empty line (result is still <code>null</code>). <b>Why:</b> <code>SaySomething</code> runs synchronously until <code>await Task.Delay(5)</code>, then returns
+an incomplete task; <code>Main</code> continues and prints <code>result</code> before the continuation sets it. Fix: <code>await SaySomething();</code> → prints <code>Hello World</code>.
+(Mentioning that the program may exit before the continuation runs at all is a bonus point.)</p></div></div>
+</section>
+
+<section class="topic" data-title="ArrayList of different types — compile error">
+<h2><code>ArrayList</code> of different types — compile error</h2>
+<pre data-lang="csharp"><code class="language-csharp">// no-run - asked: &quot;what will be the error at the Console.WriteLine line?&quot;
+Drink drink = new Drink();
+Dish dish = new Dish();
+ArrayList al = new ArrayList() { drink, dish };
+foreach (var item in al)
+{
+    Console.WriteLine(item.Name);   // CS1061: 'object' does not contain a definition for 'Name'
+}
+public class Drink { public string Name; public int Count; }
+public class Dish { public string Name; public int Count; }</code></pre>
+<div class="qa"><div class="q">Think of your answer first, then click to reveal</div><div class="a"><p>a <b>compile-time</b> error — <code>ArrayList</code> items are <code>object</code>, and <code>var item</code> is <code>object</code>, which has no <code>Name</code>.
+<b>Refactor</b> (the &quot;GenericRefactoring&quot; version of the question): give both a common base class or interface and use a generic list:</p></div></div>
+<pre data-lang="csharp"><code class="language-csharp">var items = new List&lt;BaseItem&gt; { new Dish { Name = &quot;Pasta&quot; }, new Drink { Name = &quot;Tea&quot; } };
+foreach (var item in items) Console.WriteLine(item.Name);    // Pasta, Tea
+
+public abstract class BaseItem { public string Name { get; set; } = &quot;&quot;; }
+public class Dish : BaseItem { public int Weight { get; set; } }
+public class Drink : BaseItem { public int Volume { get; set; } }</code></pre>
+<p>That version of the question also had a bug: <code>Dish</code> and <code>Drink</code> <b>re-declared</b> <code>public string Name;</code> which <b>hides</b> <code>BaseClass.Name</code> (warning
+CS0108), so <code>item.Name</code> through a <code>BaseClass</code> reference would print the base field (null) — and <code>List&lt;BaseClass&gt; = new ...</code> was missing the variable name.</p>
+</section>
+
+<section class="topic" data-title="Reflection with internal properties">
+<h2>Reflection with <code>internal</code> properties</h2>
+<pre data-lang="csharp"><code class="language-csharp">using System.Reflection;
+
+var items = new List&lt;Item&gt; { new() { Name = &quot;First Name&quot;, Description = &quot;First Description&quot; } };
+foreach (var item in items)
+    foreach (var property in item.GetType().GetProperties(BindingFlags.Public))   // BindingFlags.Public alone
+    {
+        var original = property.GetValue(item);
+        property.SetValue(item, $&quot;{original} updated&quot;);
+    }
+foreach (var item in items) Console.WriteLine($&quot;{item.Name} {item.Description}&quot;);
+
+public class Item
+{
+    internal string Name { get; set; } = &quot;&quot;;
+    internal string Description { get; set; } = &quot;&quot;;
+}</code></pre>
+<div class="qa"><div class="q">Predict the output first, then click to reveal</div><div class="a"><p><code>First Name First Description</code> (unchanged).
+<b>Why two reasons:</b> <code>GetProperties(BindingFlags.Public)</code> without <code>BindingFlags.Instance</code> returns <b>nothing</b>, and even with it the properties are
+<code>internal</code> (non-public). To update them you'd need <code>BindingFlags.Instance | BindingFlags.NonPublic</code>.</p></div></div>
+</section>
+
+<section class="topic" data-title="Exception order">
+<h2>Exception order</h2>
+<pre data-lang="csharp"><code class="language-csharp">try
+{
+    var x = 0;
+    var y = 5;
+    Console.Write(y / x);
+}
+catch (DivideByZeroException)
+{
+    Console.WriteLine(&quot;Something Bad Happened 1&quot;);
+}
+catch (Exception)
+{
+    Console.WriteLine(&quot;Something Bad Happened 2&quot;);
+}</code></pre>
+<div class="qa"><div class="q">Predict the output first, then click to reveal</div><div class="a"><p><code>Something Bad Happened 1</code>. <b>Why:</b> integer division by zero throws <code>DivideByZeroException</code>; the first matching catch wins.
+(Putting <code>catch (Exception)</code> first is a <b>compile error</b> CS0160. With <code>double</code> variables there'd be no exception — the result is <code>∞</code>.)</p></div></div>
+</section>
+
+<section class="topic" data-title="Static constructor, static field, default access">
+<h2>Static constructor, static field, default access</h2>
+<pre data-lang="csharp"><code class="language-csharp">MyFirstClass m = new MyFirstClass();
+m.NameFunction();
+
+class MyFirstClass                     // no modifier on a top-level class = internal
+{
+    public void NameFunction()
+    {
+        MySecondClass.strFirstName = &quot;Harry&quot;;
+        Console.WriteLine(&quot;Name: &quot; + MySecondClass.strFirstName);
+    }
+}
+public static class MySecondClass
+{
+    public static string strFirstName = &quot;Roy&quot;;
+}</code></pre>
+<div class="qa"><div class="q">Predict the output first, then click to reveal</div><div class="a"><p><code>Name: Harry</code>. The original question wrote <code>MySecondClass sc = new MySecondClass(); sc.strFirstName = ...</code> — that is a
+<b>compile error</b>: you cannot instantiate a static class or access a static member through an instance. Default access: top-level class =
+<code>internal</code>, members = <code>private</code>.</p></div></div>
+</section>
+
+<section class="topic" data-title="Ternary with string and DateTime statics">
+<h2>Ternary with <code>string</code> and <code>DateTime</code> statics</h2>
+<pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(Location == null ? &quot;Location is null&quot; : Location);
+Console.WriteLine(date == DateTime.MinValue ? &quot;date is default (01/01/0001)&quot; : date.ToString());
+
+partial class Program
+{
+    static string? Location;
+    static DateTime date;
+}</code></pre>
+<div class="qa"><div class="q">Predict the output first, then click to reveal</div><div class="a"><p><code>Location is null</code> / <code>date is default (01/01/0001)</code>. <b>Why:</b> static fields get default values: <code>null</code> for reference types,
+<code>DateTime.MinValue</code> for the <code>DateTime</code> struct. The interview version <code>date == null ? date is null : date</code> doesn't compile — <code>date is null</code>
+isn't valid for a non-nullable struct in that position, and the two ternary branches must have compatible types. <b>&quot;Is DateTime a class?&quot;</b> No — a <code>struct</code>.</p></div></div>
+</section>
+
+<section class="topic" data-title="Infinite recursion">
+<h2>Infinite recursion</h2>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+void DoSomething() { DoSomething(); }
+DoSomething();</code></pre>
+<div class="qa"><div class="q">Predict the output first, then click to reveal</div><div class="a"><p>the process crashes with <b><code>Stack overflow</code></b> (<code>StackOverflowException</code>) — each call pushes a stack frame and there's no base case.
+It <b>cannot be caught</b> with try/catch in .NET. (The C version is the same: segmentation fault/stack overflow.)</p></div></div>
+</section>
+
+<section class="topic" data-title="yield and materialisation">
+<h2><code>yield</code> and materialisation</h2>
+<pre data-lang="csharp"><code class="language-csharp">var lazy = GetNumbers();                // nothing printed
+Console.WriteLine(&quot;before&quot;);
+var array = GetNumbers().ToArray();     // runs everything now
+Console.WriteLine($&quot;array length {array.Length}&quot;);
+Console.WriteLine($&quot;first lazy = {lazy.First()}&quot;);   // runs only until the first yield
+
+static IEnumerable&lt;int&gt; GetNumbers()
+{
+    Console.WriteLine(&quot;start&quot;);
+    yield return 1;
+    Console.WriteLine(&quot;middle&quot;);
+    yield return 2;
+    Console.WriteLine(&quot;end&quot;);
+}</code></pre>
+<div class="qa"><div class="q">Predict the output first, then click to reveal</div><div class="a"><pre data-lang="output"><code>before
+start
+middle
+end
+array length 2
+start
+first lazy = 1</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Closures in loops">
+<h2>Closures in loops</h2>
+<pre data-lang="csharp"><code class="language-csharp">var actions = new List&lt;Action&gt;();
+for (int i = 0; i &lt; 3; i++) actions.Add(() =&gt; Console.Write(i + &quot; &quot;));
+actions.ForEach(a =&gt; a());              // 3 3 3   - all lambdas capture the SAME variable i (value 3 after the loop)
+Console.WriteLine();
+
+var fixedActions = new List&lt;Action&gt;();
+for (int i = 0; i &lt; 3; i++) { int copy = i; fixedActions.Add(() =&gt; Console.Write(copy + &quot; &quot;)); }
+fixedActions.ForEach(a =&gt; a());         // 0 1 2
+Console.WriteLine();
+
+var foreachActions = new List&lt;Action&gt;();
+foreach (var n in new[] { 0, 1, 2 }) foreachActions.Add(() =&gt; Console.Write(n + &quot; &quot;));
+foreachActions.ForEach(a =&gt; a());       // 0 1 2   - since C# 5 each foreach iteration has its own variable</code></pre>
+</section>
+
+<section class="topic" data-title="String immutability and == vs Equals vs ReferenceEquals">
+<h2>String immutability and <code>==</code> vs <code>Equals</code> vs <code>ReferenceEquals</code></h2>
+<pre data-lang="csharp"><code class="language-csharp">string a = &quot;hello&quot;;
+string b = a;
+a += &quot; world&quot;;
+Console.WriteLine(b);                                   // hello
+object o1 = new string(&quot;x&quot;.ToCharArray());
+object o2 = new string(&quot;x&quot;.ToCharArray());
+Console.WriteLine(o1 == o2);                            // False  (object == is reference equality)
+Console.WriteLine(o1.Equals(o2));                       // True   (string.Equals overrides -&gt; content)
+Console.WriteLine((string)o1 == (string)o2);            // True   (string == operator compares content)</code></pre>
+</section>
+
+<section class="topic" data-title="Constructor + static constructor + inheritance order">
+<h2>Constructor + static constructor + inheritance order</h2>
+<pre data-lang="csharp"><code class="language-csharp">new Child();
+
+class Parent
+{
+    static Parent() =&gt; Console.WriteLine(&quot;1. Parent static ctor&quot;);
+    public Parent() =&gt; Console.WriteLine(&quot;3. Parent instance ctor&quot;);
+}
+class Child : Parent
+{
+    static Child() =&gt; Console.WriteLine(&quot;0. Child static ctor&quot;);
+    public Child() =&gt; Console.WriteLine(&quot;4. Child instance ctor&quot;);
+}</code></pre>
+<div class="qa"><div class="q">Predict the output first, then click to reveal</div><div class="a"><p><code>0. Child static ctor</code>, <code>1. Parent static ctor</code>, <code>3. Parent instance ctor</code>, <code>4. Child instance ctor</code>.
+<b>Why:</b> creating a <code>Child</code> triggers its static constructor first; the base type's static constructor runs when the base type is first
+touched (by <code>Parent()</code> being called); instance constructors run base → derived.</p></div></div>
+</section>
+
+<section class="topic" data-title="async exceptions and Task.WhenAll">
+<h2><code>async</code> exceptions and <code>Task.WhenAll</code></h2>
+<pre data-lang="csharp"><code class="language-csharp">try
+{
+    await Task.WhenAll(Fail(&quot;A&quot;), Fail(&quot;B&quot;));
+}
+catch (Exception ex)
+{
+    Console.WriteLine(ex.Message);    // A  - await surfaces only the first exception
+}
+
+try { Task.WaitAll(Fail(&quot;A&quot;), Fail(&quot;B&quot;)); }
+catch (AggregateException ex) { Console.WriteLine(ex.InnerExceptions.Count); }   // 2
+
+static async Task Fail(string m) { await Task.Yield(); throw new InvalidOperationException(m); }</code></pre>
+</section>
+
+<section class="topic" data-title="Boxing and value copy surprise">
+<h2>Boxing and value copy surprise</h2>
+<pre data-lang="csharp"><code class="language-csharp">var p = new Point { X = 1 };
+object boxed = p;               // copy into a box
+p.X = 2;
+Console.WriteLine(((Point)boxed).X);    // 1
+
+var list = new List&lt;Point&gt; { new Point { X = 1 } };
+// list[0].X = 5;              // compile error CS1612: cannot modify the return value because it is not a variable (it's a copy)
+var tmp = list[0]; tmp.X = 5; list[0] = tmp;
+Console.WriteLine(list[0].X);           // 5
+
+struct Point { public int X; }</code></pre>
+</section>
+
+<div class="footer-nav"><a href="13-legacy-mvc-migration.html">&larr; ASP.NET MVC, Web Forms (legacy) and Migrating to Modern .NET</a><a href="../index.html">All sections &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

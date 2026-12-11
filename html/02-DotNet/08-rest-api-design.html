@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REST API Design — Verbs, Status Codes, Idempotency, Versioning, Caching, Rate Limiting - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-08-rest-api-design">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#128279; REST API Design — Verbs, Status Codes, Idempotency, Versioning, Caching, Rate Limiting</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128279; REST API Design — Verbs, Status Codes, Idempotency, Versioning, Caching, Rate Limiting</h1>
+  <p>.NET and C#: page 8 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">11 topics</span><span class="chip">4 code samples</span><span class="chip">2 click-to-reveal Q&amp;A</span></div>
+</div>
+
+<section class="topic" data-title="REST and its constraints">
+<h2>REST and its constraints</h2>
+<p><b>REST</b> (Representational State Transfer, Roy Fielding 2000) is an <b>architectural style</b> for networked APIs where <b>resources</b> are
+identified by URLs and manipulated through a uniform set of HTTP methods using representations (JSON/XML).</p>
+<p><b>The 6 REST constraints (asked as &quot;REST principles&quot;):</b></p>
+<ol>
+<li><b>Client–server</b> — UI and data storage separated, evolve independently.</li>
+<li><b>Stateless</b> — every request contains everything needed; the server keeps no client session. <i>&quot;If REST is stateless, how do two APIs
+communicate/keep context?&quot;</i> — via tokens (JWT), IDs in URLs, and shared state in a DB/cache — not server memory.</li>
+<li><b>Cacheable</b> — responses declare whether they can be cached (<code>Cache-Control</code>, <code>ETag</code>).</li>
+<li><b>Uniform interface</b> — resource URIs, standard methods, self-descriptive messages, HATEOAS (links to related actions).</li>
+<li><b>Layered system</b> — client can't tell whether it talks to the server or a proxy/gateway/cache.</li>
+<li><b>Code on demand</b> (optional) — server can send executable code (JavaScript).</li>
+</ol>
+<p><b>REST vs RESTful:</b> REST is the style; a RESTful API is one that follows it. <b>Web API vs REST API</b> — &quot;Web API&quot; is any HTTP API (ASP.NET
+Web API is Microsoft's framework); it is RESTful only if it follows the constraints.</p>
+<p><b>Richardson Maturity Model:</b> Level 0 — one endpoint, POX/RPC over HTTP (SOAP-style); Level 1 — resources (<code>/orders/42</code>);
+Level 2 — HTTP verbs + status codes properly (most &quot;REST&quot; APIs); Level 3 — HATEOAS (hypermedia links).</p>
+<p><b>Resource naming:</b> nouns, plural, hierarchical: <code>GET /api/customers/7/orders?status=open&amp;page=2&amp;pageSize=20&amp;sort=-createdAt</code>.
+Not <code>/getOrders</code> or <code>/createOrder</code>. Use kebab-case or lowercase, version in the URL or header.</p>
+</section>
+
+<section class="topic" data-title="HTTP verbs">
+<h2>HTTP verbs</h2>
+<table>
+<tr><th>Verb</th><th>Purpose</th><th>Body</th><th>Safe</th><th><b>Idempotent</b></th><th>Typical success code</th></tr>
+<tr><td><code>GET</code></td><td>Read</td><td>No</td><td>✅</td><td>✅</td><td>200 OK</td></tr>
+<tr><td><code>POST</code></td><td>Create / non-idempotent action</td><td>Yes</td><td>❌</td><td>❌</td><td>201 Created (+ <code>Location</code>) / 200 / 202</td></tr>
+<tr><td><code>PUT</code></td><td><b>Replace</b> the whole resource (or create at a known URI)</td><td>Yes</td><td>❌</td><td>✅</td><td>200 / 204 (201 if created)</td></tr>
+<tr><td><code>PATCH</code></td><td><b>Partial</b> update</td><td>Yes (JSON Patch / merge patch)</td><td>❌</td><td>❌ by spec (can be made idempotent)</td><td>200 / 204</td></tr>
+<tr><td><code>DELETE</code></td><td>Remove</td><td>Usually no</td><td>❌</td><td>✅</td><td>204 No Content (or 200/202)</td></tr>
+<tr><td><code>HEAD</code></td><td>Headers only (exists? size?)</td><td>No</td><td>✅</td><td>✅</td><td>200</td></tr>
+<tr><td><code>OPTIONS</code></td><td>Allowed methods, <b>CORS preflight</b></td><td>No</td><td>✅</td><td>✅</td><td>204</td></tr>
+</table>
+<p><b>Safe</b> = doesn't change server state. <b>Idempotent</b> = calling it N times has the same effect on the server as calling it once
+(the <i>response</i> may differ — e.g. a second DELETE returns 404, but the resource is still gone).</p>
+<p><b>PUT vs PATCH vs POST (asked in nearly every round):</b></p>
+<ul>
+<li><code>PUT /users/7</code> with the <b>full</b> user → replaces it; missing fields are reset. Repeating it gives the same state → idempotent.</li>
+<li><code>PATCH /users/7</code> with <code>{ &quot;email&quot;: &quot;new@x.com&quot; }</code> → changes only that field.</li>
+<li><code>POST /users</code> → creates a new user each time → two calls = two users → not idempotent.</li>
+<li><i>&quot;Can POST be used for retrieval / update?&quot;</i> — technically yes; justified for <b>complex searches</b> whose criteria are too large or sensitive
+for a URL (<code>POST /orders/search</code>), or when GET bodies aren't supported. Don't use GET to change data — GETs are cached, prefetched, logged in URLs, retried by proxies.</li>
+<li><i>&quot;Why not GET for saving and POST for retrieving?&quot;</i> — breaks semantics, caching and safety; GET parameters appear in logs/browser history.</li>
+<li><i>&quot;What happens if we PUT a record that has been deleted?&quot;</i> — either <b>404 Not Found</b> (most common for update-only APIs) or create it
+(<b>201</b>) if your API allows client-defined IDs (PUT as upsert). Document the behaviour; with concurrency control return <b>409/412</b>.</li>
+<li><i>&quot;How to differentiate PATCH from POST?&quot;</i> — PATCH targets an <b>existing</b> resource URI with partial changes; POST targets a collection or action.</li>
+</ul>
+<p><b>Idempotency in practice (asked: &quot;how to manage idempotency on the server side?&quot;):</b></p>
+<ul>
+<li>PUT/DELETE are naturally idempotent if implemented as &quot;set state to X&quot;.</li>
+<li>For POST (payments, orders) accept an <b><code>Idempotency-Key</code></b> header: store key + response; a retry with the same key returns the stored
+response instead of creating a duplicate. Add a unique DB constraint as a safety net.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="HTTP status codes">
+<h2>HTTP status codes</h2>
+<table>
+<tr><th>Range</th><th>Meaning</th><th>Common codes</th></tr>
+<tr><td><b>1xx</b></td><td>Informational</td><td>100 Continue, 101 Switching Protocols (WebSockets)</td></tr>
+<tr><td><b>2xx</b></td><td>Success</td><td><b>200 OK</b>, <b>201 Created</b>, <b>202 Accepted</b> (async processing), <b>204 No Content</b></td></tr>
+<tr><td><b>3xx</b></td><td>Redirection</td><td><b>301</b> Moved Permanently, <b>302</b> Found (temporary), <b>304 Not Modified</b> (cache/ETag), 307/308 (redirect keeping the method)</td></tr>
+<tr><td><b>4xx</b></td><td><b>Client</b> error</td><td><b>400 Bad Request</b> (validation), <b>401 Unauthorized</b> (not authenticated), <b>403 Forbidden</b> (authenticated but not allowed), <b>404 Not Found</b>, 405 Method Not Allowed, 406 Not Acceptable, <b>409 Conflict</b> (duplicate/concurrency), 412 Precondition Failed (ETag), <b>413 Payload Too Large</b>, <b>415 Unsupported Media Type</b> (wrong <code>Content-Type</code>), 422 Unprocessable Entity (semantic validation), <b>429 Too Many Requests</b> (rate limited)</td></tr>
+<tr><td><b>5xx</b></td><td><b>Server</b> error</td><td><b>500 Internal Server Error</b>, 501 Not Implemented, <b>502 Bad Gateway</b>, <b>503 Service Unavailable</b> (+ <code>Retry-After</code>), <b>504 Gateway Timeout</b></td></tr>
+</table>
+<ul>
+<li><b>401 vs 403</b>: 401 = &quot;who are you?&quot; (missing/invalid/expired token → re-authenticate); 403 = &quot;I know you, but you can't do this&quot; (role/permission).</li>
+<li><i>&quot;HTTP code for invalid input?&quot;</i> → <b>400</b> (or 422). <i>&quot;Error code 529?&quot;</i> — not a standard HTTP status; some providers use it for
+&quot;site overloaded&quot; — answer that it's non-standard and you'd map it to 503-style retry handling.</li>
+<li><i>&quot;How to handle 429?&quot;</i> — client: respect <code>Retry-After</code>, exponential backoff, reduce concurrency; server: rate limiter returns 429.</li>
+<li><b>How to show messages to users based on codes:</b> return <b>ProblemDetails</b> (RFC 7807/9457) <code>{ type, title, status, detail, traceId, errors }</code>;
+the UI maps 400 → field errors, 401 → redirect to login, 403 → &quot;no access&quot;, 404 → not-found page, 5xx → generic message + trace ID.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Designing an API from scratch (asked: &quot;explain endpoint creation from scratch&quot;, &quot;considerations for a new public API&quot;)">
+<h2>Designing an API from scratch (asked: &quot;explain endpoint creation from scratch&quot;, &quot;considerations for a new public API&quot;)</h2>
+<ol>
+<li><b>Understand the resource and consumers</b> — operations, data, volumes, SLAs, who calls it (public/partner/internal).</li>
+<li><b>Contract first</b>: URIs, verbs, request/response DTOs, status codes, errors (ProblemDetails) → <b>OpenAPI</b> spec, review with consumers.</li>
+<li><b>Security</b>: HTTPS only, authentication (OAuth2/JWT, API keys for partners), authorisation (roles/policies/scopes), input validation,
+rate limiting, CORS for browsers, no sensitive data in URLs, least-privilege DB access.</li>
+<li><b>Validation &amp; errors</b>: DTO validation (400), domain errors (409/422), global exception handler (500 with trace ID, no stack traces).</li>
+<li><b>Pagination, filtering, sorting</b> for collections; projections/partial responses (<code>?fields=id,name</code>) — <i>&quot;return partial result based on client requirement&quot;</i>.</li>
+<li><b>Versioning strategy</b> from day one.</li>
+<li><b>Performance</b>: async I/O, caching, compression, efficient queries, <code>CancellationToken</code>.</li>
+<li><b>Observability</b>: structured logging, correlation IDs, metrics, tracing, health checks.</li>
+<li><b>Documentation</b>: Swagger UI, examples, changelog. <b>Testing</b>: unit, integration (<code>WebApplicationFactory</code>), contract and load tests.</li>
+<li><b>Deployment</b>: CI/CD, backward-compatible changes, feature flags.</li>
+</ol>
+<div class="qa"><div class="q">CRUD with 3 endpoints instead of 5?</div><div class="a">(asked: &quot;convert 5 APIs to 3&quot;) — <code>GET /products/{id?}</code> (one or all), <code>POST /products</code> (create),
+<code>PUT /products/{id}</code> (update) — or collapse create+update into a PUT upsert; delete can be a soft-delete via PATCH status. Mention it's
+possible but separate, well-named endpoints are usually clearer.</div></div>
+<div class="qa"><div class="q">Login endpoint &quot;accepts username and password and returns the user object&quot; — what would you check?</div><div class="a">POST only (never GET — credentials
+in the URL/logs), HTTPS, don't return the password hash/sensitive fields (DTO), return a token rather than the full user, rate-limit/lockout
+against brute force, generic error message (&quot;invalid credentials&quot; — don't reveal which part was wrong), audit logging.</div></div>
+</section>
+
+<section class="topic" data-title="Worked example: Task API with NFRs (one company's final round)">
+<h2>Worked example: Task API with NFRs (one company's final round)</h2>
+<p><b>Spec:</b> CRUD for tasks <code>{id: guid, title: string (required, max 100), description, status: Pending|InProgress|Completed, createdAt}</code>;
+endpoints <code>POST /api/tasks</code>, <code>GET /api/tasks</code>, <code>GET /api/tasks/{id}</code>, <code>PATCH /api/tasks/{id}/status</code>, <code>DELETE /api/tasks/{id}</code>;
+<b>NFRs:</b> in-memory storage (<code>Dictionary</code>/<code>ConcurrentDictionary</code>), safe for concurrent requests, &lt; 200 ms, 400 for validation, 404 not found,
+500 for unhandled errors, <code>ILogger</code>, <code>/health</code>, clean separation (Controller/endpoint → Service → Repository).</p>
+<p>Create with <code>dotnet new web -n TaskApi</code> and replace <code>Program.cs</code> with:</p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run (ASP.NET Core - dotnet new web)
+using System.Collections.Concurrent;
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton&lt;ITaskRepository, InMemoryTaskRepository&gt;();   // singleton: the store must outlive requests
+builder.Services.AddScoped&lt;ITaskService, TaskService&gt;();
+builder.Services.AddProblemDetails();                                         // RFC 7807 bodies for errors
+builder.Services.AddHealthChecks();
+builder.Services.ConfigureHttpJsonOptions(o =&gt;
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));      // &quot;status&quot;: &quot;Pending&quot; instead of 0
+
+var app = builder.Build();
+app.UseExceptionHandler();                                                    // unhandled -&gt; 500 ProblemDetails (no stack trace leaked)
+app.MapHealthChecks(&quot;/health&quot;);
+
+var tasks = app.MapGroup(&quot;/api/tasks&quot;);
+
+tasks.MapPost(&quot;/&quot;, (CreateTaskRequest req, ITaskService svc) =&gt;
+{
+    var errors = Validate(req);
+    if (errors.Count &gt; 0) return Results.ValidationProblem(errors);          // 400
+    var created = svc.Create(req);
+    return Results.Created($&quot;/api/tasks/{created.Id}&quot;, created);              // 201 + Location
+});
+
+tasks.MapGet(&quot;/&quot;, (ITaskService svc) =&gt; Results.Ok(svc.GetAll()));
+tasks.MapGet(&quot;/{id:guid}&quot;, (Guid id, ITaskService svc) =&gt;
+    svc.Get(id) is { } t ? Results.Ok(t) : Results.NotFound());               // 404
+
+tasks.MapPatch(&quot;/{id:guid}/status&quot;, (Guid id, UpdateStatusRequest req, ITaskService svc) =&gt;
+{
+    // accept the status as text and parse it ourselves, so a bad value is a 400 (not a deserialization 500)
+    if (!Enum.TryParse&lt;TaskItemStatus&gt;(req.Status, ignoreCase: true, out var status) || !Enum.IsDefined(status))
+        return Results.ValidationProblem(new Dictionary&lt;string, string[]&gt; { [&quot;status&quot;] = new[] { &quot;Use Pending, InProgress or Completed.&quot; } });
+    return svc.UpdateStatus(id, status) is { } t ? Results.Ok(t) : Results.NotFound();
+});
+
+tasks.MapDelete(&quot;/{id:guid}&quot;, (Guid id, ITaskService svc) =&gt; svc.Delete(id) ? Results.NoContent() : Results.NotFound());
+
+app.Run();
+
+static Dictionary&lt;string, string[]&gt; Validate(object model)
+{
+    var results = new List&lt;ValidationResult&gt;();
+    Validator.TryValidateObject(model, new ValidationContext(model), results, validateAllProperties: true);
+    return results.GroupBy(r =&gt; r.MemberNames.FirstOrDefault() ?? &quot;&quot;)
+                  .ToDictionary(g =&gt; g.Key, g =&gt; g.Select(r =&gt; r.ErrorMessage ?? &quot;Invalid&quot;).ToArray());
+}
+
+public enum TaskItemStatus { Pending, InProgress, Completed }
+public sealed record TaskItem(Guid Id, string Title, string? Description, TaskItemStatus Status, DateTime CreatedAt);
+public sealed class CreateTaskRequest
+{
+    [Required, StringLength(100)] public string Title { get; set; } = &quot;&quot;;
+    [StringLength(1000)] public string? Description { get; set; }
+}
+public sealed record UpdateStatusRequest(string Status);
+
+public interface ITaskRepository
+{
+    void Add(TaskItem item);
+    TaskItem? Get(Guid id);
+    IReadOnlyList&lt;TaskItem&gt; GetAll();
+    TaskItem? Update(Guid id, Func&lt;TaskItem, TaskItem&gt; change);
+    bool Delete(Guid id);
+}
+
+public sealed class InMemoryTaskRepository : ITaskRepository
+{
+    private readonly ConcurrentDictionary&lt;Guid, TaskItem&gt; _items = new();       // thread-safe for concurrent requests
+    public void Add(TaskItem item) =&gt; _items[item.Id] = item;
+    public TaskItem? Get(Guid id) =&gt; _items.TryGetValue(id, out var t) ? t : null;
+    public IReadOnlyList&lt;TaskItem&gt; GetAll() =&gt; _items.Values.OrderBy(t =&gt; t.CreatedAt).ToList();
+    public bool Delete(Guid id) =&gt; _items.TryRemove(id, out _);
+    public TaskItem? Update(Guid id, Func&lt;TaskItem, TaskItem&gt; change)
+    {
+        while (_items.TryGetValue(id, out var current))
+        {
+            if (_items.TryUpdate(id, change(current), current)) return _items[id];   // compare-and-swap: no lost updates
+        }
+        return null;
+    }
+}
+
+public interface ITaskService
+{
+    TaskItem Create(CreateTaskRequest request);
+    TaskItem? Get(Guid id);
+    IReadOnlyList&lt;TaskItem&gt; GetAll();
+    TaskItem? UpdateStatus(Guid id, TaskItemStatus status);
+    bool Delete(Guid id);
+}
+
+public sealed class TaskService : ITaskService
+{
+    private readonly ITaskRepository _repo;
+    private readonly ILogger&lt;TaskService&gt; _logger;
+    public TaskService(ITaskRepository repo, ILogger&lt;TaskService&gt; logger) =&gt; (_repo, _logger) = (repo, logger);
+
+    public TaskItem Create(CreateTaskRequest r)
+    {
+        var item = new TaskItem(Guid.NewGuid(), r.Title.Trim(), r.Description, TaskItemStatus.Pending, DateTime.UtcNow);
+        _repo.Add(item);
+        _logger.LogInformation(&quot;Task {TaskId} created&quot;, item.Id);                  // structured logging
+        return item;
+    }
+    public TaskItem? Get(Guid id) =&gt; _repo.Get(id);
+    public IReadOnlyList&lt;TaskItem&gt; GetAll() =&gt; _repo.GetAll();
+    public TaskItem? UpdateStatus(Guid id, TaskItemStatus status) =&gt; _repo.Update(id, t =&gt; t with { Status = status });
+    public bool Delete(Guid id)
+    {
+        bool deleted = _repo.Delete(id);
+        if (deleted) _logger.LogInformation(&quot;Task {TaskId} deleted&quot;, id);
+        return deleted;
+    }
+}</code></pre>
+<p><b>How it meets the NFRs (say this):</b> O(1) dictionary operations keep responses well under 200 ms; <code>ConcurrentDictionary</code> + <code>TryUpdate</code>
+give thread safety; DataAnnotations → 400 ValidationProblem; <code>UseExceptionHandler</code> + <code>AddProblemDetails</code> → 500 without leaking internals;
+<code>ILogger</code> structured logs; <code>/health</code> endpoint; separated endpoint/service/repository layers registered via DI (swap the repository for EF Core later).</p>
+</section>
+
+<section class="topic" data-title="API versioning">
+<h2>API versioning</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;how to achieve versioning&quot;, &quot;how to update the Web API version&quot;, &quot;manage changes in an API consumed by multiple clients&quot;,
+&quot;legacy client needs the old behaviour while new clients get the new one&quot;, &quot;versioning disadvantages and how to decide whether to version&quot;.</i></div>
+<p>Strategies: <b>URL segment</b> <code>/api/v2/orders</code> (most visible, cache-friendly), <b>query string</b> <code>?api-version=2.0</code>, <b>header</b> <code>X-Api-Version: 2</code>,
+<b>media type</b> <code>Accept: application/vnd.company.v2+json</code>. Library: <b>Asp.Versioning.Http / Asp.Versioning.Mvc</b>:</p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+builder.Services.AddApiVersioning(o =&gt;
+{
+    o.DefaultApiVersion = new ApiVersion(1, 0);
+    o.AssumeDefaultVersionWhenUnspecified = true;     // old clients without a version keep working
+    o.ReportApiVersions = true;                       // api-supported-versions response header
+    o.ApiVersionReader = ApiVersionReader.Combine(new UrlSegmentApiVersionReader(), new HeaderApiVersionReader(&quot;X-Api-Version&quot;));
+});
+
+[ApiController, ApiVersion(&quot;1.0&quot;), ApiVersion(&quot;2.0&quot;), Route(&quot;api/v{version:apiVersion}/orders&quot;)]
+public class OrdersController : ControllerBase
+{
+    [HttpGet, MapToApiVersion(&quot;1.0&quot;)] public IActionResult GetV1() =&gt; Ok(&quot;v1 shape&quot;);
+    [HttpGet, MapToApiVersion(&quot;2.0&quot;)] public IActionResult GetV2() =&gt; Ok(&quot;v2 shape&quot;);
+}</code></pre>
+<p><b>When to version:</b> only for <b>breaking changes</b> (removing/renaming fields, changing types/semantics, new required inputs). Additive changes
+(new optional fields, new endpoints) don't need a new version — consumers must ignore unknown fields (tolerant reader).
+<b>Disadvantages:</b> multiple code paths to maintain/test, documentation per version, clients lag behind. Mitigate with deprecation headers
+(<code>Sunset</code>, <code>Deprecation</code>), timelines, and usage telemetry before removing a version.</p>
+</section>
+
+<section class="topic" data-title="Content negotiation, JSON vs XML">
+<h2>Content negotiation, JSON vs XML</h2>
+<p><b>Content negotiation</b> = the server chooses the response format based on the request's <b><code>Accept</code></b> header (and parses input based on
+<code>Content-Type</code>). JSON is the default in ASP.NET Core; add XML with <code>builder.Services.AddControllers().AddXmlSerializerFormatters()</code>;
+<code>ReturnHttpNotAcceptable = true</code> → 406 when the format isn't supported. <b>MediaTypeFormatter</b> = the ASP.NET Web API 2 name for input/output formatters.
+<i>&quot;Read two types — JSON and XML — from a single endpoint&quot;</i> / <i>&quot;legacy expects XML, new expects JSON&quot;</i>: content negotiation does it.
+<i>&quot;Can we convert XML to JSON?&quot;</i> — yes: deserialize XML to objects then serialize as JSON, or <code>JsonConvert.SerializeXmlNode</code> (Newtonsoft).
+<i>&quot;Which to choose?&quot;</i> — JSON: lighter, native to JavaScript, the web default; XML: schemas/namespaces, legacy/SOAP/enterprise integrations.
+<b>JSON response has null properties — remove them:</b> <code>builder.Services.AddControllers().AddJsonOptions(o =&gt;
+o.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull);</code>.
+<b>Serialization libraries:</b> <code>System.Text.Json</code> (built in, fast), Newtonsoft.Json (Json.NET, more features). Serialization = object → JSON/XML/bytes; deserialization = back.</p>
+</section>
+
+<section class="topic" data-title="Caching APIs">
+<h2>Caching APIs</h2>
+<table>
+<tr><th>Type</th><th>Where</th><th>How</th><th>Note</th></tr>
+<tr><td><b>In-memory</b></td><td>Each server's RAM</td><td><code>IMemoryCache</code> (<code>GetOrCreateAsync</code>, absolute/sliding expiration, <code>SizeLimit</code>)</td><td>Fastest; not shared across instances; lost on restart</td></tr>
+<tr><td><b>Distributed</b></td><td>Redis / SQL Server / NCache</td><td><code>IDistributedCache</code>, <code>StackExchange.Redis</code></td><td>Shared by all instances, survives restarts; network + serialization cost</td></tr>
+<tr><td><b>HybridCache</b> (.NET 9)</td><td>L1 memory + L2 distributed</td><td><code>HybridCache.GetOrCreateAsync</code></td><td>Stampede protection, tags</td></tr>
+<tr><td><b>HTTP response caching</b></td><td>Browser / proxies / CDN</td><td><code>Cache-Control: public, max-age=60</code>, <code>ETag</code> + <code>If-None-Match</code> → 304, <code>[ResponseCache]</code></td><td>Client-side; no server memory</td></tr>
+<tr><td><b>Output caching</b> (.NET 7)</td><td>Server</td><td><code>AddOutputCache</code> + <code>.CacheOutput()</code></td><td>Server stores whole responses; supports tag-based eviction</td></tr>
+</table>
+<ul>
+<li><i>&quot;What data would you cache?&quot;</i> Read-heavy, rarely changing, expensive to compute: reference data, product catalogue, config, permissions, computed reports.
+Not: highly volatile or user-sensitive data without per-user keys.</li>
+<li><b>TTL/expiration</b>: absolute (expire at a fixed time) vs sliding (extend on access) — combine both so hot entries can't live forever. Invalidate on writes.</li>
+<li><b>Web API caching disadvantages:</b> stale data, invalidation complexity, memory usage, cache stampede, per-user data leaking via shared caches (always vary by auth/user).</li>
+<li><b>In-proc vs out-of-proc</b> (asked): in-proc = in the app's memory (fast, per instance); out-of-proc = separate process/server (Redis, SQL state server).</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+public async Task&lt;Product?&gt; GetProductAsync(int id, CancellationToken ct) =&gt;
+    await _cache.GetOrCreateAsync($&quot;product:{id}&quot;, async entry =&gt;
+    {
+        entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10);
+        entry.SlidingExpiration = TimeSpan.FromMinutes(2);
+        return await _db.Products.AsNoTracking().FirstOrDefaultAsync(p =&gt; p.Id == id, ct);
+    });</code></pre>
+</section>
+
+<section class="topic" data-title="Rate limiting / throttling">
+<h2>Rate limiting / throttling</h2>
+<p><b>What:</b> limit how many requests a client can make in a window. <b>Why:</b> security (brute force, scraping, DoS), fair use, protect
+downstream resources/cost. <b>Throttling</b> from a performance perspective = deliberately slowing/queueing requests so the system stays healthy.</p>
+<p>ASP.NET Core (.NET 7+) built-in middleware:</p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+builder.Services.AddRateLimiter(o =&gt;
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy(&quot;per-user&quot;, ctx =&gt; RateLimitPartition.GetFixedWindowLimiter(
+        partitionKey: ctx.User.Identity?.Name ?? ctx.Connection.RemoteIpAddress?.ToString() ?? &quot;anon&quot;,
+        factory: _ =&gt; new FixedWindowRateLimiterOptions { PermitLimit = 100, Window = TimeSpan.FromMinutes(1) }));
+});
+app.UseRateLimiter();
+app.MapGet(&quot;/api/orders&quot;, () =&gt; &quot;...&quot;).RequireRateLimiting(&quot;per-user&quot;);</code></pre>
+<p>Algorithms: <b>fixed window</b>, <b>sliding window</b>, <b>token bucket</b> (allows bursts), <b>concurrency limiter</b>. Other tools: Azure APIM
+(<code>rate-limit-by-key</code>, <code>quota-by-key</code>), Azure Front Door/WAF, AWS API Gateway throttling, AspNetCoreRateLimit (older library), Nginx <code>limit_req</code>.
+In a multi-instance deployment keep counters in a shared store (Redis) or enforce at the gateway.
+<i>&quot;Rate limiting in APIM while scaling the backend — do we lose requests?&quot;</i> Rejected requests get 429 (the client should retry with backoff); scaling
+the backend raises the limit you can afford; to avoid loss, put spikes into a <b>queue</b> instead of rejecting.</p>
+</section>
+
+<section class="topic" data-title="Securing and documenting APIs (summary; details in 09)">
+<h2>Securing and documenting APIs (summary; details in 09)</h2>
+<p>HTTPS + HSTS, OAuth2/JWT, policies/roles, validate input, parameterised queries, rate limiting, CORS whitelist, API keys for partners
+(<code>x-api-key</code> header checked by middleware or APIM subscription keys), secrets in Key Vault, security headers, logging without PII,
+dependency scanning, OWASP API Top 10.</p>
+<p><b>Swagger / OpenAPI:</b> OpenAPI is the <b>specification</b> (JSON/YAML describing endpoints, models, auth); Swagger UI is the interactive docs
+tool. .NET 9+ has built-in <code>AddOpenApi()</code>/<code>MapOpenApi()</code> (Microsoft.AspNetCore.OpenApi); Swashbuckle/NSwag are popular libraries.
+Advantages: interactive testing, client <b>code generation</b> (NSwag, Kiota, OpenAPI Generator), contract-first development.</p>
+<ul>
+<li><b>Hide an endpoint from Swagger:</b> <code>[ApiExplorerSettings(IgnoreApi = true)]</code> or <code>.ExcludeFromDescription()</code>.</li>
+<li><b>Disable Swagger in production:</b> only call <code>app.UseSwagger()</code> inside <code>if (app.Environment.IsDevelopment())</code>.</li>
+<li><b>Group/categorise APIs:</b> <code>[Tags(&quot;Orders&quot;)]</code>, <code>.WithTags(&quot;Orders&quot;)</code>, <code>GroupName</code> per version.</li>
+<li><b>Sharing APIs with clients:</b> publish the OpenAPI document, a developer portal (APIM), Postman collections, SDKs.
+<b>Testing tools:</b> Postman (collections, environments, tests, Newman in CI), Swagger UI, Fiddler (inspect/modify traffic), curl, <code>.http</code> files
+in Visual Studio/VS Code, k6/JMeter for load. <i>&quot;How to find if the API can take the load of N users?&quot;</i> — load test (k6, JMeter, Azure Load
+Testing) with realistic scenarios, watch p95 latency/error rate/CPU/DB DTU, find the breaking point.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="REST vs SOAP vs WCF vs gRPC vs GraphQL">
+<h2>REST vs SOAP vs WCF vs gRPC vs GraphQL</h2>
+<table>
+<tr><th></th><th>REST</th><th>SOAP / WCF</th><th>gRPC</th><th>GraphQL</th></tr>
+<tr><td>Format</td><td>JSON (any)</td><td>XML envelope</td><td>Protobuf binary</td><td>JSON</td></tr>
+<tr><td>Transport</td><td>HTTP</td><td>HTTP, TCP, named pipes, MSMQ (WCF)</td><td>HTTP/2</td><td>HTTP</td></tr>
+<tr><td>Contract</td><td>OpenAPI (optional)</td><td>WSDL (strict)</td><td><code>.proto</code> (strict)</td><td>Schema (strict)</td></tr>
+<tr><td>Strengths</td><td>Simple, cacheable, ubiquitous, browser-friendly</td><td>WS-* standards (WS-Security, transactions, reliable messaging)</td><td>Fast, small payloads, streaming, codegen</td><td>Client asks exactly the fields it needs; one endpoint</td></tr>
+<tr><td>Weak</td><td>Over/under-fetching, no strict contract</td><td>Heavy, complex config</td><td>Limited browser support, not human-readable</td><td>Caching harder, query complexity</td></tr>
+<tr><td>Use</td><td>Public/web APIs</td><td>Legacy enterprise/banking integrations</td><td>Internal microservice calls</td><td>Front ends aggregating many sources</td></tr>
+</table>
+<p><b>WCF essentials (asked):</b> <b>ABC</b> = <b>A</b>ddress (where), <b>B</b>inding (how: <code>BasicHttpBinding</code> (SOAP 1.1, interoperable), <code>WSHttpBinding</code>
+(WS-* security/transactions), <code>NetTcpBinding</code> (fast, .NET-to-.NET), <code>NetNamedPipeBinding</code> (same machine), <code>NetMsmqBinding</code> (queued),
+<code>WebHttpBinding</code> (REST)), <b>C</b>ontract (what: <code>[ServiceContract]</code>, <code>[OperationContract]</code>, <code>[DataContract]</code>, <code>[FaultContract]</code>).
+Consume it by adding a <b>service reference</b> (generates a proxy from WSDL) and configuring the endpoint/binding.
+<b>When WCF over REST?</b> Existing SOAP consumers, need for WS-Security/transactions/reliable messaging, non-HTTP transports (TCP, MSMQ)
+inside an enterprise. <b>Why Web API over WCF?</b> Simpler, lightweight JSON, HTTP-native (caching, verbs), works for browsers/mobile, cross-platform
+.NET Core (WCF server isn't in .NET Core; CoreWCF is a community port). <i>&quot;Which configuration is difficult in WCF compared to REST?&quot;</i> — bindings,
+security modes and behaviours in <code>web.config</code> (<code>system.serviceModel</code>) versus a few lines in Program.cs.</p>
+<p><b>SignalR</b> — real-time push (see 06). <b>&quot;How to call multiple APIs in a single call&quot;</b> — aggregator endpoint/BFF or GraphQL.</p>
+</section>
+
+<div class="footer-nav"><a href="07-dependency-injection.html">&larr; Dependency Injection in .NET</a><a href="09-security-authentication.html">Next: Security — Authentication, Authorization, JWT, OAuth2/OIDC, CORS, OWASP &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

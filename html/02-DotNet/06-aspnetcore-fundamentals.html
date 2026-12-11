@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASP.NET Core Fundamentals — Hosting, Pipeline, Middleware, Filters, Routing, Configuration - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-06-aspnetcore-fundamentals">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#127760; ASP.NET Core Fundamentals — Hosting, Pipeline, Middleware, Filters, Routing, Configuration</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#127760; ASP.NET Core Fundamentals — Hosting, Pipeline, Middleware, Filters, Routing, Configuration</h1>
+  <p>.NET and C#: page 6 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">14 topics</span><span class="chip">8 code samples</span><span class="chip">4 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>ASP.NET Core snippets need a web project (<code>dotnet new web</code> / <code>dotnet new webapi</code>) — online console compilers can't run them,
+so they are marked <code>// no-run</code>.</p>
+</div>
+
+<section class="topic" data-title=".NET Framework vs .NET Core vs .NET 5+ vs .NET Standard">
+<h2>.NET Framework vs .NET Core vs .NET 5+ vs .NET Standard</h2>
+<table>
+<tr><th></th><th>.NET Framework (4.x)</th><th>.NET Core 1–3.1 → <b>.NET 5, 6, 7, 8, 9, 10</b></th><th>.NET Standard</th></tr>
+<tr><td>Platforms</td><td><b>Windows only</b></td><td>Windows, Linux, macOS, containers</td><td>A <b>specification</b> (API contract), not a runtime</td></tr>
+<tr><td>Open source</td><td>Reference source only</td><td>Fully open source</td><td>—</td></tr>
+<tr><td>Hosting</td><td>IIS only (System.Web)</td><td>Kestrel, IIS (in/out of process), Nginx, Docker, Windows service</td><td>—</td></tr>
+<tr><td>Performance</td><td>Older</td><td>Much faster (Kestrel, Span, JIT improvements)</td><td>—</td></tr>
+<tr><td>Deployment</td><td>Machine-wide install</td><td>Side-by-side versions, self-contained, single-file, Native AOT</td><td>—</td></tr>
+<tr><td>DI, config, logging</td><td>Third-party / web.config</td><td><b>Built in</b></td><td>—</td></tr>
+<tr><td>Status</td><td>Maintenance (4.8.1 last)</td><td>Active, yearly releases (even = LTS)</td><td>Last version 2.1; replaced by targeting <code>net8.0</code> etc.</td></tr>
+<tr><td>App models</td><td>WebForms, WCF server, WF, ASP.NET MVC 5</td><td>ASP.NET Core MVC/Web API/Minimal APIs, Razor Pages, Blazor, gRPC, SignalR, Worker services, MAUI</td><td>—</td></tr>
+</table>
+<ul>
+<li><b>.NET Standard</b> lets one library run on both .NET Framework and .NET Core (<i>&quot;how to enable code sharing across .NET platforms&quot;</i> →
+target <code>netstandard2.0</code>, or <b>multi-target</b> <code>&lt;TargetFrameworks&gt;net48;net8.0&lt;/TargetFrameworks&gt;</code>). <i>&quot;How can we use the same code in .NET 4.8 and .NET 8?&quot;</i> — exactly that.</li>
+<li><b>Why was .NET Core introduced?</b> Cross-platform, cloud/container-ready, high performance, modular (NuGet), side-by-side versioning, open source.</li>
+<li><b>Why is .NET Framework still in production?</b> Huge existing apps (WebForms, WCF, Windows-only dependencies), it's still supported with
+Windows, and migration costs money/risk.</li>
+<li><b>Advantages of .NET Core</b> (asked many times): cross-platform, performance, built-in DI/config/logging, unified MVC + Web API,
+minimal APIs, cloud-native features (health checks, OpenTelemetry), container friendly, CLI tooling.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Program.cs, hosting model, Kestrel, IIS">
+<h2>Program.cs, hosting model, Kestrel, IIS</h2>
+<p><b>.NET 6+ minimal hosting</b> (<code>Program.cs</code> replaces <code>Startup.cs</code>):</p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+var builder = WebApplication.CreateBuilder(args);     // 1. host: config (appsettings, env vars, user secrets), logging, DI container
+
+builder.Services.AddControllers();                     // 2. register services (old Startup.ConfigureServices)
+builder.Services.AddScoped&lt;IOrderService, OrderService&gt;();
+builder.Services.AddAuthentication().AddJwtBearer();
+
+var app = builder.Build();                             // 3. build the app (container is now read-only)
+
+app.UseExceptionHandler(&quot;/error&quot;);                     // 4. middleware pipeline (old Startup.Configure) - ORDER MATTERS
+app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();                                  // 5. endpoints
+
+app.Run();                                             // 6. start Kestrel and listen</code></pre>
+<p><b>Startup.cs (pre-.NET 6) — &quot;the two main methods&quot;:</b> <code>ConfigureServices(IServiceCollection)</code> registers dependencies;
+<code>Configure(IApplicationBuilder, IWebHostEnvironment)</code> builds the middleware pipeline.</p>
+<ul>
+<li><b>Kestrel</b>: the cross-platform, high-performance web server built into ASP.NET Core. Can face the internet directly or sit behind a
+<b>reverse proxy</b> (IIS, Nginx, Apache, Azure Front Door/App Gateway) for TLS offloading, load balancing, port sharing.</li>
+<li><b>IIS hosting models:</b> <b>in-process</b> (default; app runs inside the IIS worker process <code>w3wp.exe</code> via ANCM — fastest) vs
+<b>out-of-process</b> (IIS forwards requests to a separate Kestrel process). Asked as <i>&quot;InProcess and out of process&quot;</i>.</li>
+<li><b>&quot;How does .NET Core support web servers other than IIS?&quot;</b> — the app <i>is</i> a console app that hosts Kestrel; any reverse proxy can forward to it.</li>
+<li><b>Ways to host an API:</b> IIS, Azure App Service, containers (AKS, Container Apps, ECS), Linux VM with Nginx + systemd, Windows Service,
+Azure Functions (for serverless endpoints).</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Request lifecycle / pipeline (asked: &quot;explain the request pipeline from a Postman hit to the response&quot;)">
+<h2>Request lifecycle / pipeline (asked: &quot;explain the request pipeline from a Postman hit to the response&quot;)</h2>
+<ol>
+<li>Client (Postman/browser) resolves DNS → TCP connection → <b>TLS handshake</b> → sends an HTTP request.</li>
+<li>Load balancer / reverse proxy / API gateway forwards to an instance.</li>
+<li><b>Kestrel</b> parses the raw bytes into an <code>HttpContext</code> (Request, Response, User, Items, RequestServices).</li>
+<li>A <b>DI scope</b> is created for the request.</li>
+<li>The <b>middleware pipeline</b> runs in order: exception handler → HSTS/HTTPS redirection → static files → routing → CORS → authentication →
+authorization → rate limiting → custom middleware → endpoint.</li>
+<li><b>Routing</b> matches the URL to an endpoint (controller action or minimal API handler).</li>
+<li>For MVC: <b>filters</b> run (authorization → resource → model binding → action filters → action → result filters), model binding and
+validation populate parameters.</li>
+<li>The action calls services → DB/other APIs.</li>
+<li>The result (<code>IActionResult</code>) is <b>serialised</b> (content negotiation, JSON by default) into the response.</li>
+<li>Response flows <b>back through the middleware in reverse order</b>; Kestrel writes bytes; the DI scope is disposed.</li>
+</ol>
+<p><b>MVC request lifecycle (classic, asked):</b> routing → controller factory creates the controller → action invoker → authorization filters →
+model binding → action filters → action executes → result filters → view engine renders the view (or a result is serialised) → response.</p>
+</section>
+
+<section class="topic" data-title="Middleware">
+<h2>Middleware</h2>
+<p><b>Middleware</b> = a component in the request pipeline that can inspect/modify the request, call the <b>next</b> middleware, and inspect/modify
+the response on the way back (Chain of Responsibility). Each is a <code>RequestDelegate</code> (<code>Task Invoke(HttpContext)</code>).</p>
+<p><b>Built-in middleware:</b> <code>UseExceptionHandler</code>, <code>UseDeveloperExceptionPage</code>, <code>UseHsts</code>, <code>UseHttpsRedirection</code>, <code>UseStaticFiles</code>, <code>UseRouting</code>,
+<code>UseCors</code>, <code>UseAuthentication</code>, <code>UseAuthorization</code>, <code>UseRateLimiter</code>, <code>UseResponseCaching</code>, <code>UseResponseCompression</code>, <code>UseSession</code>,
+<code>UseOutputCache</code>, <code>UseHealthChecks</code>/<code>MapHealthChecks</code>, <code>UseSwagger</code>.</p>
+<p><b>Order matters</b> (asked): exception handling first (so it catches everything), <code>UseRouting</code> before <code>UseCors</code>/<code>UseAuthentication</code>/<code>UseAuthorization</code>,
+authentication <b>before</b> authorization, endpoints last.</p>
+<h3><code>Use</code> vs <code>Run</code> vs <code>Map</code> (vs <code>MapWhen</code>, <code>UseWhen</code>)</h3>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+app.Use(async (context, next) =&gt;                     // Use: does something, then calls the next middleware
+{
+    Console.WriteLine(&quot;Use - before&quot;);
+    await next(context);
+    Console.WriteLine(&quot;Use - after&quot;);                // runs on the way back
+});
+
+app.Map(&quot;/health-simple&quot;, branch =&gt;                   // Map: branches the pipeline by PATH prefix
+    branch.Run(async ctx =&gt; await ctx.Response.WriteAsync(&quot;OK&quot;)));
+
+app.MapWhen(ctx =&gt; ctx.Request.Query.ContainsKey(&quot;debug&quot;),   // MapWhen: branch by any condition
+    branch =&gt; branch.Run(ctx =&gt; ctx.Response.WriteAsync(&quot;debug branch&quot;)));
+
+app.Run(async context =&gt;                              // Run: TERMINAL middleware, no `next` - the pipeline ends here
+    await context.Response.WriteAsync(&quot;Hello from Run&quot;));</code></pre>
+<ul>
+<li><b>Terminating (short-circuit) middleware</b>: doesn't call <code>next</code> — e.g. <code>app.Run</code>, static files when a file is found, a rate limiter returning 429,
+an IP-blocking middleware returning 403. <i>&quot;How to terminate middleware?&quot;</i> → don't call <code>next()</code> and write the response.</li>
+<li><b>Real-time scenario of <code>app.Run</code></b>: a fallback &quot;404 / service is up&quot; responder at the end of a pipeline, or a tiny health endpoint.</li>
+</ul>
+<h3>Custom middleware (asked to write in almost every interview)</h3>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+public sealed class RequestTimingMiddleware
+{
+    private readonly RequestDelegate _next;
+    private readonly ILogger&lt;RequestTimingMiddleware&gt; _logger;
+
+    public RequestTimingMiddleware(RequestDelegate next, ILogger&lt;RequestTimingMiddleware&gt; logger)
+    {
+        _next = next;           // middleware classes are created ONCE (singleton-like):
+        _logger = logger;       // inject only singletons in the constructor...
+    }
+
+    public async Task InvokeAsync(HttpContext context /*, IScopedService scoped */)   // ...and scoped services as InvokeAsync parameters
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        context.Response.OnStarting(() =&gt;                       // add a header before the response starts streaming
+        {
+            context.Response.Headers[&quot;X-Elapsed-Ms&quot;] = sw.ElapsedMilliseconds.ToString();
+            return Task.CompletedTask;
+        });
+        try
+        {
+            await _next(context);
+        }
+        finally
+        {
+            _logger.LogInformation(&quot;{Method} {Path} -&gt; {Status} in {Elapsed} ms&quot;,
+                context.Request.Method, context.Request.Path, context.Response.StatusCode, sw.ElapsedMilliseconds);
+        }
+    }
+}
+
+public static class RequestTimingMiddlewareExtensions
+{
+    public static IApplicationBuilder UseRequestTiming(this IApplicationBuilder app) =&gt; app.UseMiddleware&lt;RequestTimingMiddleware&gt;();
+}
+
+// Program.cs
+app.UseRequestTiming();</code></pre>
+<p><b>Steps/care points for custom middleware:</b> constructor takes <code>RequestDelegate next</code>; method <code>Invoke</code>/<code>InvokeAsync(HttpContext)</code>;
+inject scoped services as method parameters (not constructor — captive dependency); always <code>await next(context)</code> unless short-circuiting;
+don't write to the response after <code>next</code> if it already started (<code>context.Response.HasStarted</code>); handle exceptions; register with <code>UseMiddleware&lt;T&gt;</code>
+in the right position. Alternative: implement <code>IMiddleware</code> (factory-activated, can be registered as scoped).</p>
+<div class="qa"><div class="q">&quot;Apply custom middleware to a specific controller only?&quot;</div><div class="a">Middleware is global by nature; options: <code>app.UseWhen(ctx =&gt; ctx.Request.Path.StartsWithSegments(&quot;/api/orders&quot;), b =&gt; b.UseMiddleware&lt;X&gt;())</code>,
+or use an <b>action filter</b> / endpoint filter instead, or <code>[MiddlewareFilter]</code>.</div></div>
+<div class="qa"><div class="q">What happens if one middleware throws?</div><div class="a">The exception propagates back up through the earlier middleware; the exception-handling
+middleware (registered first) catches it and produces a 500/ProblemDetails. If nothing catches it, Kestrel returns 500 and logs it.</div></div>
+<p><b>Middleware execution order question</b> (given <code>UseMiddleware&lt;Logging&gt;(); UseMiddleware&lt;Authentication&gt;(); UseMiddleware&lt;Response&gt;()</code>):
+request: Logging → Authentication → Response; response: Response → Authentication → Logging (reverse, like nested function calls).</p>
+</section>
+
+<section class="topic" data-title="Filters (MVC / Web API)">
+<h2>Filters (MVC / Web API)</h2>
+<p>Filters run <b>inside</b> the MVC action invocation pipeline (after routing selected a controller action) and have access to MVC context
+(action arguments, <code>ModelState</code>, the <code>IActionResult</code>).</p>
+<p><b>Types and execution order:</b></p>
+<ol>
+<li><b>Authorization filters</b> (<code>[Authorize]</code>, <code>IAuthorizationFilter</code>) — first; can short-circuit with 401/403.</li>
+<li><b>Resource filters</b> (<code>IResourceFilter</code>) — before model binding; caching, short-circuit.</li>
+<li><b>Model binding + validation</b> happen here.</li>
+<li><b>Action filters</b> (<code>IActionFilter</code>/<code>ActionFilterAttribute</code>) — before/after the action; validation, logging, modifying arguments.</li>
+<li><b>Exception filters</b> (<code>IExceptionFilter</code>) — handle exceptions thrown by actions/filters (not by middleware).</li>
+<li><b>Result filters</b> (<code>IResultFilter</code>) — before/after the result executes (add headers, wrap responses).
+(+ <b>Endpoint filters</b> for minimal APIs, .NET 7.)</li>
+</ol>
+<div class="qa"><div class="q">Can we change the order?</div><div class="a">Yes: scope order (global → controller → action for &quot;before&quot; methods, reversed for &quot;after&quot;), and the <code>Order</code>
+property (<code>IOrderedFilter</code>) — lower runs first.</div></div>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+public sealed class ValidateModelAttribute : ActionFilterAttribute
+{
+    public override void OnActionExecuting(ActionExecutingContext context)
+    {
+        if (!context.ModelState.IsValid)
+            context.Result = new BadRequestObjectResult(context.ModelState);   // short-circuit before the action
+    }
+}
+
+public sealed class GlobalExceptionFilter : IExceptionFilter
+{
+    private readonly ILogger&lt;GlobalExceptionFilter&gt; _logger;
+    public GlobalExceptionFilter(ILogger&lt;GlobalExceptionFilter&gt; logger) =&gt; _logger = logger;
+    public void OnException(ExceptionContext context)
+    {
+        _logger.LogError(context.Exception, &quot;Unhandled exception in {Action}&quot;, context.ActionDescriptor.DisplayName);
+        context.Result = new ObjectResult(new { error = &quot;Something went wrong&quot; }) { StatusCode = 500 };
+        context.ExceptionHandled = true;
+    }
+}
+
+// register globally
+builder.Services.AddControllers(o =&gt; o.Filters.Add&lt;GlobalExceptionFilter&gt;());
+// or per controller/action: [ValidateModel], [ServiceFilter(typeof(MyFilter))] (filter resolved from DI), [TypeFilter(typeof(MyFilter))]</code></pre>
+<h3>Middleware vs Filters (asked constantly)</h3>
+<table>
+<tr><th></th><th>Middleware</th><th>Filter</th></tr>
+<tr><td>Scope</td><td><b>Every</b> request (static files, minimal APIs, MVC)</td><td>Only MVC/Razor Pages actions (endpoint filters for minimal APIs)</td></tr>
+<tr><td>Position</td><td>ASP.NET Core pipeline, before routing picks an action</td><td>Inside the MVC action invocation</td></tr>
+<tr><td>Context</td><td><code>HttpContext</code> only</td><td><code>ActionExecutingContext</code> — action arguments, <code>ModelState</code>, controller, result</td></tr>
+<tr><td>Granularity</td><td>Global (or path branches)</td><td>Global, per controller, per action via attributes</td></tr>
+<tr><td>Use for</td><td>Cross-cutting HTTP concerns: exception handling, logging, CORS, auth, compression, correlation IDs, rate limiting</td><td>MVC-specific concerns: model validation, action-level auth, caching a specific action, transforming action results</td></tr>
+</table>
+<div class="qa"><div class="q">&quot;Measure request/response time — middleware or filter?&quot;</div><div class="a">Middleware if you want the <b>total</b> time for every request (including
+other middleware and serialization); an action filter if you only want the <b>action's</b> execution time for specific endpoints.
+<b>&quot;Can we use filters instead of middleware?&quot;</b> Only for MVC endpoints, and they won't see requests that never reach MVC (404s, static files).</div></div>
+<p><b>Authorization filter / Authorize attribute</b> (asked): <code>[Authorize]</code> → user must be authenticated; <code>[Authorize(Roles = &quot;Admin,SuperAdmin&quot;)]</code>
+→ any of those roles; <code>[Authorize(Policy = &quot;CanRead&quot;)]</code> → policy; <code>[AllowAnonymous]</code> overrides (e.g. the login endpoint — <i>&quot;how do you exclude the
+login request when you use an auth middleware?&quot;</i> → <code>[AllowAnonymous]</code> / <code>.AllowAnonymous()</code> on that endpoint).</p>
+</section>
+
+<section class="topic" data-title="Routing">
+<h2>Routing</h2>
+<ul>
+<li><b>Conventional routing</b> (MVC with views): templates in Program.cs — <code>app.MapControllerRoute(&quot;default&quot;, &quot;{controller=Home}/{action=Index}/{id?}&quot;)</code>.</li>
+<li><b>Attribute routing</b> (Web APIs): <code>[Route(&quot;api/[controller]&quot;)]</code> on the controller, <code>[HttpGet(&quot;{id:int}&quot;)]</code> on actions. Route
+<b>constraints</b>: <code>{id:int}</code>, <code>{name:alpha}</code>, <code>{date:datetime}</code>, <code>{id:guid}</code>, <code>{slug:regex(...)}</code>; optional <code>{id?}</code>; defaults <code>{page=1}</code>.</li>
+<li><b>Endpoint routing</b> (.NET Core 3+): <code>UseRouting</code> selects the endpoint early so CORS/auth middleware know which endpoint (and its metadata) will run.</li>
+<li><b>Multiple paths to one action</b> (asked: <code>api/payment/add</code> and <code>api/payment/add1</code>): put two route attributes on the same action.</li>
+<li><i>&quot;Why do we declare <code>[HttpPost(&quot;name&quot;)]</code>?&quot;</i> — the string is the route template appended to the controller route (<code>api/orders/name</code>).</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+[ApiController]
+[Route(&quot;api/[controller]&quot;)]            // api/payment
+public class PaymentController : ControllerBase
+{
+    [HttpPost(&quot;add&quot;)]
+    [HttpPost(&quot;add1&quot;)]                 // both URLs hit this action
+    public IActionResult Add(PaymentDto dto) =&gt; Ok();
+
+    [HttpGet(&quot;{id:int}&quot;)]              // api/payment/5  (constraint: int only)
+    public IActionResult Get(int id) =&gt; Ok(id);
+}</code></pre>
+<p><b>Controller vs ControllerBase</b> (asked): <code>ControllerBase</code> has everything for APIs (<code>Ok</code>, <code>BadRequest</code>, <code>NotFound</code>, <code>CreatedAtAction</code>, <code>ModelState</code>,
+<code>User</code>); <code>Controller</code> derives from it and <b>adds view support</b> (<code>View()</code>, <code>PartialView()</code>, <code>ViewBag</code>, <code>TempData</code>). Use <code>ControllerBase</code> for Web APIs.
+<b><code>[ApiController]</code></b> adds: automatic 400 on invalid <code>ModelState</code> (ProblemDetails), binding source inference (<code>[FromBody]</code> for complex types),
+attribute routing required.</p>
+<p><b>MVC controller vs Web API controller (asked &quot;MVC vs Web API&quot;):</b> in ASP.NET Core they're unified — the same <code>Controller</code> pipeline. MVC actions
+typically return views (HTML); API actions return data (JSON/XML) with HTTP semantics. In old ASP.NET they were separate frameworks
+(<code>System.Web.Mvc.Controller</code> vs <code>System.Web.Http.ApiController</code>).</p>
+</section>
+
+<section class="topic" data-title="Model binding, sources, validation">
+<h2>Model binding, sources, validation</h2>
+<p><b>Model binding</b> maps HTTP request data to action parameters. Sources and attributes:</p>
+<table>
+<tr><th>Attribute</th><th>Source</th><th>Example</th></tr>
+<tr><td><code>[FromRoute]</code></td><td>URL path segment</td><td><code>api/orders/{id}</code></td></tr>
+<tr><td><code>[FromQuery]</code></td><td>Query string</td><td><code>?page=2&amp;size=20</code></td></tr>
+<tr><td><code>[FromBody]</code></td><td>Request body (JSON/XML via input formatters); <b>only one per action</b></td><td><code>POST</code> payload</td></tr>
+<tr><td><code>[FromForm]</code></td><td>Form fields / multipart (file uploads <code>IFormFile</code>)</td><td>HTML forms</td></tr>
+<tr><td><code>[FromHeader]</code></td><td>HTTP header</td><td><code>X-Correlation-Id</code></td></tr>
+<tr><td><code>[FromServices]</code></td><td>DI container</td><td>inject a service into one action</td></tr>
+<tr><td><code>[AsParameters]</code></td><td>Minimal APIs: bind a class's properties from several sources</td><td></td></tr>
+</table>
+<p>(<code>FromUri</code> was ASP.NET Web API 2's equivalent of <code>FromQuery</code>.) <b>Path vs query parameters:</b> path identifies the <b>resource</b>
+(<code>/orders/42</code>); query string <b>filters/sorts/pages</b> a collection (<code>/orders?status=open&amp;page=2</code>).
+<i>&quot;Force reading a value from the body instead of the URL&quot;</i> → <code>[FromBody]</code>.
+<i>&quot;Restrict the user from passing the <code>Id</code> property from UI/Postman&quot;</i> → use a separate <b>input DTO without <code>Id</code></b> (best), or <code>[BindNever]</code>
+on the property, or <code>[JsonIgnore]</code>, then set <code>Id</code> server-side — prevents <b>over-posting/mass assignment</b>.</p>
+<p><b>Validation:</b></p>
+<ul>
+<li><b>Data annotations</b>: <code>[Required]</code>, <code>[StringLength(100)]</code>, <code>[Range(1, 10)]</code>, <code>[EmailAddress]</code>, <code>[RegularExpression]</code>, <code>[Compare]</code>.</li>
+<li><b>Custom attribute</b>: derive from <code>ValidationAttribute</code> and override <code>IsValid</code>; or implement <code>IValidatableObject</code> for cross-field rules.</li>
+<li><b>FluentValidation</b> library for complex, testable rules.</li>
+<li>With <code>[ApiController]</code>, invalid models return <b>400 ProblemDetails</b> automatically; otherwise check <code>ModelState.IsValid</code>.</li>
+<li><i>&quot;Where does data validation happen?&quot;</i> — at the boundary (DTO validation in the API) <b>and</b> domain invariants in the domain/service layer;
+the DB enforces constraints as the last line of defence. Client-side validation is for UX only, never trusted.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+public class CreateTaskRequest
+{
+    [Required, StringLength(100)]
+    public string Title { get; set; } = &quot;&quot;;
+
+    [NotInPast]                                       // custom data annotation
+    public DateTime? DueDate { get; set; }
+}
+
+public sealed class NotInPastAttribute : ValidationAttribute
+{
+    protected override ValidationResult? IsValid(object? value, ValidationContext context) =&gt;
+        value is DateTime d &amp;&amp; d &lt; DateTime.UtcNow
+            ? new ValidationResult($&quot;{context.MemberName} cannot be in the past.&quot;)
+            : ValidationResult.Success;
+}</code></pre>
+<p><b>Two buttons — one triggers required validation, the other doesn't</b> (old WebForms/MVC question): use <b>validation groups</b>
+(WebForms <code>ValidationGroup</code>) or <code>formnovalidate</code> on the second submit button / separate actions with separate view models.</p>
+</section>
+
+<section class="topic" data-title="Configuration (appsettings, environments, Key Vault, options)">
+<h2>Configuration (appsettings, environments, Key Vault, options)</h2>
+<ul>
+<li>Sources, <b>later wins</b>: <code>appsettings.json</code> → <code>appsettings.{Environment}.json</code> → <b>user secrets</b> (Development) → <b>environment variables</b> →
+<b>command-line args</b> (+ Azure App Configuration / <b>Key Vault</b> when added). <i>&quot;What happens when the same key is in appsettings.json and Key Vault?&quot;</i> —
+the provider <b>added last</b> overrides (Key Vault is usually added after JSON, so it wins).</li>
+<li>Read: <code>builder.Configuration[&quot;Smtp:Host&quot;]</code>, <code>GetValue&lt;int&gt;(&quot;Smtp:Port&quot;)</code>, <code>GetSection(&quot;Smtp&quot;).Get&lt;SmtpOptions&gt;()</code>, or the <b>options pattern</b>:
+<code>builder.Services.Configure&lt;SmtpOptions&gt;(builder.Configuration.GetSection(&quot;Smtp&quot;))</code> → inject <code>IOptions&lt;SmtpOptions&gt;</code>.</li>
+<li><b><code>IOptions&lt;T&gt;</code></b> (singleton, read once) vs <b><code>IOptionsSnapshot&lt;T&gt;</code></b> (scoped, recomputed per request — picks up file changes) vs
+<b><code>IOptionsMonitor&lt;T&gt;</code></b> (singleton, <code>CurrentValue</code> + <code>OnChange</code> — for singletons needing live reload).</li>
+<li><b>Environment</b> is set by <code>ASPNETCORE_ENVIRONMENT</code> (Development/Staging/Production) → <code>app.Environment.IsDevelopment()</code>.
+<i>&quot;How to mention dev or prod on the server?&quot;</i> → that environment variable (App Service <i>Application settings</i>, Docker <code>-e</code>, launchSettings.json locally).</li>
+<li><b>Environment variables</b> can override any key: <code>Smtp__Host</code> (double underscore = <code>:</code>). Yes — <i>&quot;can we put it in environment variables?&quot;</i></li>
+<li><b>Secrets</b>: never in appsettings committed to Git. Locally <code>dotnet user-secrets</code>; in Azure <b>Key Vault</b> with <b>managed identity</b>
+(<code>builder.Configuration.AddAzureKeyVault(new Uri(vaultUri), new DefaultAzureCredential())</code>), or App Service Key Vault references.</li>
+<li><b>Moving <code>web.config</code> settings to <code>appsettings.json</code></b> (migration): <code>appSettings</code> → JSON keys/sections; <code>connectionStrings</code> →
+<code>&quot;ConnectionStrings&quot;: {}</code> read by <code>GetConnectionString</code>; <code>system.web</code> settings → middleware/options in Program.cs; IIS-specific bits stay in a generated <code>web.config</code> for IIS hosting.</li>
+<li><i>&quot;How to dynamically read configuration files — what pattern?&quot;</i> — <code>reloadOnChange: true</code> (default for appsettings) + <code>IOptionsMonitor&lt;T&gt;</code>/<code>IOptionsSnapshot&lt;T&gt;</code> (Options/Observer pattern).</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Logging">
+<h2>Logging</h2>
+<ul>
+<li>Built-in <code>ILogger&lt;T&gt;</code> abstraction (<code>Microsoft.Extensions.Logging</code>), providers: Console, Debug, EventSource, Application Insights,
+<b>Serilog</b>/<b>NLog</b> (sinks to files, Seq, Elasticsearch, Splunk, Datadog).</li>
+<li><b>Log levels</b>: Trace &lt; Debug &lt; Information &lt; Warning &lt; Error &lt; Critical. Configure per category in <code>appsettings.json</code> → <code>Logging:LogLevel</code>.</li>
+<li><b>Structured logging</b>: <code>logger.LogInformation(&quot;Order {OrderId} placed by {UserId}&quot;, id, user)</code> — named properties are queryable; don't use string interpolation.</li>
+<li><i>&quot;How is the logger instance passed?&quot;</i> — constructor injection of <code>ILogger&lt;MyClass&gt;</code> (registered automatically by the host).</li>
+<li>More in <a href="10-exception-handling-logging.html">10-exception-handling-logging.md</a>.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Minimal APIs vs controllers">
+<h2>Minimal APIs vs controllers</h2>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+app.MapGet(&quot;/api/tasks/{id:guid}&quot;, async (Guid id, ITaskService svc) =&gt;
+        await svc.GetAsync(id) is { } task ? Results.Ok(task) : Results.NotFound())
+   .WithName(&quot;GetTask&quot;)
+   .RequireAuthorization();</code></pre>
+<table>
+<tr><th></th><th>Minimal APIs (.NET 6+)</th><th>Controllers</th></tr>
+<tr><td>Ceremony</td><td>Lambdas/handlers, very little code</td><td>Classes, attributes, conventions</td></tr>
+<tr><td>Performance</td><td>Slightly faster, Native AOT friendly</td><td>Slightly more overhead</td></tr>
+<tr><td>Features</td><td>Endpoint filters, route groups (<code>MapGroup</code>), <code>TypedResults</code>, OpenAPI</td><td>Full MVC filters, model binding customisation, conventions, views</td></tr>
+<tr><td>Best for</td><td>Microservices, small/focused APIs</td><td>Large APIs, teams used to MVC, complex filter needs</td></tr>
+<tr><td>Mix?</td><td><b>Yes</b>, both can live in the same app</td><td></td></tr>
+</table>
+<p><i>&quot;Why can't we use minimal APIs for bigger projects?&quot;</i> — you <b>can</b> (organise with route groups and extension methods per feature); the
+concern is organisation discipline, not capability.</p>
+</section>
+
+<section class="topic" data-title="Background services, Worker service, IHostedService">
+<h2>Background services, Worker service, IHostedService</h2>
+<ul>
+<li><code>IHostedService</code> (<code>StartAsync</code>/<code>StopAsync</code>) / <code>BackgroundService</code> (override <code>ExecuteAsync</code>) run long-running work inside the host.</li>
+<li><b>Worker Service</b> template = a host without the web stack for queue consumers, schedulers, daemons; can run as a Windows Service
+(<code>UseWindowsService</code>) or Linux systemd service, or in a container. <i>&quot;How can a Windows Service/background job be hosted in Azure?&quot;</i> —
+WebJobs (App Service), Azure Functions (timer/queue triggers), Container Apps jobs, AKS CronJobs, or a VM.</li>
+<li>Background services are <b>singletons</b> — create a scope (<code>IServiceScopeFactory.CreateScope()</code>) to use scoped services like <code>DbContext</code>.</li>
+<li><b>&quot;Copy a large file using a background service&quot;</b> → enqueue the job (Channel), the <code>BackgroundService</code> consumes it and streams the copy
+with <code>CopyToAsync</code> + cancellation token, reporting progress.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="HttpClient and IHttpClientFactory">
+<h2>HttpClient and IHttpClientFactory</h2>
+<p><b>Problems with <code>new HttpClient()</code> per request:</b> each instance holds its own connection pool; disposing it leaves sockets in
+<code>TIME_WAIT</code> → <b>socket exhaustion</b> under load. A single static <code>HttpClient</code> fixes that but <b>doesn't respect DNS changes</b> (connections live forever).</p>
+<p><b><code>IHttpClientFactory</code></b> (<code>builder.Services.AddHttpClient(...)</code>) pools and recycles <code>HttpMessageHandler</code>s (default lifetime 2 minutes)
+→ no socket exhaustion <b>and</b> DNS changes are honoured; central configuration (base address, headers, timeouts), <b>named</b> and <b>typed</b> clients,
+<b>DelegatingHandler</b> pipeline (auth token, logging, correlation ID), Polly resilience integration.</p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+builder.Services.AddTransient&lt;AuthHeaderHandler&gt;();
+builder.Services.AddHttpClient&lt;IProductsClient, ProductsClient&gt;(c =&gt;
+{
+    c.BaseAddress = new Uri(&quot;https://fakestoreapi.com/&quot;);
+    c.Timeout = TimeSpan.FromSeconds(10);
+})
+.AddHttpMessageHandler&lt;AuthHeaderHandler&gt;()            // outgoing middleware
+.AddStandardResilienceHandler();                       // retry + circuit breaker + timeouts (Microsoft.Extensions.Http.Resilience)
+
+public sealed class ProductsClient : IProductsClient
+{
+    private readonly HttpClient _http;
+    public ProductsClient(HttpClient http) =&gt; _http = http;       // typed client: HttpClient injected
+
+    public async Task&lt;IReadOnlyList&lt;Product&gt;&gt; GetByCategoryAsync(string category, CancellationToken ct) =&gt;
+        await _http.GetFromJsonAsync&lt;List&lt;Product&gt;&gt;($&quot;products/category/{Uri.EscapeDataString(category)}&quot;, ct) ?? new();
+}
+
+// DelegatingHandler: adds the bearer token to every outgoing request
+public sealed class AuthHeaderHandler : DelegatingHandler
+{
+    private readonly ITokenProvider _tokens;
+    public AuthHeaderHandler(ITokenProvider tokens) =&gt; _tokens = tokens;
+    protected override async Task&lt;HttpResponseMessage&gt; SendAsync(HttpRequestMessage request, CancellationToken ct)
+    {
+        request.Headers.Authorization = new(&quot;Bearer&quot;, await _tokens.GetTokenAsync(ct));
+        return await base.SendAsync(request, ct);
+    }
+}</code></pre>
+<p><b>HttpClient vs Service Bus</b> (asked &quot;which should we use?&quot;): HttpClient for synchronous request/response where the caller needs an answer
+now; Service Bus for asynchronous, reliable, decoupled delivery that survives the receiver being down.</p>
+</section>
+
+<section class="topic" data-title="Session, state management, caching (summary)">
+<h2>Session, state management, caching (summary)</h2>
+<ul>
+<li><b>HTTP is stateless</b>; state options: client-side (cookies, local/session storage, hidden fields, query string, JWT claims) and
+server-side (Session with <code>AddSession</code> + distributed cache, <code>TempData</code>, cache, database).</li>
+<li>Session default idle timeout in ASP.NET Core: <b>20 minutes</b> (<code>IdleTimeout</code>); in classic ASP.NET also 20 minutes.</li>
+<li><b>State in a REST API</b>: keep the API stateless; pass identity in the token and state in the DB/cache.</li>
+<li><b>Caching types</b>: in-memory (<code>IMemoryCache</code> — per server), distributed (<code>IDistributedCache</code> — Redis/SQL — shared by all servers),
+<b>HybridCache</b> (.NET 9: L1 memory + L2 distributed, stampede protection), response caching (HTTP <code>Cache-Control</code> headers, browser/proxy),
+<b>output caching</b> (.NET 7, server-side cached responses), CDN. Details in <a href="08-rest-api-design.html">08-rest-api-design.md</a>.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="SignalR, gRPC, WCF (overview — details in 08)">
+<h2>SignalR, gRPC, WCF (overview — details in 08)</h2>
+<ul>
+<li><b>SignalR</b>: real-time server → client push (chat, dashboards, notifications) over WebSockets with fallback to Server-Sent Events/long polling; hubs, groups, Azure SignalR Service for scale.</li>
+<li><b>gRPC</b>: HTTP/2 + Protocol Buffers, strongly typed contracts (<code>.proto</code>), fast binary, streaming — great for internal service-to-service calls; limited browser support (gRPC-Web).</li>
+<li><b>WCF</b>: .NET Framework SOAP services (server not in .NET Core; <b>CoreWCF</b> is the community port; WCF <i>client</i> libraries exist for .NET Core).</li>
+</ul>
+</section>
+
+<div class="footer-nav"><a href="05-async-multithreading.html">&larr; Async/Await, Tasks, Threads and Concurrency</a><a href="07-dependency-injection.html">Next: Dependency Injection in .NET &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

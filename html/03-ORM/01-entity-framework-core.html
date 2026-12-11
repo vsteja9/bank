@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entity Framework Core - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="03-01-entity-framework-core">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; ORM and Data Access home</a>
+  <h1>&#129513; Entity Framework Core</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#129513; Entity Framework Core</h1>
+  <p>ORM and Data Access: page 1 of 2. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">12 topics</span><span class="chip">6 code samples</span></div>
+</div>
+<div class="intro">
+<p>Runnable snippets need the NuGet package <b>Microsoft.EntityFrameworkCore.Sqlite</b> (they use an in-memory SQLite database so no server
+is needed). In dotnetfiddle add the package in the NuGet box; locally: <code>dotnet new console</code> + <code>dotnet add package Microsoft.EntityFrameworkCore.Sqlite</code>.</p>
+</div>
+
+<section class="topic" data-title="ORM basics">
+<h2>ORM basics</h2>
+<p><b>ORM (Object-Relational Mapper)</b> maps classes ↔ tables and objects ↔ rows, so you query with C# (LINQ) instead of writing SQL and
+mapping <code>DataReader</code> columns by hand. Types: <b>full ORMs</b> (EF Core, NHibernate — change tracking, migrations, relationships, LINQ) and
+<b>micro-ORMs</b> (Dapper, PetaPoco — you write SQL, they map results fast). <i>Other ORMs you know?</i> NHibernate, Dapper, LLBLGen, RepoDB, linq2db.</p>
+<p><b>EF advantages over ADO.NET:</b> less boilerplate, LINQ with compile-time checking, change tracking + unit of work (<code>SaveChanges</code>),
+relationships/navigation properties, migrations, provider-independent (SQL Server, PostgreSQL, SQLite, Cosmos…), protection from SQL injection
+by default. <b>Costs:</b> some overhead, risk of inefficient generated SQL if used carelessly (N+1, over-fetching), learning curve.</p>
+<p><b>EF6 vs EF Core:</b></p>
+<table>
+<tr><th></th><th>EF 6 (Entity Framework)</th><th>EF Core</th></tr>
+<tr><td>Platform</td><td>.NET Framework (EF 6.4 also runs on .NET Core)</td><td>.NET (Core) — cross-platform, actively developed</td></tr>
+<tr><td>Approaches</td><td>Code First, Database First (<b>EDMX</b> designer), Model First</td><td>Code First + reverse-engineering (<code>Scaffold-DbContext</code>); <b>no EDMX/Model First</b></td></tr>
+<tr><td>Performance</td><td>Slower</td><td>Much faster, batching, compiled models</td></tr>
+<tr><td>Features</td><td>Mature, lazy loading on by default</td><td>Shadow/owned types, global query filters, batching, <code>ExecuteUpdate/ExecuteDelete</code>, JSON columns, split queries, interceptors, many-to-many without join entity, temporal tables, Cosmos provider</td></tr>
+<tr><td>Lazy loading</td><td>On by default</td><td><b>Off by default</b> (opt-in via proxies)</td></tr>
+</table>
+</section>
+
+<section class="topic" data-title="DbContext vs DbSet, POCOs, configuration">
+<h2>DbContext vs DbSet, POCOs, configuration</h2>
+<ul>
+<li><b><code>DbContext</code></b> = a session with the database: connection, <b>change tracker</b>, unit of work (<code>SaveChanges</code> wraps changes in a transaction),
+model configuration (<code>OnModelCreating</code>), query entry point. Short-lived — <b>scoped per request</b>. Not thread-safe.</li>
+<li><b><code>DbSet&lt;T&gt;</code></b> = a table/collection of one entity type inside the context; you query (<code>db.Orders.Where(...)</code>) and add/remove through it.</li>
+<li><b>POCO</b> classes = plain classes with no EF base class. Steps to create them from an existing DB: <code>dotnet ef dbcontext scaffold &quot;&lt;conn&gt;&quot; Microsoft.EntityFrameworkCore.SqlServer -o Models</code>.</li>
+<li><b><code>virtual</code> navigation properties</b> (asked): needed only for <b>lazy-loading proxies</b> (and change-tracking proxies) — the proxy subclasses the entity and overrides them.</li>
+<li><b>Primary key — must-have or good-to-have?</b> <b>Must-have</b> for tracked entities (EF identifies rows by key); keyless entities (<code>HasNoKey()</code>, views/raw SQL results) are read-only.</li>
+<li><b>Configuration</b>: conventions (<code>Id</code>/<code>&lt;Type&gt;Id</code> is the key), <b>data annotations</b> (<code>[Key]</code>, <code>[Required]</code>, <code>[MaxLength]</code>, <code>[Column]</code>, <code>[ForeignKey]</code>),
+or <b>Fluent API</b> in <code>OnModelCreating</code> (most powerful — composite keys, indexes, relationships, precision, unique constraints, seed data).
+<i>&quot;Code first — where to configure? How to define constraints?&quot;</i> → Fluent API (<code>HasIndex(...).IsUnique()</code>, <code>HasCheckConstraint</code>, <code>IsRequired()</code>).</li>
+<li><b>Where to configure EF Core:</b> <code>builder.Services.AddDbContext&lt;AppDbContext&gt;(o =&gt; o.UseSqlServer(builder.Configuration.GetConnectionString(&quot;Db&quot;)));</code></li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions&lt;AppDbContext&gt; options) : base(options) { }
+    public DbSet&lt;Customer&gt; Customers =&gt; Set&lt;Customer&gt;();
+    public DbSet&lt;Order&gt; Orders =&gt; Set&lt;Order&gt;();
+
+    protected override void OnModelCreating(ModelBuilder b)
+    {
+        b.Entity&lt;Customer&gt;(e =&gt;
+        {
+            e.Property(c =&gt; c.Email).HasMaxLength(200).IsRequired();
+            e.HasIndex(c =&gt; c.Email).IsUnique();                       // unique constraint
+        });
+        b.Entity&lt;Order&gt;(e =&gt;
+        {
+            e.Property(o =&gt; o.Total).HasPrecision(18, 2);
+            e.HasOne(o =&gt; o.Customer).WithMany(c =&gt; c.Orders)          // one-to-many
+             .HasForeignKey(o =&gt; o.CustomerId).OnDelete(DeleteBehavior.Restrict);
+            e.ToTable(t =&gt; t.HasCheckConstraint(&quot;CK_Order_Total&quot;, &quot;[Total] &gt;= 0&quot;));
+        });
+        b.Entity&lt;OrderLine&gt;().HasKey(l =&gt; new { l.OrderId, l.LineNo });  // composite key
+    }
+}</code></pre>
+</section>
+
+<section class="topic" data-title="Approaches: Code First vs Database First (vs Model First)">
+<h2>Approaches: Code First vs Database First (vs Model First)</h2>
+<table>
+<tr><th></th><th>Code First</th><th>Database First</th><th>Model First (EF6 only)</th></tr>
+<tr><td>Source of truth</td><td>C# classes</td><td>Existing database</td><td>Visual designer (EDMX)</td></tr>
+<tr><td>Schema changes</td><td><b>Migrations</b> generated from model changes</td><td>Change the DB, then <b>re-scaffold</b></td><td>Generate DB from the model</td></tr>
+<tr><td>Choose when</td><td>New projects, devs own the schema, version-controlled schema</td><td>Existing/legacy DB, DBA-owned schema, shared DB</td><td>Legacy EF6 only</td></tr>
+</table>
+<p><b>Migrations flow (asked: &quot;EF migration process&quot;, &quot;how to manage schema changes&quot;, &quot;add a new column&quot;):</b></p>
+<ol>
+<li>Change the model (add <code>public string? Phone { get; set; }</code>).</li>
+<li><code>dotnet ef migrations add AddCustomerPhone</code> (PMC: <code>Add-Migration</code>) → generates <code>Up()</code>/<code>Down()</code> C# + updates the model snapshot.</li>
+<li>Review the migration code (data loss warnings!).</li>
+<li>Apply: <code>dotnet ef database update</code> (dev) — for prod generate an <b>idempotent SQL script</b> <code>dotnet ef migrations script --idempotent</code> or a
+<b>migration bundle</b> <code>dotnet ef migrations bundle</code> and run it in the CD pipeline (with DBA review), instead of <code>Database.Migrate()</code> at app startup in multi-instance apps.</li>
+</ol>
+<ul>
+<li><b>Rollback</b>: <code>dotnet ef database update &lt;PreviousMigration&gt;</code> runs the <code>Down()</code> methods; <code>dotnet ef migrations remove</code> deletes the last
+<i>unapplied</i> migration. In production prefer <b>roll-forward</b> (a new corrective migration) and always back up before.</li>
+<li><b>Tool to deploy a code-first DB:</b> EF migrations (bundles/scripts) in Azure DevOps/GitHub Actions; for Database First teams: SSDT/DACPAC, Flyway, DbUp.</li>
+<li><b>Adding a NOT NULL column to an existing table with data</b> (asked): add it with a <b>default value</b> (<code>HasDefaultValue</code>) or in steps —
+add as nullable → backfill data → alter to NOT NULL. Otherwise the migration fails on existing rows.</li>
+<li><b>&quot;Can't modify the Employee table but need another column&quot;</b> — create an extension table with a 1:1 relationship (<code>EmployeeDetails(EmployeeId PK/FK, NewColumn)</code>),
+or use a shadow/owned entity mapped to another table (table splitting/entity splitting in EF Core 7+).</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Loading related data: Eager, Lazy, Explicit (asked in almost every company)">
+<h2>Loading related data: Eager, Lazy, Explicit (asked in almost every company)</h2>
+<table>
+<tr><th></th><th>Eager loading</th><th>Lazy loading</th><th>Explicit loading</th></tr>
+<tr><td>How</td><td><code>.Include(c =&gt; c.Orders).ThenInclude(o =&gt; o.Lines)</code></td><td>Navigation accessed → EF queries automatically (proxies or <code>ILazyLoader</code>)</td><td><code>db.Entry(c).Collection(x =&gt; x.Orders).Load()</code></td></tr>
+<tr><td>Queries</td><td>One query (JOIN) or split queries</td><td>One extra query <b>per navigation access</b> → <b>N+1</b> risk</td><td>You decide when</td></tr>
+<tr><td>Default in EF Core</td><td>—</td><td><b>Off</b> (needs <code>UseLazyLoadingProxies()</code> + <code>virtual</code> navigations + <code>Microsoft.EntityFrameworkCore.Proxies</code>)</td><td>—</td></tr>
+<tr><td>Use when</td><td>You know you need the related data</td><td>Rarely in web apps (dangerous); desktop/small graphs</td><td>Conditional loading</td></tr>
+</table>
+<ul>
+<li><b>&quot;Is EF Core lazy by default?&quot;</b> No — related data is <b>not loaded</b> unless you Include it, load it explicitly, or enable lazy loading.
+(EF6 had lazy loading on by default.) <i>&quot;EF default: lazy or eager?&quot;</i> EF6 → lazy; EF Core → neither (no automatic loading).</li>
+<li><b>&quot;Eager vs lazy in OOP&quot;</b> (asked): eager = create/compute upfront; lazy = defer until first use (<code>Lazy&lt;T&gt;</code>).</li>
+<li><b>Nested objects 100 levels deep</b> — don't Include 100 levels; load what the screen needs (projection with <code>Select</code>), load level by level
+explicitly, use a recursive CTE via raw SQL for hierarchies, or rethink the model.</li>
+<li><b>Pre-loading modules vs lazy loading</b> (Angular question) — different topic: loading JS modules upfront vs on demand.</li>
+</ul>
+<h3>The N+1 problem</h3>
+<p>Fetching N parents with one query, then <b>one more query per parent</b> for children — 1 + N round trips.</p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+var customers = db.Customers.ToList();                    // 1 query
+foreach (var c in customers)
+    Console.WriteLine(c.Orders.Count);                     // + N queries with lazy loading (or 0 orders without it!)
+
+// Fixes:
+var withOrders = db.Customers.Include(c =&gt; c.Orders).ToList();                                  // 1 query (JOIN)
+var summary = db.Customers.Select(c =&gt; new { c.Name, OrderCount = c.Orders.Count() }).ToList(); // 1 query, only needed columns</code></pre>
+<p><b>Cartesian explosion</b> with several collection Includes → <code>AsSplitQuery()</code> (one SQL per collection) or projections.</p>
+</section>
+
+<section class="topic" data-title="Tracking vs no-tracking">
+<h2>Tracking vs no-tracking</h2>
+<ul>
+<li>By default queries are <b>tracked</b>: EF keeps a snapshot of each entity in the change tracker to detect changes on <code>SaveChanges</code>.</li>
+<li><b><code>AsNoTracking()</code></b> for <b>read-only</b> queries: faster, less memory, no identity resolution. <i>&quot;Taking only employee id — should I use AsTracking?&quot;</i>
+No — for read-only data use <code>AsNoTracking</code>, and for one column use a <b>projection</b> (<code>Select(e =&gt; e.Id)</code>) which isn't tracked anyway.</li>
+<li>Disable globally: <code>optionsBuilder.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking)</code> (<i>&quot;how to disable AsTracking&quot;</i>), opt back in with <code>AsTracking()</code>.</li>
+<li><code>AsNoTrackingWithIdentityResolution()</code> — no tracking but duplicate rows map to the same instance.</li>
+<li><b>Entity states</b> (asked): <code>Added</code>, <code>Unchanged</code>, <code>Modified</code>, <code>Deleted</code>, <code>Detached</code> — <code>db.Entry(entity).State</code>. <code>SaveChanges</code> generates INSERT/UPDATE/DELETE by state.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="CRUD, Find vs Where, updates">
+<h2>CRUD, Find vs Where, updates</h2>
+<ul>
+<li><b><code>Find(id)</code></b> looks in the <b>change tracker first</b> (no DB round trip if already loaded), then queries by <b>primary key</b>; returns null if not found.
+<b><code>Where(...).FirstOrDefault()</code></b> always hits the DB and works on any predicate. <i>&quot;<code>dbcontext.table.Find</code> vs <code>Where</code>?&quot;</i> — that.</li>
+<li><b>Update one table</b> (asked): load → modify → <code>SaveChanges</code> (only changed columns are updated); or attach a DTO: <code>db.Update(entity)</code> (marks all
+columns modified); or bulk: <b><code>ExecuteUpdate</code></b> (EF Core 7+) — one SQL <code>UPDATE</code> without loading entities.</li>
+<li><b>Delete</b>: <code>Remove(entity)</code> + <code>SaveChanges</code>, or <code>ExecuteDelete()</code> for set-based deletes.</li>
+<li><b>Avoid multiple <code>SaveChanges()</code></b> (asked): make all changes, call <code>SaveChanges</code> <b>once</b> per unit of work — it's one transaction with batched statements;
+calling it in a loop = many round trips and partial commits.</li>
+<li><b>Does <code>SaveChanges</code> work globally?</b> It saves all tracked changes <b>in that DbContext instance</b> only (not other contexts), in one transaction.</li>
+<li><b>Concurrency</b> — optimistic: <code>[Timestamp] public byte[] RowVersion { get; set; }</code> → <code>DbUpdateConcurrencyException</code> when someone else changed the row; resolve by reload/merge/409.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Transactions in EF Core">
+<h2>Transactions in EF Core</h2>
+<ul>
+<li><code>SaveChanges()</code> is <b>already transactional</b> (all or nothing).</li>
+<li><b>Explicit transaction</b> across multiple <code>SaveChanges</code> calls or with raw SQL:</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+await using var tx = await db.Database.BeginTransactionAsync();
+try
+{
+    db.Orders.Add(order);
+    await db.SaveChangesAsync();                                   // gets the generated Order.Id
+    await db.Database.ExecuteSqlInterpolatedAsync($&quot;EXEC dbo.ReserveStock {order.Id}&quot;);
+    db.AuditLogs.Add(new AuditLog($&quot;Order {order.Id} created&quot;));
+    await db.SaveChangesAsync();
+    await tx.CommitAsync();
+}
+catch
+{
+    await tx.RollbackAsync();                                       // also rolled back automatically on dispose without commit
+    throw;
+}</code></pre>
+<ul>
+<li>With <b>retrying execution strategies</b> (<code>EnableRetryOnFailure</code>) wrap the transaction in <code>db.Database.CreateExecutionStrategy().ExecuteAsync(...)</code>.</li>
+<li><b><code>TransactionScope</code></b> for ambient transactions spanning multiple contexts/connections (can escalate to distributed transactions — avoid).</li>
+<li><b>Transactions in Web API</b> (asked: &quot;an exception in the middle of an API — how to roll back everything?&quot;): use one <code>SaveChanges</code> per request
+(unit of work) or an explicit transaction as above; for cross-service operations use <b>saga/outbox</b> (no DB transaction across services).</li>
+<li><b>Isolation level</b>: <code>BeginTransactionAsync(IsolationLevel.Serializable)</code> — applies to <b>that transaction/connection only</b>, not the whole
+application (asked: &quot;will it apply to only that function or the whole app?&quot;).</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Stored procedures and raw SQL in EF Core">
+<h2>Stored procedures and raw SQL in EF Core</h2>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+var orders = await db.Orders
+    .FromSqlInterpolated($&quot;EXEC dbo.GetOrdersByCustomer {customerId}&quot;)   // parameterised -&gt; safe from SQL injection
+    .AsNoTracking()
+    .ToListAsync();
+
+int affected = await db.Database.ExecuteSqlInterpolatedAsync($&quot;EXEC dbo.ArchiveOrders {cutoffDate}&quot;);
+
+var totals = await db.Database                                            // EF Core 8: unmapped types
+    .SqlQuery&lt;CustomerTotal&gt;($&quot;SELECT CustomerId, SUM(Total) AS Total FROM Orders GROUP BY CustomerId&quot;)
+    .ToListAsync();</code></pre>
+<ul>
+<li><code>FromSqlRaw</code> with string concatenation is <b>vulnerable</b>; use <code>FromSqlInterpolated</code>/<code>FromSql</code> (interpolation becomes parameters) or <code>SqlParameter</code>s.</li>
+<li><b>EF vs stored procedure — which is faster?</b> For simple CRUD, comparable (both use cached plans; SPs aren't &quot;precompiled&quot; in modern SQL Server —
+plans are cached for parameterised ad-hoc queries too). SPs win for complex set-based logic close to the data, reducing round trips; EF wins on
+developer productivity, type safety, testability, provider independence. <b>When is an SP more reasonable than LINQ?</b> Complex reporting,
+bulk/set-based operations, DBA-owned logic/security (grant EXECUTE only), heavy queries that need hints.</li>
+<li><i>&quot;Execute an SP and SaveChanges in a single line?&quot;</i> — not really; <code>SaveChanges</code> persists tracked entities; an SP runs via <code>ExecuteSql…</code>.
+Combine them in one transaction as shown above.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Performance tips (asked: &quot;steps in EF to increase performance&quot;, &quot;load 1000 records — recommended way&quot;, &quot;millions of rows on a grid&quot;)">
+<h2>Performance tips (asked: &quot;steps in EF to increase performance&quot;, &quot;load 1000 records — recommended way&quot;, &quot;millions of rows on a grid&quot;)</h2>
+<ol>
+<li><code>AsNoTracking()</code> for reads; <b>projection</b> with <code>Select</code> to fetch only needed columns.</li>
+<li>Avoid N+1: <code>Include</code>, projections; <code>AsSplitQuery()</code> for multiple collections.</li>
+<li><b>Paging</b> with <code>Skip/Take</code> after <code>OrderBy</code> (keyset for deep pages); never <code>ToList()</code> a whole table then filter.</li>
+<li>Filter in SQL — keep queries <code>IQueryable</code> until the end; watch for <b>client evaluation</b>.</li>
+<li>Bulk ops: <code>ExecuteUpdate/ExecuteDelete</code>, <code>AddRange</code> + one <code>SaveChanges</code> (batching), <code>SqlBulkCopy</code>/EFCore.BulkExtensions for huge inserts.</li>
+<li><b>Compiled queries</b> (<code>EF.CompileAsyncQuery</code>) for hot paths; <b>DbContext pooling</b> (<code>AddDbContextPool</code>).</li>
+<li>Indexes on filtered/joined columns; check the generated SQL (<code>ToQueryString()</code>, <code>LogTo(Console.WriteLine)</code>, SQL Profiler/Extended Events).</li>
+<li>Async methods (<code>ToListAsync</code>), <code>CancellationToken</code>.</li>
+<li>For read-heavy complex queries consider Dapper/raw SQL.
+<b>&quot;Ensure EF Core executes the same SQL / see the actual SQL&quot;</b> → <code>query.ToQueryString()</code>, <code>optionsBuilder.LogTo(Console.WriteLine, LogLevel.Information)</code>,
+<code>EnableSensitiveDataLogging()</code> (dev only) to see parameter values, interceptors (<code>DbCommandInterceptor</code>) or SQL Server Profiler/Extended Events.
+<b>Microsoft-recommended way to load 1000 records</b> → async, no-tracking, projection, paging (don't load all if the UI shows 50).</li>
+</ol>
+</section>
+
+<section class="topic" data-title="Runnable demo — relationships, Include, N+1, no-tracking, left join, transaction, ToQueryString">
+<h2>Runnable demo — relationships, Include, N+1, no-tracking, left join, transaction, ToQueryString</h2>
+<pre data-lang="csharp"><code class="language-csharp">// NuGet: Microsoft.EntityFrameworkCore.Sqlite
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+
+using var connection = new SqliteConnection(&quot;DataSource=:memory:&quot;);
+connection.Open();                                                    // keep the in-memory DB alive
+var options = new DbContextOptionsBuilder&lt;ShopContext&gt;().UseSqlite(connection).Options;
+
+using (var db = new ShopContext(options))
+{
+    db.Database.EnsureCreated();
+    var it = new Department { Name = &quot;IT&quot; };
+    var hr = new Department { Name = &quot;HR&quot; };
+    db.Departments.AddRange(it, hr, new Department { Name = &quot;Legal&quot; });
+    db.Employees.AddRange(
+        new Employee { Name = &quot;John&quot;, Salary = 10000, Department = it },
+        new Employee { Name = &quot;Mark&quot;, Salary = 7500, Department = it },
+        new Employee { Name = &quot;Alice&quot;, Salary = 9000, Department = hr });
+    db.SaveChanges();                                                 // one transaction, batched INSERTs
+}
+
+using (var db = new ShopContext(options))
+{
+    // Eager loading
+    var depts = db.Departments.Include(d =&gt; d.Employees).AsNoTracking().OrderBy(d =&gt; d.Name).ToList();
+    foreach (var d in depts) Console.WriteLine($&quot;{d.Name}: {d.Employees.Count} employees&quot;);   // HR: 1, IT: 2, Legal: 0
+
+    // Without Include, navigation collections stay EMPTY (EF Core does not lazy-load by default)
+    var noInclude = db.Departments.AsNoTracking().First(d =&gt; d.Name == &quot;IT&quot;);
+    Console.WriteLine($&quot;IT without Include: {noInclude.Employees.Count}&quot;);                   // 0
+
+    // Projection: only needed columns, aggregated in SQL
+    var stats = db.Departments.Select(d =&gt; new { d.Name, Total = d.Employees.Sum(e =&gt; (double?)e.Salary) ?? 0 })
+                              .OrderBy(x =&gt; x.Name).ToList();
+    stats.ForEach(s =&gt; Console.WriteLine($&quot;{s.Name} total salary {s.Total}&quot;));
+
+    // LEFT JOIN (GroupJoin + DefaultIfEmpty) - departments without employees still appear
+    var left = from d in db.Departments
+               join e in db.Employees on d.Id equals e.DepartmentId into g
+               from e in g.DefaultIfEmpty()
+               orderby d.Name
+               select new { Dept = d.Name, Emp = e == null ? &quot;(none)&quot; : e.Name };
+    Console.WriteLine(string.Join(&quot;, &quot;, left.Select(x =&gt; x.Dept + &quot;:&quot; + x.Emp)));
+
+    // See the SQL EF generates
+    Console.WriteLine(db.Employees.Where(e =&gt; e.Salary &gt; 8000).Select(e =&gt; e.Name).ToQueryString());
+}
+
+using (var db = new ShopContext(options))
+{
+    // Change tracking: only the modified column is updated
+    var mark = db.Employees.Single(e =&gt; e.Name == &quot;Mark&quot;);
+    mark.Salary = 8000;
+    Console.WriteLine(db.Entry(mark).State);                                                   // Modified
+    db.SaveChanges();
+
+    // Explicit transaction with rollback
+    using var tx = db.Database.BeginTransaction();
+    db.Employees.Add(new Employee { Name = &quot;Temp&quot;, Salary = 1, DepartmentId = 1 });
+    db.SaveChanges();
+    tx.Rollback();
+    Console.WriteLine(db.Employees.AsNoTracking().Any(e =&gt; e.Name == &quot;Temp&quot;));                 // False
+
+    // Bulk update without loading entities (EF Core 7+)
+    int updated = db.Employees.Where(e =&gt; e.Salary &lt; 9000).ExecuteUpdate(s =&gt; s.SetProperty(e =&gt; e.Salary, e =&gt; e.Salary + 500));
+    Console.WriteLine($&quot;ExecuteUpdate changed {updated} row(s)&quot;);                               // 1
+}
+
+class ShopContext : DbContext
+{
+    public ShopContext(DbContextOptions&lt;ShopContext&gt; o) : base(o) { }
+    public DbSet&lt;Department&gt; Departments =&gt; Set&lt;Department&gt;();
+    public DbSet&lt;Employee&gt; Employees =&gt; Set&lt;Employee&gt;();
+    protected override void OnModelCreating(ModelBuilder b) =&gt;
+        b.Entity&lt;Employee&gt;().HasOne(e =&gt; e.Department).WithMany(d =&gt; d.Employees).HasForeignKey(e =&gt; e.DepartmentId);
+}
+class Department { public int Id { get; set; } public string Name { get; set; } = &quot;&quot;; public List&lt;Employee&gt; Employees { get; set; } = new(); }
+class Employee
+{
+    public int Id { get; set; } public string Name { get; set; } = &quot;&quot;; public double Salary { get; set; }
+    public int DepartmentId { get; set; } public Department? Department { get; set; }
+}</code></pre>
+<p>(SQLite has no <code>decimal</code> type, so the demo uses <code>double</code>; with SQL Server use <code>decimal</code> + <code>HasPrecision(18,2)</code>.)</p>
+</section>
+
+<section class="topic" data-title="Relationships">
+<h2>Relationships</h2>
+<ul>
+<li><b>One-to-many</b>: <code>Customer.Orders</code> / <code>Order.CustomerId</code> + <code>Order.Customer</code>.</li>
+<li><b>One-to-one</b>: <code>HasOne(u =&gt; u.Profile).WithOne(p =&gt; p.User).HasForeignKey&lt;Profile&gt;(p =&gt; p.UserId)</code>.</li>
+<li><b>Many-to-many</b>: EF Core 5+ needs <b>no join entity class</b> — <code>public List&lt;Course&gt; Courses</code> on Student and <code>public List&lt;Student&gt; Students</code> on
+Course creates the join table automatically; add an explicit join entity when it has payload (EnrolledOn, Grade).</li>
+<li><b>Parent/child table with FK in code first</b> (asked) — the one-to-many mapping above; <code>OnDelete(DeleteBehavior.Cascade | Restrict | SetNull)</code>.</li>
+<li><b>Navigation property</b> = a property pointing to related entities (reference or collection) used for Include/joins.</li>
+<li><b>Global query filters</b>: <code>b.Entity&lt;Order&gt;().HasQueryFilter(o =&gt; !o.IsDeleted &amp;&amp; o.TenantId == _tenantId)</code> — soft delete, multi-tenancy, row-level security.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Error handling with DbContext (&quot;product API — handle the case when DbContext returns null&quot;)">
+<h2>Error handling with DbContext (&quot;product API — handle the case when DbContext returns null&quot;)</h2>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+[HttpGet(&quot;{id:int}&quot;)]
+public async Task&lt;ActionResult&lt;ProductDto&gt;&gt; Get(int id, CancellationToken ct)
+{
+    var product = await _db.Products.AsNoTracking()
+        .Where(p =&gt; p.Id == id)
+        .Select(p =&gt; new ProductDto(p.Id, p.Name, p.Price))
+        .FirstOrDefaultAsync(ct);
+    return product is null ? NotFound() : Ok(product);               // null is an expected outcome -&gt; 404, not an exception
+}</code></pre>
+<p>Transient DB failures (timeouts, failover) → <code>EnableRetryOnFailure()</code> (execution strategy, a resilience &quot;schematic approach&quot;); <code>DbUpdateException</code>
+(constraint violations) → 409/400; <code>DbUpdateConcurrencyException</code> → 409/412; everything else → global handler 500.</p>
+</section>
+
+<div class="footer-nav"><a href="index.html">&larr; Section home</a><a href="02-dapper-adonet.html">Next: Dapper and ADO.NET &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

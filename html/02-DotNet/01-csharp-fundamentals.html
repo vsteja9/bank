@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C# Language Fundamentals - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-01-csharp-fundamentals">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#128292; C# Language Fundamentals</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128292; C# Language Fundamentals</h1>
+  <p>.NET and C#: page 1 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">22 topics</span><span class="chip">19 code samples</span><span class="chip">2 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>Snippets are complete programs (paste into an online compiler). Blocks marked <code>// no-run</code> are fragments for reading.</p>
+</div>
+
+<section class="topic" data-title="Value types vs reference types (asked everywhere)">
+<h2>Value types vs reference types (asked everywhere)</h2>
+<table>
+<tr><th></th><th>Value type</th><th>Reference type</th></tr>
+<tr><td>Examples</td><td><code>int</code>, <code>double</code>, <code>decimal</code>, <code>bool</code>, <code>char</code>, <code>DateTime</code>, <code>enum</code>, <b><code>struct</code></b>, tuples (<code>ValueTuple</code>)</td><td><code>class</code>, <code>string</code>, arrays, <code>delegate</code>, <code>interface</code>, <code>object</code>, <code>record</code> (class)</td></tr>
+<tr><td>Variable holds</td><td>The data itself</td><td>A reference (address) to an object on the heap</td></tr>
+<tr><td>Assignment copies</td><td>The whole value</td><td>Only the reference — both variables point to the same object</td></tr>
+<tr><td>Default</td><td><code>0</code> / <code>false</code> / all-fields-zero</td><td><code>null</code></td></tr>
+<tr><td>Base</td><td><code>System.ValueType</code></td><td><code>System.Object</code></td></tr>
+</table>
+<div class="qa"><div class="q">Where are they stored?</div><div class="a">&quot;Value types on the stack, reference types on the heap&quot; is only <i>partly</i> true:</div></div>
+<ul>
+<li>Local value-type variables and parameters → stack (usually).</li>
+<li><b>Value types that are fields of a class, array elements, boxed, or captured by a lambda/async method → heap</b> (inside that object).</li>
+<li>Reference-type objects → always the managed heap; the <i>reference</i> lives wherever the variable lives.</li>
+<li><code>static</code> fields → on the heap with the type's data (high-frequency heap / associated with the type), alive for the app domain's lifetime.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">var p1 = new PointStruct { X = 1 };
+var p2 = p1;            // copy of the value
+p2.X = 99;
+Console.WriteLine(p1.X); // 1
+
+var c1 = new PointClass { X = 1 };
+var c2 = c1;            // copy of the reference
+c2.X = 99;
+Console.WriteLine(c1.X); // 99
+
+string s1 = &quot;hello&quot;;
+string s2 = s1;
+s2 += &quot; world&quot;;          // string is a reference type BUT immutable: += creates a new string
+Console.WriteLine(s1);   // hello
+
+struct PointStruct { public int X; }
+class PointClass { public int X; }</code></pre>
+<div class="qa"><div class="q">&quot;Can a value type be stored on the heap?&quot;</div><div class="a">Yes — boxed, inside an object/array, or captured. <b>&quot;Can we store a reference type on the
+stack?&quot;</b> Not with normal C#; only the reference lives on the stack (<code>stackalloc</code>/<code>Span&lt;T&gt;</code> and <code>ref struct</code> are value-type based).
+<b>&quot;Is a struct that implements an interface a value or reference type?&quot;</b> Still a value type; casting it to the interface <b>boxes</b> it.
+<b>&quot;Why is storing reference types on the heap beneficial?&quot;</b> Objects can outlive the method that created them and be shared by reference
+without copying; the GC manages their lifetime.</div></div>
+</section>
+
+<section class="topic" data-title="Boxing and unboxing">
+<h2>Boxing and unboxing</h2>
+<p><b>Boxing</b> = wrapping a value type into an <code>object</code> on the heap. <b>Unboxing</b> = extracting it back (explicit cast, type must match exactly).</p>
+<pre data-lang="csharp"><code class="language-csharp">int number = 42;
+object boxed = number;          // boxing: heap allocation + copy
+int unboxed = (int)boxed;       // unboxing: type check + copy
+Console.WriteLine(unboxed);     // 42
+
+try { long wrong = (long)boxed; }                         // must unbox to the exact type
+catch (InvalidCastException) { Console.WriteLine(&quot;InvalidCastException&quot;); }
+
+var list = new System.Collections.ArrayList();           // non-generic: stores object -&gt; boxes every int
+list.Add(10);
+int value = (int)list[0]!;                                // compiles and works (asked: &quot;do you see runtime errors?&quot;)
+Console.WriteLine(value);                                 // 10
+var generic = new List&lt;int&gt; { 10 };                       // generic: no boxing, no cast
+Console.WriteLine(generic[0]);                            // 10</code></pre>
+<p>Cost: heap allocations + GC pressure + type checks. Avoid with generics (<code>List&lt;T&gt;</code> instead of <code>ArrayList</code>).</p>
+</section>
+
+<section class="topic" data-title="String, immutability, StringBuilder">
+<h2>String, immutability, StringBuilder</h2>
+<ul>
+<li><code>string</code> is a <b>reference type</b> that behaves like a value: <b>immutable</b>, and <code>==</code> compares <b>content</b> (operator overloaded).</li>
+<li><b>Why immutable?</b> Thread safety (can be shared freely), safe as dictionary keys (hash never changes), security (a validated path/URL
+can't change underneath you), and <b>string interning</b> (identical literals share one instance).</li>
+<li>Every &quot;modification&quot; (<code>+</code>, <code>Replace</code>, <code>ToUpper</code>) creates a <b>new</b> string.</li>
+<li><b>StringBuilder</b>: a mutable buffer; use it when concatenating in loops (O(n) total instead of O(n²)). For a few concatenations,
+<code>+</code> or interpolation is fine (the compiler optimises them).</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">var sw = System.Diagnostics.Stopwatch.StartNew();
+string s = &quot;&quot;;
+for (int i = 0; i &lt; 20_000; i++) s += &quot;x&quot;;            // creates 20,000 strings
+Console.WriteLine($&quot;string += : {sw.ElapsedMilliseconds} ms&quot;);
+
+sw.Restart();
+var sb = new System.Text.StringBuilder();
+for (int i = 0; i &lt; 20_000; i++) sb.Append('x');      // one growing buffer
+Console.WriteLine($&quot;StringBuilder: {sw.ElapsedMilliseconds} ms, same result: {sb.ToString() == s}&quot;);
+
+string a = &quot;hi&quot;, b = &quot;hi&quot;;
+Console.WriteLine(ReferenceEquals(a, b));              // True  (interned literals)
+string c = new string(&quot;hi&quot;.ToCharArray());
+Console.WriteLine(a == c);                             // True  (content comparison)
+Console.WriteLine(ReferenceEquals(a, c));              // False (different objects)</code></pre>
+<p><b>String interpolation</b> (asked): <code>$&quot;Hello {name}, total {amount:C}&quot;</code> — readable formatting; raw string literals <code>&quot;&quot;&quot;...&quot;&quot;&quot;</code> (C# 11) for JSON/SQL.</p>
+</section>
+
+<section class="topic" data-title="const vs readonly vs static readonly">
+<h2><code>const</code> vs <code>readonly</code> vs <code>static readonly</code></h2>
+<table>
+<tr><th></th><th><code>const</code></th><th><code>readonly</code></th><th><code>static readonly</code></th></tr>
+<tr><td>Set</td><td>At compile time, in the declaration</td><td>In declaration or <b>constructor</b></td><td>In declaration or <b>static constructor</b></td></tr>
+<tr><td>Types</td><td>Primitives, <code>string</code>, enums, <code>null</code></td><td>Any type</td><td>Any type</td></tr>
+<tr><td>Per</td><td>Implicitly static</td><td>Instance</td><td>Type</td></tr>
+<tr><td>Gotcha</td><td>Value is <b>copied into calling assemblies</b> — changing it requires recompiling consumers</td><td>Can differ per instance</td><td>Use for objects like <code>static readonly HttpClient</code>, <code>TimeSpan</code></td></tr>
+</table>
+<pre data-lang="csharp"><code class="language-csharp">var o = new Order(DateTime.UtcNow);
+Console.WriteLine($&quot;{Order.MaxItems} {o.CreatedAt.Year &gt; 2000} {Order.DefaultTimeout.TotalSeconds}&quot;);   // 10 True 30
+
+class Order
+{
+    public const int MaxItems = 10;                                          // compile-time constant
+    public readonly DateTime CreatedAt;                                      // fixed per instance
+    public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30); // runtime value, one per type
+    public Order(DateTime createdAt) =&gt; CreatedAt = createdAt;               // readonly assigned in ctor
+}</code></pre>
+</section>
+
+<section class="topic" data-title="ref, out, in, params, optional/named parameters, returning multiple values">
+<h2><code>ref</code>, <code>out</code>, <code>in</code>, <code>params</code>, optional/named parameters, returning multiple values</h2>
+<table>
+<tr><th>Keyword</th><th>Must be initialised before call?</th><th>Must be assigned inside?</th><th>Purpose</th></tr>
+<tr><td><code>ref</code></td><td><b>Yes</b></td><td>No</td><td>Read and modify the caller's variable</td></tr>
+<tr><td><code>out</code></td><td>No</td><td><b>Yes</b> (before return)</td><td>Return extra values (<code>int.TryParse</code>)</td></tr>
+<tr><td><code>in</code></td><td>Yes</td><td>Cannot modify</td><td>Pass large structs by reference, read-only (avoid copying)</td></tr>
+</table>
+<pre data-lang="csharp"><code class="language-csharp">int counter = 1;
+Increment(ref counter);
+Console.WriteLine(counter);                              // 2
+
+if (int.TryParse(&quot;123&quot;, out int parsed)) Console.WriteLine(parsed + 1);   // 124
+Console.WriteLine(int.TryParse(&quot;abc&quot;, out var bad) ? bad : -1);           // -1 (TryParse never throws)
+
+var (min, max) = MinMax(new[] { 4, 9, 1 });             // return multiple values with a tuple
+Console.WriteLine($&quot;{min} {max}&quot;);                       // 1 9
+Console.WriteLine(Sum(1, 2, 3, 4));                      // 10   params
+Console.WriteLine(Greet(&quot;Ann&quot;));                         // Hello Ann   optional parameter
+Console.WriteLine(Greet(greeting: &quot;Hi&quot;, name: &quot;Bob&quot;));   // Hi Bob      named arguments
+
+static void Increment(ref int x) =&gt; x++;
+static (int Min, int Max) MinMax(int[] a) =&gt; (a.Min(), a.Max());
+static int Sum(params int[] numbers) =&gt; numbers.Sum();
+static string Greet(string name, string greeting = &quot;Hello&quot;) =&gt; $&quot;{greeting} {name}&quot;;</code></pre>
+<p><b>Ways to return multiple values</b> (asked): tuple, <code>out</code> parameters, a class/record/struct DTO, <code>KeyValuePair</code>, or a collection.</p>
+</section>
+
+<section class="topic" data-title="var vs dynamic vs object">
+<h2><code>var</code> vs <code>dynamic</code> vs <code>object</code></h2>
+<table>
+<tr><th></th><th><code>var</code></th><th><code>dynamic</code></th><th><code>object</code></th></tr>
+<tr><td>Type decided</td><td><b>Compile time</b> (inferred, statically typed)</td><td><b>Runtime</b> (DLR resolves members)</td><td>Compile time = <code>object</code></td></tr>
+<tr><td>IntelliSense / compile errors</td><td>Yes</td><td>No — errors become runtime <code>RuntimeBinderException</code></td><td>Need casts</td></tr>
+<tr><td>Must initialise</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>Use</td><td>Long type names, anonymous types, LINQ</td><td>COM interop, dynamic JSON, reflection-heavy code</td><td>Base type of everything</td></tr>
+</table>
+<pre data-lang="csharp"><code class="language-csharp">var x = 10;                 // x is int forever; x = &quot;a&quot; would not compile
+dynamic d = 10;
+d = &quot;now a string&quot;;         // allowed
+Console.WriteLine(d.Length); // 12 - resolved at runtime
+try { Console.WriteLine(d.NoSuchMember); }
+catch (Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { Console.WriteLine(&quot;RuntimeBinderException&quot;); }</code></pre>
+</section>
+
+<section class="topic" data-title="Nullable types, ??, ?., ??=">
+<h2>Nullable types, <code>??</code>, <code>?.</code>, <code>??=</code></h2>
+<ul>
+<li><code>int?</code> = <code>Nullable&lt;int&gt;</code> (a struct with <code>HasValue</code>/<code>Value</code>) for value types that can be &quot;no value&quot; (DB NULL).</li>
+<li>Nullable <b>reference</b> types (<code>string?</code>, C# 8, <code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code>) are compile-time annotations/warnings only.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">int? age = null;
+Console.WriteLine(age.HasValue);           // False
+Console.WriteLine(age ?? 18);              // 18  null-coalescing
+age ??= 30;                                // assign if null
+Console.WriteLine(age.GetValueOrDefault()); // 30
+string? name = null;
+Console.WriteLine(name?.Length ?? 0);      // 0   null-conditional
+
+DateTime date = default;                   // DateTime is a STRUCT, never null
+Console.WriteLine(date == DateTime.MinValue); // True  -&gt; &quot;Is DateTime a class?&quot; No, a struct</code></pre>
+<p><b>Asked:</b> <code>static DateTime date; Console.WriteLine(date == null ? ... )</code> — compiles with a warning (always false) because a non-nullable
+struct is never null; prints <code>01/01/0001 00:00:00</code>.</p>
+</section>
+
+<section class="topic" data-title="struct vs class vs record">
+<h2>struct vs class vs record</h2>
+<table>
+<tr><th></th><th><code>class</code></th><th><code>struct</code></th><th><code>record</code> (class) / <code>record struct</code></th></tr>
+<tr><td>Kind</td><td>Reference</td><td>Value</td><td>Reference / value</td></tr>
+<tr><td>Equality</td><td>Reference equality</td><td>Field-by-field (via reflection, slow — override it)</td><td><b>Value equality</b> generated</td></tr>
+<tr><td>Inheritance</td><td>Yes</td><td>No (can implement interfaces)</td><td>Records can inherit records</td></tr>
+<tr><td>Immutability</td><td>Up to you</td><td>Up to you (<code>readonly struct</code>)</td><td>Positional records are immutable (<code>init</code>), <code>with</code> expressions</td></tr>
+<tr><td>Null</td><td>Yes</td><td>No (unless <code>Nullable&lt;T&gt;</code>)</td><td>—</td></tr>
+<tr><td>Use</td><td>Entities, services, behaviour</td><td>Small (≤16 bytes guideline), short-lived, immutable values: <code>Point</code>, <code>Money</code></td><td>DTOs, value objects, messages</td></tr>
+</table>
+<pre data-lang="csharp"><code class="language-csharp">var r1 = new PersonRecord(&quot;Ann&quot;, 30);
+var r2 = new PersonRecord(&quot;Ann&quot;, 30);
+Console.WriteLine(r1 == r2);                 // True   value equality
+var older = r1 with { Age = 31 };            // non-destructive copy
+Console.WriteLine(older);                    // PersonRecord { Name = Ann, Age = 31 }
+
+var c1 = new PersonClass { Name = &quot;Ann&quot; };
+var c2 = new PersonClass { Name = &quot;Ann&quot; };
+Console.WriteLine(c1 == c2);                 // False  reference equality
+
+record PersonRecord(string Name, int Age);
+class PersonClass { public string Name { get; set; } = &quot;&quot;; }</code></pre>
+<p><b>Struct facts (asked):</b> structs can have constructors (parameterless ones allowed since C# 10), fields, methods, properties; they can
+implement interfaces; <b>cannot inherit from a class or be inherited</b>; cannot have virtual/abstract members (so no &quot;pure virtual&quot; in a struct);
+GC doesn't track a struct on the stack — it disappears when the frame ends; a struct inside an object is collected with that object.
+<b>Tuples</b> (asked): <code>(int Id, string Name) t = (1, &quot;A&quot;);</code> — <code>ValueTuple</code>, lightweight grouping/multiple returns; prefer records for public APIs.</p>
+</section>
+
+<section class="topic" data-title="Equality: ==, Equals, GetHashCode, ReferenceEquals">
+<h2>Equality: <code>==</code>, <code>Equals</code>, <code>GetHashCode</code>, <code>ReferenceEquals</code></h2>
+<ul>
+<li><code>==</code> on classes: reference equality unless overloaded (string, records overload it). On value types: must be defined (primitives have it).</li>
+<li><code>Equals(object)</code>: virtual; <code>ValueType.Equals</code> compares fields; override it for value semantics.</li>
+<li><b>Rule:</b> if two objects are <code>Equals</code>, they <b>must</b> return the same <code>GetHashCode()</code>. Unequal objects <i>may</i> share a hash (collision).
+So <i>&quot;can two equal objects have different hash codes?&quot;</i> — no, that breaks Dictionary/HashSet. <i>&quot;Can two different objects have the same
+hash?&quot;</i> — yes.</li>
+<li><code>Equals</code> returns <code>bool</code>, <code>GetHashCode</code> returns <code>int</code> (asked).</li>
+<li><b>How does a Dictionary check duplicate keys when the key is an object with the same values but different references?</b> It calls
+<code>GetHashCode</code> to find the bucket, then <code>Equals</code>. Without overrides, two different references are different keys.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">var dict = new Dictionary&lt;Key, string&gt;();
+dict[new Key(1, &quot;A&quot;)] = &quot;first&quot;;
+dict[new Key(1, &quot;A&quot;)] = &quot;second&quot;;               // same logical key -&gt; overwrites
+Console.WriteLine(dict.Count);                  // 1
+
+var raw = new Dictionary&lt;RawKey, string&gt;();
+raw[new RawKey { Id = 1 }] = &quot;first&quot;;
+raw[new RawKey { Id = 1 }] = &quot;second&quot;;          // no Equals/GetHashCode override -&gt; two keys
+Console.WriteLine(raw.Count);                   // 2
+
+class Key : IEquatable&lt;Key&gt;                     // custom equality (&quot;how to implement custom equality for a class&quot;)
+{
+    public int Id { get; } public string Code { get; }
+    public Key(int id, string code) =&gt; (Id, Code) = (id, code);
+    public bool Equals(Key? other) =&gt; other is not null &amp;&amp; Id == other.Id &amp;&amp; Code == other.Code;
+    public override bool Equals(object? obj) =&gt; Equals(obj as Key);
+    public override int GetHashCode() =&gt; HashCode.Combine(Id, Code);
+}
+class RawKey { public int Id { get; set; } }</code></pre>
+<p>(A <code>record</code> gives you all of this automatically.)</p>
+</section>
+
+<section class="topic" data-title="Shallow copy vs deep copy">
+<h2>Shallow copy vs deep copy</h2>
+<ul>
+<li><b>Shallow</b>: copies the top-level object; reference-type fields still point to the <b>same</b> child objects (<code>MemberwiseClone</code>, <code>with</code> on records).</li>
+<li><b>Deep</b>: recursively copies child objects too (manual copy constructor, serialise/deserialise).</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">var original = new Employee { Name = &quot;Ann&quot;, Address = new Address { City = &quot;Pune&quot; } };
+var shallow = original.ShallowCopy();
+var deep = original.DeepCopy();
+original.Address.City = &quot;Delhi&quot;;
+Console.WriteLine(shallow.Address.City);   // Delhi  (shared Address)
+Console.WriteLine(deep.Address.City);      // Pune   (own Address)
+
+class Address { public string City { get; set; } = &quot;&quot;; }
+class Employee
+{
+    public string Name { get; set; } = &quot;&quot;;
+    public Address Address { get; set; } = new();
+    public Employee ShallowCopy() =&gt; (Employee)MemberwiseClone();
+    public Employee DeepCopy() =&gt; new() { Name = Name, Address = new Address { City = Address.City } };  // copy constructor style
+}</code></pre>
+</section>
+
+<section class="topic" data-title="Static members, static classes, static constructors">
+<h2>Static members, static classes, static constructors</h2>
+<ul>
+<li><b>Static class</b>: cannot be instantiated or inherited (it is <code>abstract sealed</code> in IL), only static members — helpers, extension methods.
+Cannot have instance constructors; <b>can</b> have a static constructor.</li>
+<li><b>Static constructor</b>: no access modifier, no parameters, runs <b>once</b>, automatically, before the first use of the type; thread-safe.
+A class may have <b>one static and several instance constructors</b> — they don't conflict.</li>
+<li><code>this</code> is <b>not</b> available in static methods (no instance). Static fields live for the lifetime of the app.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(&quot;Before first use&quot;);
+var a = new Demo(5);
+var b = new Demo(6);
+// Output order:
+// Before first use
+// static ctor        &lt;- once, just before first use
+// instance ctor 5
+// instance ctor 6
+
+class Demo
+{
+    static Demo() =&gt; Console.WriteLine(&quot;static ctor&quot;);
+    public Demo(int x) =&gt; Console.WriteLine($&quot;instance ctor {x}&quot;);
+}</code></pre>
+</section>
+
+<section class="topic" data-title="Constructors: types, chaining, private constructor, order with inheritance">
+<h2>Constructors: types, chaining, private constructor, order with inheritance</h2>
+<p>Types: default/parameterless, parameterised, copy constructor (manual), static, private, primary constructors (C# 12).
+<b>Constructor chaining</b> = calling another constructor with <code>: this(...)</code> (same class) or <code>: base(...)</code> (parent).
+<b>Base constructor runs first</b>, then the derived one; field initialisers run before the constructor body (derived initialisers before base ctor!).</p>
+<pre data-lang="csharp"><code class="language-csharp">var d = new Derived();
+// Base field init
+// Base ctor
+// Derived ctor (named)
+// Derived ctor (default)
+
+var p = Product.Create(&quot;pen&quot;);                 // private ctor: object created through a factory method
+Console.WriteLine(p.Name);                     // pen
+
+class Base
+{
+    private readonly string _f = Log(&quot;Base field init&quot;);
+    public Base() =&gt; Console.WriteLine(&quot;Base ctor&quot;);
+    protected static string Log(string s) { Console.WriteLine(s); return s; }
+}
+class Derived : Base
+{
+    public Derived() : this(&quot;x&quot;) =&gt; Console.WriteLine(&quot;Derived ctor (default)&quot;);   // chain to the other ctor
+    public Derived(string name) : base() =&gt; Console.WriteLine(&quot;Derived ctor (named)&quot;);
+}
+class Product
+{
+    public string Name { get; }
+    private Product(string name) =&gt; Name = name;                  // can't `new Product()` from outside
+    public static Product Create(string name) =&gt; new(name);       // factory / singleton use
+}</code></pre>
+<p><b>Private constructor uses:</b> singleton, static-only classes (pre-C# 2 style), factory methods, prevent inheritance (a derived class
+can't call it). <i>&quot;Can we create an object of a class with a private constructor?&quot;</i> Not from outside — only from inside the class
+(or via reflection). <b>Abstract classes can have constructors</b> (called by derived classes via <code>base(...)</code>), but cannot be instantiated.</p>
+</section>
+
+<section class="topic" data-title="Access modifiers">
+<h2>Access modifiers</h2>
+<table>
+<tr><th>Modifier</th><th>Accessible from</th></tr>
+<tr><td><code>public</code></td><td>Anywhere</td></tr>
+<tr><td><code>private</code></td><td>Same class only (<b>default for class members</b>)</td></tr>
+<tr><td><code>protected</code></td><td>Same class + derived classes</td></tr>
+<tr><td><code>internal</code></td><td>Same assembly (<b>default for top-level classes</b>)</td></tr>
+<tr><td><code>protected internal</code></td><td>Same assembly <b>OR</b> derived classes (in any assembly)</td></tr>
+<tr><td><code>private protected</code></td><td>Same assembly <b>AND</b> derived classes</td></tr>
+<tr><td><code>file</code> (C# 11)</td><td>Same source file (types only)</td></tr>
+</table>
+<p>Default for interface members: <code>public</code>. Struct members: <code>private</code>. Enum members: <code>public</code>.
+<b>&quot;Can we achieve encapsulation without access modifiers?&quot;</b> Not really — encapsulation relies on hiding state; you could use closures
+or <code>readonly</code>/immutable objects, but access modifiers are the language mechanism.</p>
+</section>
+
+<section class="topic" data-title="sealed, partial, abstract, virtual, override, new">
+<h2><code>sealed</code>, <code>partial</code>, <code>abstract</code>, <code>virtual</code>, <code>override</code>, <code>new</code></h2>
+<ul>
+<li><b><code>sealed</code> class</b>: cannot be inherited (security, performance — calls can be devirtualised, design intent). <code>string</code> is sealed.
+<code>sealed override</code> stops further overriding of one method. <i>&quot;Can a method be sealed?&quot;</i> Only an <code>override</code> method.</li>
+<li><b><code>partial</code></b>: one class split across files (generated code + your code, e.g. WinForms designer, EF scaffolding, source generators).</li>
+<li><b><code>static</code> vs <code>sealed</code></b>: static = no instances; sealed = instances allowed but no subclasses.</li>
+<li><code>virtual</code>/<code>override</code>/<code>new</code> are covered in <a href="02-oops.html">02-oops.md</a>.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Enums, attributes, reflection">
+<h2>Enums, attributes, reflection</h2>
+<pre data-lang="csharp"><code class="language-csharp">var status = OrderStatus.Shipped;
+Console.WriteLine((int)status);                                  // 2
+Console.WriteLine(Enum.Parse&lt;OrderStatus&gt;(&quot;Pending&quot;));           // Pending
+var perms = Permission.Read | Permission.Write;                  // [Flags] combine
+Console.WriteLine(perms.HasFlag(Permission.Write));              // True
+
+// Attribute + reflection: read metadata at runtime
+var attr = typeof(OrderService).GetCustomAttributes(typeof(AuditAttribute), false).Cast&lt;AuditAttribute&gt;().First();
+Console.WriteLine(attr.Owner);                                    // billing-team
+var instance = Activator.CreateInstance(typeof(OrderService));   // create an instance via reflection
+Console.WriteLine(typeof(OrderService).GetMethod(&quot;Place&quot;)!.Invoke(instance, null));   // placed
+
+enum OrderStatus { Pending, Paid, Shipped }
+[Flags] enum Permission { None = 0, Read = 1, Write = 2, Delete = 4 }
+
+[AttributeUsage(AttributeTargets.Class)]
+class AuditAttribute : Attribute { public string Owner { get; } public AuditAttribute(string owner) =&gt; Owner = owner; }
+
+[Audit(&quot;billing-team&quot;)]
+class OrderService { [Obsolete(&quot;Use PlaceAsync&quot;)] public string Place() =&gt; &quot;placed&quot;; }</code></pre>
+<ul>
+<li><b>Attributes</b> add metadata (<code>[Obsolete]</code>, <code>[Required]</code>, <code>[HttpGet]</code>, <code>[Authorize]</code>, <code>[Serializable]</code>). <code>[Obsolete]</code> raises a compiler
+warning (or error with <code>[Obsolete(&quot;msg&quot;, true)]</code>).</li>
+<li><b>Reflection</b> inspects/creates types at runtime: DI containers, serializers, ORMs, test frameworks, plugin loading.
+<b>Why not use it often?</b> Slow (no compile-time binding), no compile-time safety, breaks with trimming/AOT, can bypass encapsulation.
+Prefer generics, source generators, or compiled expressions.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Exceptions — try/catch/finally, throw vs throw ex">
+<h2>Exceptions — <code>try/catch/finally</code>, <code>throw</code> vs <code>throw ex</code></h2>
+<pre data-lang="csharp"><code class="language-csharp">try { Level1(); }
+catch (Exception ex) { Console.WriteLine(ex.StackTrace!.Contains(&quot;Level2&quot;) ? &quot;throw; kept the original stack trace&quot; : &quot;lost&quot;); }
+
+Console.WriteLine(Finally());                      // finally runs, then returns 1
+
+try
+{
+    int x = 0, y = 5;
+    Console.WriteLine(y / x);
+}
+catch (DivideByZeroException) { Console.WriteLine(&quot;DivideByZeroException caught first&quot;); }   // most specific first
+catch (ArithmeticException) { Console.WriteLine(&quot;never reached here&quot;); }
+catch (Exception) { Console.WriteLine(&quot;general&quot;); }
+
+static void Level1()
+{
+    try { Level2(); }
+    catch (InvalidOperationException) { throw; }   // `throw ex;` would reset the stack trace to THIS line
+}
+static void Level2() =&gt; throw new InvalidOperationException(&quot;boom&quot;);
+
+static int Finally()
+{
+    try { return 1; }
+    finally { Console.WriteLine(&quot;finally runs&quot;); }  // a finally block cannot `return` a value (compile error)
+}</code></pre>
+<ul>
+<li><b>Order of catch blocks</b>: specific → general; the compiler rejects a specific catch after a general one.</li>
+<li><code>finally</code> always runs (except process crash, <code>Environment.FailFast</code>, <code>StackOverflowException</code>). Use it to release resources — or better, <code>using</code>.</li>
+<li><b>Nested try/catch</b> is allowed. <b>Exception filters</b>: <code>catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)</code>.</li>
+<li><b>Hierarchy</b>: <code>System.Exception</code> → <code>SystemException</code> (<code>NullReferenceException</code>, <code>InvalidOperationException</code>, <code>ArgumentException</code> →
+<code>ArgumentNullException</code>, <code>IndexOutOfRangeException</code>, <code>OutOfMemoryException</code>…) and your custom exceptions (derive from <code>Exception</code>).</li>
+<li><b>Checked arithmetic / overflow</b>: <code>int.MaxValue + 1</code> wraps silently by default; use <code>checked { }</code> or <code>&lt;CheckForOverflowUnderflow&gt;</code> to throw
+<code>OverflowException</code>. <i>&quot;Can we convert int to byte?&quot;</i> Yes with an explicit cast <code>(byte)300</code> → 44 (wraps) or <code>checked((byte)300)</code> → OverflowException; <code>Convert.ToByte(300)</code> throws.</li>
+<li><i>&quot;What does 'Object reference not set to an instance of an object' mean?&quot;</i> — <code>NullReferenceException</code>: you accessed a member on a null reference.</li>
+<li>More on global handling in <a href="10-exception-handling-logging.html">10-exception-handling-logging.md</a>.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Extension methods">
+<h2>Extension methods</h2>
+<p>A static method in a <b>static class</b> with <code>this</code> on the first parameter; called like an instance method; resolved at <b>compile time</b>;
+cannot access private members; an instance method with the same signature always wins. Used for LINQ, DI registration (<code>services.AddMyStuff()</code>),
+fluent APIs, adding helpers to types you don't own (<code>string</code>, <code>sealed</code> classes).</p>
+<pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(&quot;Hello big world&quot;.WordCount());     // 3
+Console.WriteLine(&quot;hello&quot;.ToCaps());                   // HELLO
+Console.WriteLine(new[] { 5, 6, 7 }.SecondOrDefault()); // 6
+
+static class StringExtensions
+{
+    public static int WordCount(this string s) =&gt; s.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+    public static string ToCaps(this string s) =&gt; s.ToUpperInvariant();
+    public static T? SecondOrDefault&lt;T&gt;(this IEnumerable&lt;T&gt; source) =&gt; source.Skip(1).FirstOrDefault();
+}</code></pre>
+<p><b>Extension method vs helper method:</b> same thing technically; extension methods give discoverability/fluent syntax.</p>
+</section>
+
+<section class="topic" data-title="yield return, iterators, IEnumerable vs IEnumerator">
+<h2><code>yield return</code>, iterators, <code>IEnumerable</code> vs <code>IEnumerator</code></h2>
+<ul>
+<li><code>IEnumerable&lt;T&gt;</code> = &quot;something you can iterate&quot; (has <code>GetEnumerator()</code>). <code>IEnumerator&lt;T&gt;</code> = the cursor (<code>MoveNext()</code>, <code>Current</code>, <code>Reset()</code>).</li>
+<li><code>yield return</code> makes the compiler generate an iterator state machine → <b>lazy</b> evaluation: code runs only as items are requested.</li>
+<li><code>return</code> vs <code>yield return</code>: <code>return</code> ends the method with one value; <code>yield return</code> produces one item and <i>pauses</i> the method.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">var numbers = Numbers();                      // nothing printed yet - lazy
+Console.WriteLine(&quot;Got the enumerable&quot;);
+foreach (var n in numbers.Take(2)) Console.WriteLine($&quot;consumed {n}&quot;);
+// Got the enumerable
+// producing 1
+// consumed 1
+// producing 2
+// consumed 2          &lt;- 3 is never produced
+
+var array = Numbers().ToArray();              // materialisation runs everything now
+Console.WriteLine(array.Length);              // producing 1..3, then 3
+
+static IEnumerable&lt;int&gt; Numbers()
+{
+    for (int i = 1; i &lt;= 3; i++)
+    {
+        Console.WriteLine($&quot;producing {i}&quot;);
+        yield return i;
+    }
+}</code></pre>
+<p><b>Scenario to give:</b> reading a huge file line by line (<code>File.ReadLines</code> is lazy, <code>ReadAllLines</code> loads everything), paging through an API.
+<code>IAsyncEnumerable&lt;T&gt;</code> + <code>await foreach</code> + <code>yield return</code> in an <code>async</code> method = asynchronous streaming.</p>
+</section>
+
+<section class="topic" data-title="Generics">
+<h2>Generics</h2>
+<ul>
+<li>Type-safe, reusable code with a type parameter; <b>no boxing</b> for value types → performance; one implementation for many types.</li>
+<li><b>Constraints</b> (<code>where</code>): <code>where T : class</code>, <code>struct</code>, <code>new()</code>, <code>notnull</code>, <code>unmanaged</code>, a base class, an interface, <code>T : U</code>.</li>
+<li><i>&quot;Why do generics improve performance?&quot;</i> No boxing/unboxing and no casts; the JIT generates specialised code for each value type.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(Max(3, 9));                   // 9
+Console.WriteLine(Max(&quot;apple&quot;, &quot;pear&quot;));         // pear
+var repo = new Repository&lt;Customer&gt;();
+repo.Add(new Customer { Id = 1 });
+Console.WriteLine(repo.GetById(1)?.Id);          // 1
+int a = 1, b = 2; Swap(ref a, ref b); Console.WriteLine($&quot;{a} {b}&quot;);   // 2 1
+
+static T Max&lt;T&gt;(T x, T y) where T : IComparable&lt;T&gt; =&gt; x.CompareTo(y) &gt;= 0 ? x : y;
+static void Swap&lt;T&gt;(ref T x, ref T y) =&gt; (x, y) = (y, x);
+
+interface IEntity { int Id { get; } }
+class Customer : IEntity { public int Id { get; set; } }
+class Repository&lt;T&gt; where T : class, IEntity, new()     // multiple constraints
+{
+    private readonly List&lt;T&gt; _items = new();
+    public void Add(T item) =&gt; _items.Add(item);
+    public T? GetById(int id) =&gt; _items.FirstOrDefault(i =&gt; i.Id == id);
+    public T CreateEmpty() =&gt; new T();                    // allowed because of new()
+}</code></pre>
+<p><b>Covariance / contravariance</b> (asked): <code>out T</code> (covariant) lets you use a more <b>derived</b> type where a base is expected for outputs:
+<code>IEnumerable&lt;string&gt;</code> → <code>IEnumerable&lt;object&gt;</code>. <code>in T</code> (contravariant) for inputs: <code>Action&lt;object&gt;</code> → <code>Action&lt;string&gt;</code>, <code>IComparer&lt;Base&gt;</code> → <code>IComparer&lt;Derived&gt;</code>.
+Only on interfaces and delegates, only for reference types.</p>
+<pre data-lang="csharp"><code class="language-csharp">IEnumerable&lt;string&gt; strings = new List&lt;string&gt; { &quot;a&quot; };
+IEnumerable&lt;object&gt; objects = strings;            // covariance (IEnumerable&lt;out T&gt;)
+Action&lt;object&gt; printAny = o =&gt; Console.WriteLine(o);
+Action&lt;string&gt; printString = printAny;            // contravariance (Action&lt;in T&gt;)
+printString(&quot;works&quot;);                             // works</code></pre>
+</section>
+
+<section class="topic" data-title="Delegates, events, Func / Action / Predicate, lambdas, anonymous methods">
+<h2>Delegates, events, Func / Action / Predicate, lambdas, anonymous methods</h2>
+<ul>
+<li><b>Delegate</b> = a type-safe function pointer (a type describing a method signature). Used for callbacks, LINQ, events, strategy.</li>
+<li><b>Multicast delegate</b>: <code>+=</code> combines several methods; invoking calls them in order (returns the last return value).</li>
+<li><b>Built-in generic delegates</b>: <code>Func&lt;in T..., out TResult&gt;</code> (returns a value), <code>Action&lt;T...&gt;</code> (returns void), <code>Predicate&lt;T&gt;</code> (returns bool).</li>
+<li><b>Event</b> = a delegate field wrapped so outsiders can only <code>+=</code>/<code>-=</code>; only the declaring class can raise it. <b>Event vs delegate:</b>
+an event prevents external code from invoking it or overwriting the subscriber list with <code>=</code>.</li>
+<li><b>Anonymous method</b> (<code>delegate (int x) { ... }</code>, C# 2) → superseded by <b>lambdas</b> (<code>x =&gt; x * 2</code>).</li>
+<li><i>&quot;Why call a function through a delegate when we can call it directly?&quot;</i> To pass behaviour as a parameter (decide at runtime),
+decouple publisher and subscriber (events), callbacks for async work.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">MathOp op = Add;                       // single-cast delegate
+Console.WriteLine(op(2, 3));           // 5
+
+Func&lt;int, int, int&gt; multiply = (a, b) =&gt; a * b;      // lambda
+Action&lt;string&gt; log = msg =&gt; Console.WriteLine($&quot;LOG {msg}&quot;);
+Predicate&lt;int&gt; isEven = n =&gt; n % 2 == 0;
+Console.WriteLine(multiply(3, 4));     // 12
+log(&quot;hi&quot;);                             // LOG hi
+Console.WriteLine(isEven(10));         // True
+
+Action pipeline = () =&gt; Console.Write(&quot;A &quot;);
+pipeline += () =&gt; Console.Write(&quot;B &quot;);  // multicast
+pipeline();                             // A B
+Console.WriteLine();
+
+Func&lt;int, int&gt; square = delegate (int x) { return x * x; };   // anonymous method
+Console.WriteLine(square(5));           // 25
+
+var button = new Button();
+button.Clicked += (s, e) =&gt; Console.WriteLine(&quot;Subscriber 1 notified&quot;);
+button.Clicked += (s, e) =&gt; Console.WriteLine(&quot;Subscriber 2 notified&quot;);
+button.Click();
+// button.Clicked(null, EventArgs.Empty);  // compile error outside the class -&gt; that's the point of `event`
+
+// &quot;Pass a func as input that takes a list of strings and returns a single string&quot;
+Console.WriteLine(Combine(new List&lt;string&gt; { &quot;a&quot;, &quot;b&quot; }, list =&gt; string.Join(&quot;-&quot;, list)));   // a-b
+
+static string Combine(List&lt;string&gt; items, Func&lt;List&lt;string&gt;, string&gt; combiner) =&gt; combiner(items);
+static int Add(int a, int b) =&gt; a + b;
+delegate int MathOp(int a, int b);
+
+class Button
+{
+    public event EventHandler? Clicked;
+    public void Click() =&gt; Clicked?.Invoke(this, EventArgs.Empty);
+}</code></pre>
+</section>
+
+<section class="topic" data-title="Lazy&lt;T&gt;, using / IDisposable, Span&lt;T&gt; (short)">
+<h2>Lazy&lt;T&gt;, <code>using</code> / <code>IDisposable</code>, <code>Span&lt;T&gt;</code> (short)</h2>
+<ul>
+<li><code>Lazy&lt;T&gt;</code>: creates the value on first access, thread-safe by default — singletons, expensive objects.</li>
+<li><code>using</code> / <code>IDisposable</code>: see <a href="04-memory-gc-clr.html">04-memory-gc-clr.md</a>.</li>
+<li><code>Span&lt;T&gt;</code>/<code>Memory&lt;T&gt;</code>: views over contiguous memory without allocating (slicing strings/arrays) — high-performance parsing.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Latest C# features worth naming (asked &quot;features of the latest C# version&quot;)">
+<h2>Latest C# features worth naming (asked &quot;features of the latest C# version&quot;)</h2>
+<table>
+<tr><th>Version (.NET)</th><th>Highlights</th></tr>
+<tr><td>C# 9 (.NET 5)</td><td>records, <code>init</code> setters, top-level statements, pattern matching improvements, target-typed <code>new()</code></td></tr>
+<tr><td>C# 10 (.NET 6)</td><td>global usings, file-scoped namespaces, record structs, <code>const</code> interpolated strings</td></tr>
+<tr><td>C# 11 (.NET 7)</td><td>raw string literals <code>&quot;&quot;&quot;</code>, <code>required</code> members, list patterns, generic math, <code>file</code> types</td></tr>
+<tr><td>C# 12 (.NET 8 LTS)</td><td>primary constructors for classes/structs, collection expressions <code>[1, 2, 3]</code>, default lambda parameters, <code>alias any type</code></td></tr>
+<tr><td>C# 13 (.NET 9)</td><td><code>params</code> collections (<code>params Span&lt;T&gt;</code>), new <code>lock</code> type (<code>System.Threading.Lock</code>), <code>\e</code> escape, partial properties</td></tr>
+<tr><td>C# 14 (.NET 10 LTS, Nov 2025)</td><td>extension members (extension properties/static extensions), <code>field</code> keyword in properties, null-conditional assignment (<code>a?.B = x</code>), first-class <code>Span</code> conversions</td></tr>
+</table>
+<p><code>.NET 8</code> and <code>.NET 10</code> are <b>LTS</b> (3 years support); odd versions (.NET 9) are <b>STS</b> (2 years since .NET 9). Check the current version
+before the interview — interviewers like &quot;what's new in the version you use?&quot;.</p>
+</section>
+
+<div class="footer-nav"><a href="index.html">&larr; Section home</a><a href="02-oops.html">Next: OOP in C# &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>
