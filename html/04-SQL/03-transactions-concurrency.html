@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transactions, ACID, Isolation Levels, Locking and Deadlocks - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="04-03-transactions-concurrency">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; SQL and Databases home</a>
+  <h1>&#128274; Transactions, ACID, Isolation Levels, Locking and Deadlocks</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128274; Transactions, ACID, Isolation Levels, Locking and Deadlocks</h1>
+  <p>SQL and Databases: page 3 of 5. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">7 topics</span><span class="chip">5 code samples</span><span class="chip">1 click-to-reveal Q&amp;A</span></div>
+</div>
+
+<section class="topic" data-title="Transaction and ACID">
+<h2>Transaction and ACID</h2>
+<p>A <b>transaction</b> is a unit of work that either <b>completes entirely or not at all</b> (e.g. debit one account and credit another).</p>
+<table>
+<tr><th>Property</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><b>Atomicity</b></td><td>All statements succeed or all are rolled back</td><td>Debit without credit can't happen</td></tr>
+<tr><td><b>Consistency</b></td><td>Moves the DB from one valid state to another (constraints, FKs, rules hold)</td><td>Balance can't go negative if a CHECK forbids it</td></tr>
+<tr><td><b>Isolation</b></td><td>Concurrent transactions don't see each other's partial work (degree set by the isolation level)</td><td>Another user doesn't see the debit before the credit</td></tr>
+<tr><td><b>Durability</b></td><td>Once committed, it survives crashes (write-ahead <b>transaction log</b>)</td><td>Power failure after COMMIT keeps the transfer</td></tr>
+</table>
+<p><i>&quot;How and where do you use ACID in programming?&quot;</i> — wrap multi-statement changes that must succeed together (order + order lines + stock
+update) in one transaction: <code>SaveChanges</code>, <code>BeginTransaction</code>, <code>TransactionScope</code>, or <code>BEGIN TRAN</code> in SQL.
+<i>&quot;How do you understand a SQL Server transaction from a .NET perspective?&quot;</i> — a <code>SqlTransaction</code>/<code>DbTransaction</code> bound to an open connection;
+every command must be enlisted in it; commit/rollback explicitly; <code>using</code> disposes (and rolls back if not committed).</p>
+<p><b>Syntax:</b></p>
+<pre data-lang="sql"><code class="language-sql">CREATE TABLE #Acc (Id INT PRIMARY KEY, Balance DECIMAL(10,2) CHECK (Balance &gt;= 0));
+INSERT INTO #Acc VALUES (1, 100), (2, 50);
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+        UPDATE #Acc SET Balance = Balance - 500 WHERE Id = 1;   -- violates the CHECK -&gt; error
+        UPDATE #Acc SET Balance = Balance + 500 WHERE Id = 2;
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT &gt; 0 ROLLBACK TRANSACTION;
+    SELECT ERROR_NUMBER() AS ErrNo, ERROR_LINE() AS ErrLine, ERROR_MESSAGE() AS Msg;   -- 547 CHECK constraint conflict
+END CATCH;
+SELECT Id, Balance FROM #Acc ORDER BY Id;   -- 1 100 | 2 50 : nothing changed
+DROP TABLE #Acc;</code></pre>
+<p><code>SET XACT_ABORT ON</code> makes SQL Server roll back the whole transaction on most runtime errors automatically — recommended in procedures.</p>
+<p><b>Nested procedures (asked: &quot;SP1 has a transaction and calls SP2; if SP2 fails how do we know where and roll back?&quot;):</b> SQL Server has no real
+nested transactions — <code>@@TRANCOUNT</code> just increments; a <code>ROLLBACK</code> anywhere rolls back <b>everything</b> to the outermost <code>BEGIN TRAN</code>.
+Pattern: SP2 uses TRY/CATCH and <b>re-throws</b> (<code>THROW;</code>) — SP1's CATCH rolls back and logs <code>ERROR_PROCEDURE()</code>, <code>ERROR_LINE()</code>, <code>ERROR_MESSAGE()</code>
+which identify that SP2 failed. Use <code>SAVE TRANSACTION name</code> + <code>ROLLBACK TRANSACTION name</code> for partial rollback inside one transaction.</p>
+<pre data-lang="sql"><code class="language-sql">CREATE PROCEDURE dbo.Sp2 AS
+BEGIN
+    SET NOCOUNT ON;
+    BEGIN TRY
+        SELECT 1 / 0;                               -- fails
+    END TRY
+    BEGIN CATCH
+        THROW;                                      -- re-throw with original details
+    END CATCH
+END</code></pre>
+<pre data-lang="sql"><code class="language-sql">CREATE PROCEDURE dbo.Sp1 AS
+BEGIN
+    SET NOCOUNT ON; SET XACT_ABORT ON;
+    BEGIN TRY
+        BEGIN TRAN;
+            EXEC dbo.Sp2;
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT &gt; 0 ROLLBACK;
+        SELECT ERROR_PROCEDURE() AS FailedIn, ERROR_NUMBER() AS ErrNo, ERROR_MESSAGE() AS Msg;   -- Sp2 | 8134 | Divide by zero...
+    END CATCH
+END</code></pre>
+<pre data-lang="sql"><code class="language-sql">EXEC dbo.Sp1;
+DROP PROCEDURE dbo.Sp1; DROP PROCEDURE dbo.Sp2;</code></pre>
+</section>
+
+<section class="topic" data-title="Concurrency problems">
+<h2>Concurrency problems</h2>
+<table>
+<tr><th>Problem</th><th>What happens</th></tr>
+<tr><td><b>Dirty read</b></td><td>Reading another transaction's <b>uncommitted</b> change, which may later roll back</td></tr>
+<tr><td><b>Non-repeatable read</b></td><td>Reading the same row twice in one transaction gives different values (someone updated it in between)</td></tr>
+<tr><td><b>Phantom read</b></td><td>Re-running a range query returns new/missing rows (someone inserted/deleted in the range)</td></tr>
+<tr><td><b>Lost update</b></td><td>Two transactions read, then both write — the second overwrites the first</td></tr>
+</table>
+<div class="qa"><div class="q">Why do isolation levels exist?</div><div class="a">To let you choose the trade-off between <b>consistency</b> (fewer anomalies) and <b>concurrency/performance</b> (fewer locks/blocking).</div></div>
+</section>
+
+<section class="topic" data-title="Isolation levels (SQL Server)">
+<h2>Isolation levels (SQL Server)</h2>
+<table>
+<tr><th>Level</th><th>Dirty read</th><th>Non-repeatable</th><th>Phantom</th><th>How</th></tr>
+<tr><td><b>READ UNCOMMITTED</b> (= <code>NOLOCK</code>)</td><td>✅ possible</td><td>✅</td><td>✅</td><td>No shared locks</td></tr>
+<tr><td><b>READ COMMITTED</b> (<b>default</b>)</td><td>❌</td><td>✅</td><td>✅</td><td>Shared locks released after each read</td></tr>
+<tr><td><b>REPEATABLE READ</b></td><td>❌</td><td>❌</td><td>✅</td><td>Shared locks held until the end of the transaction</td></tr>
+<tr><td><b>SERIALIZABLE</b></td><td>❌</td><td>❌</td><td>❌</td><td>Range locks — as if transactions ran one after another; most blocking</td></tr>
+<tr><td><b>SNAPSHOT</b></td><td>❌</td><td>❌</td><td>❌</td><td><b>Row versioning</b> in tempdb — readers see the data as of the transaction start; no read locks; update conflicts error out</td></tr>
+<tr><td><b>READ COMMITTED SNAPSHOT (RCSI)</b></td><td>❌</td><td>✅</td><td>✅</td><td>DB option: READ COMMITTED using versioning → <b>readers don't block writers and writers don't block readers</b> (default in Azure SQL Database)</td></tr>
+</table>
+<p><code>SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;</code> applies to the <b>current session/connection</b> (until changed) — not the whole application.
+From .NET: <code>connection.BeginTransaction(IsolationLevel.Snapshot)</code> or <code>TransactionScope</code> options apply to that transaction only.
+<b><code>WITH (NOLOCK)</code></b> — fast but can return dirty, duplicated or missing rows; avoid for anything that must be correct; prefer RCSI.</p>
+</section>
+
+<section class="topic" data-title="Locks, blocking, deadlocks">
+<h2>Locks, blocking, deadlocks</h2>
+<ul>
+<li><b>Lock types/modes:</b> Shared (S, reads), Exclusive (X, writes), Update (U, read-then-write to prevent conversion deadlocks), Intent (IS/IX at
+higher levels), Schema locks. <b>Granularity:</b> row → page → table (lock <b>escalation</b> when a statement takes thousands of row locks).</li>
+<li><b>Blocking</b>: a transaction waits for a lock held by another — normal but bad when long. Find it with <code>sys.dm_exec_requests</code> (<code>blocking_session_id</code>), <code>sp_who2</code>, <code>sp_WhoIsActive</code>.</li>
+<li><b>Deadlock</b>: two (or more) transactions each hold a lock the other needs → circular wait. SQL Server's <b>deadlock monitor</b> detects it
+and kills one as the <b>victim</b> (error <b>1205</b>), rolling it back; the app should <b>retry</b>.</li>
+</ul>
+<p><b>Classic deadlock:</b> T1 updates Accounts row 1 then row 2; T2 updates row 2 then row 1.</p>
+<p><b>How to find deadlocks:</b> <code>system_health</code> Extended Events session (deadlock graph XML), trace flag 1222 (older), Azure SQL &quot;Deadlocks&quot; in
+Query Performance Insight / Intelligent Insights, SQL Profiler deadlock graph event.
+<b>How to prevent/minimise:</b> access objects in the <b>same order</b> in all code paths, keep transactions <b>short</b> (no user interaction or
+HTTP calls inside), proper <b>indexes</b> (fewer rows scanned/locked), use <b>RCSI/SNAPSHOT</b> so reads don't take shared locks, lower isolation
+where safe, <code>UPDLOCK</code> hint to take the update lock up front in read-then-update patterns, batch large updates, and <b>retry on 1205</b> in the application.</p>
+<p><b>Two users withdraw from the same account at the same instant (asked):</b> make it atomic and conditional:</p>
+<pre data-lang="sql"><code class="language-sql">CREATE TABLE #Account (Id INT PRIMARY KEY, Balance DECIMAL(10,2));
+INSERT INTO #Account VALUES (1, 100);
+DECLARE @amount DECIMAL(10,2) = 80;
+UPDATE #Account SET Balance = Balance - @amount WHERE Id = 1 AND Balance &gt;= @amount;   -- check + change in ONE statement
+SELECT @@ROWCOUNT AS FirstWithdrawal;    -- 1 : succeeded
+UPDATE #Account SET Balance = Balance - @amount WHERE Id = 1 AND Balance &gt;= @amount;   -- a concurrent second attempt
+SELECT @@ROWCOUNT AS SecondWithdrawal;   -- 0 : insufficient funds, no negative balance
+DROP TABLE #Account;</code></pre>
+<p>The row's exclusive lock serialises the two updates; the <code>WHERE Balance &gt;= @amount</code> condition is re-evaluated by the second one. Alternatives:
+optimistic concurrency with a <code>rowversion</code> column (<code>WHERE Id = @id AND RowVersion = @originalVersion</code>) → 0 rows = conflict → retry/409.</p>
+</section>
+
+<section class="topic" data-title="Optimistic vs pessimistic concurrency">
+<h2>Optimistic vs pessimistic concurrency</h2>
+<ul>
+<li><b>Pessimistic</b>: lock the data while working on it (<code>SELECT ... WITH (UPDLOCK, HOLDLOCK)</code>, SERIALIZABLE) — safe, but reduces concurrency.</li>
+<li><b>Optimistic</b>: don't lock; detect conflicts at write time with a version (<code>rowversion</code>/timestamp, ETag) — better for web apps where conflicts are rare.
+EF Core: <code>[Timestamp]</code> → <code>DbUpdateConcurrencyException</code>. Web API: <code>ETag</code> + <code>If-Match</code> → <code>412 Precondition Failed</code>.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Distributed transactions">
+<h2>Distributed transactions</h2>
+<ul>
+<li><b>Within one SQL Server</b>: normal transactions across databases on the same instance.</li>
+<li><b>Across servers/resources</b> (two databases, DB + MSMQ): <b>MSDTC</b> with <b>two-phase commit</b> (prepare → commit). <code>TransactionScope</code> escalates to a
+distributed transaction when a second durable resource joins. Slow, locks held longer, MSDTC configuration headaches; Azure SQL supports
+<b>elastic transactions</b> only between Azure SQL databases.</li>
+<li><b>Across microservices</b>: avoid distributed transactions entirely → <b>Saga</b> (compensating actions) + <b>Transactional Outbox</b> + idempotent
+consumers, accepting eventual consistency. See <a href="../05-ProblemSolving-Design/06-architecture-microservices.html">../05-ProblemSolving-Design/06-architecture-microservices.md</a>.</li>
+</ul>
+<p><b><code>TransactionScope</code> in Web API</b> (asked): <code>using var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled);</code> wraps all ADO.NET/EF
+work in an ambient transaction, <code>scope.Complete()</code> commits; must enable async flow when awaiting inside; beware escalation to distributed transactions.</p>
+</section>
+
+<section class="topic" data-title="Detecting changes and reacting in .NET (asked: &quot;if changes happen in the DB, how does .NET know and log them?&quot;)">
+<h2>Detecting changes and reacting in .NET (asked: &quot;if changes happen in the DB, how does .NET know and log them?&quot;)</h2>
+<ul>
+<li><b>SqlDependency / query notifications</b> (Service Broker) — push notification when a query's result changes (cache invalidation).</li>
+<li><b>Change Tracking</b> (which rows changed, lightweight) or <b>Change Data Capture</b> (full before/after history from the log) → poll from a background service.</li>
+<li><b>Triggers</b> writing to an audit/outbox table → a worker publishes events.</li>
+<li><b>Temporal tables</b> for history.</li>
+<li><b>CDC + Debezium</b> to stream changes into Kafka/Event Hubs; <b>Cosmos DB change feed</b> for NoSQL.</li>
+</ul>
+</section>
+
+<div class="footer-nav"><a href="02-indexes-performance.html">&larr; Indexes, Execution Plans and SQL Performance Tuning</a><a href="04-database-design-nosql.html">Next: Database Design, Relationships and NoSQL (Cosmos DB, MongoDB, Redis, DynamoDB) &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

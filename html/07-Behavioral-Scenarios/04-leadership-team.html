@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Lead / Leadership Questions - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="07-04-leadership-team">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Behavioral and Scenarios home</a>
+  <h1>&#129309; Team Lead / Leadership Questions</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#129309; Team Lead / Leadership Questions</h1>
+  <p>Behavioral and Scenarios: page 4 of 4. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">4 topics</span><span class="chip">2 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>Several sheets were for <b>Development Team Lead / Engineering Team Lead / Lead Software Engineer</b> positions. Answer with concrete examples (STAR).</p>
+</div>
+
+<section class="topic" data-title="People situations">
+<h2>People situations</h2>
+<p><b>A team member hasn't been performing for a few weeks / always says &quot;in progress&quot; but delivers 10% at the end</b></p>
+<ol>
+<li>Talk <b>privately and early</b> — understand the reason (personal issue, unclear requirements, skill gap, blockers, motivation).</li>
+<li>Make work visible: smaller tasks with clear done criteria, daily check-ins on specific outcomes rather than &quot;in progress&quot;.</li>
+<li>Support: pair them with a senior, training, remove blockers, adjust assignments to strengths.</li>
+<li>Set clear expectations and a timeline; document agreements.</li>
+<li>If no improvement, escalate to the manager/HR with documented facts. Throughout, protect the sprint (redistribute critical work).</li>
+</ol>
+<p><b>Two team members are in conflict</b>
+Listen to each separately, then together; focus on facts and shared goals, not personalities; for technical disagreements use data (spike, benchmark,
+pros/cons, an ADR) and agree on a decision owner; follow up; escalate only if it affects delivery/behaviour standards.</p>
+<p><b>You disagree with your lead/architect on a solution</b>
+Prepare evidence (risks, alternatives, prototype numbers), present it respectfully, listen to their constraints; if the decision stays, <b>disagree and
+commit</b>, document the risk; revisit if the risk materialises.</p>
+<div class="qa"><div class="q">Conflict of opinion in your team — did it work?</div><div class="a">Example: two approaches to caching; we ran a 1-day spike, measured both, chose the simpler one;
+outcome: faster decision next time because we agreed on &quot;decide by data&quot;.</div></div>
+<p><b>Mentoring / training juniors</b>
+Onboarding plan and buddy, pair programming, small well-defined tasks growing in scope, constructive code reviews that explain the <i>why</i>, best-practice
+sessions (SOLID, testing, async), encourage questions, regular 1:1 feedback.</p>
+<p><b>Senior asks you to implement something that violates coding principles</b>
+Explain the trade-off and propose an alternative; if business urgency wins, implement it cleanly isolated, record it as tech debt with a follow-up item.</p>
+</section>
+
+<section class="topic" data-title="Delivery, quality and process">
+<h2>Delivery, quality and process</h2>
+<p><b>Ensure user stories are delivered on time (as tech lead)</b>
+Good refinement (DoR), realistic capacity-based planning, breaking stories small, visible board and daily risk checks, early escalation of blockers/dependencies,
+WIP limits, swarming on priorities, protecting the team from mid-sprint churn, CI/CD to remove release friction.</p>
+<p><b>Ensure the team writes good-quality code and follows processes</b>
+Coding guidelines + <code>.editorconfig</code> + analyzers, <b>mandatory PR reviews</b> with a checklist, branch policies, SonarQube quality gate, test coverage
+expectations, pairing/mob sessions on complex code, architecture decision records, tech-debt time each sprint, knowledge-sharing sessions, retrospectives
+to improve the process.</p>
+<p><b>Code review approach (asked many times)</b>
+What I check: correctness vs requirements/AC, readability and naming, SOLID/design and layering, error handling and logging, security (validation,
+injection, secrets, authorization), performance (N+1, sync over async, unnecessary allocations, large payloads), tests (meaningful, edge cases),
+consistency with existing patterns, no dead/commented code, migrations safe, configuration not hard-coded. Tone: ask questions, explain why, distinguish
+blocking issues from suggestions, review promptly; small PRs. Tools: Azure DevOps/GitHub PRs, Sonar comments, checklists.
+<i>&quot;First principle you'd strictly check in a code review?&quot;</i> — <b>single responsibility / readability</b>: if a change mixes concerns it's hard to review, test and maintain.</p>
+<p><b>Dev merging code without coverage</b> → branch policy requiring a passing pipeline with a coverage quality gate; reviewer rejects; coach on writing tests.</p>
+<p><b>Handling new client requirements mid-project</b> → clarify scope and value, estimate impact, involve the PO for prioritisation, change request if fixed-scope, update the plan transparently.</p>
+<div class="qa"><div class="q">How do you manage and improve team performance?</div><div class="a">Clear goals and priorities, remove impediments, measure flow (cycle time, defect escape rate) not
+individuals' hours, retros with action items, automation of repetitive work, growth plans for each person, recognition.</div></div>
+<p><b>Team size/teams led</b> — be specific: &quot;led 6 developers + 2 QA; coordinated with 2 other teams on shared APIs&quot;.</p>
+</section>
+
+<section class="topic" data-title="Stakeholders and communication">
+<h2>Stakeholders and communication</h2>
+<ul>
+<li><b>Non-technical stakeholders</b>: speak in outcomes/risks/dates; use demos; confirm in writing.</li>
+<li><b>Status reporting</b>: what's done, what's next, risks/blockers with mitigation, decisions needed.</li>
+<li><b>Bad news</b> (delay, incident): early, honest, with options and a recovery plan.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Tech-lead technical responsibilities to mention">
+<h2>Tech-lead technical responsibilities to mention</h2>
+<p>Architecture and design reviews, HLD/LLD documents, choosing patterns and libraries, NFRs (performance, security, scalability), estimation, CI/CD and
+environments, production support rota and incident leadership, onboarding docs, cross-team API contracts, and keeping hands-on in critical code.</p>
+</section>
+
+<div class="footer-nav"><a href="03-agile-scrum.html">&larr; Agile, Scrum, Kanban, Estimation</a><a href="../index.html">All sections &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

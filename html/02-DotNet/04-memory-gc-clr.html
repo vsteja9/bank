@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLR, Compilation, Memory Management and Garbage Collection - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-04-memory-gc-clr">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#129529; CLR, Compilation, Memory Management and Garbage Collection</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#129529; CLR, Compilation, Memory Management and Garbage Collection</h1>
+  <p>.NET and C#: page 4 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">6 topics</span><span class="chip">1 code samples</span><span class="chip">6 click-to-reveal Q&amp;A</span></div>
+</div>
+
+<section class="topic" data-title=".NET runtime basics">
+<h2>.NET runtime basics</h2>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><b>CLR</b> (Common Language Runtime)</td><td>The execution engine: loads assemblies, <b>JIT-compiles</b> IL to machine code, manages memory (GC), type safety, exception handling, security, threading.</td></tr>
+<tr><td><b>IL / MSIL / CIL</b></td><td>Intermediate Language — CPU-independent code produced by the C# compiler (Roslyn) and stored in the <code>.dll</code>.</td></tr>
+<tr><td><b>JIT</b> (Just-In-Time)</td><td>Compiles IL → native code <b>at runtime</b>, method by method on first call; <b>tiered compilation</b> first compiles quickly, then recompiles hot methods optimised.</td></tr>
+<tr><td><b>AOT</b> (Ahead-Of-Time)</td><td>Native AOT compiles to native code <b>at publish time</b> → fast startup, small memory, no JIT; limits: no dynamic code generation, reflection must be trimming-safe. ReadyToRun = partial AOT.</td></tr>
+<tr><td><b>CTS</b> (Common Type System)</td><td>Defines how types are declared and used across .NET languages (<code>int</code> in C# = <code>Integer</code> in VB = <code>System.Int32</code>).</td></tr>
+<tr><td><b>CLS</b> (Common Language Specification)</td><td>The subset of CTS rules that all .NET languages must support for interop (e.g. no unsigned types in public APIs).</td></tr>
+<tr><td><b>BCL / FCL</b></td><td>Base Class Library — <code>System.*</code> types.</td></tr>
+<tr><td><b>Assembly</b></td><td>Deployment unit (<code>.dll</code>/<code>.exe</code>) with IL + <b>manifest</b> (name, version, culture, references, files) + metadata.</td></tr>
+<tr><td><b>Managed code</b></td><td>Runs under the CLR (GC, type safety). <b>Unmanaged code</b> runs outside it (C/C++ native DLLs, COM, OS handles) — you manage its memory.</td></tr>
+</table>
+<p><b>Steps of program execution (asked &quot;CLR step by step&quot;):</b> C# source → <b>Roslyn</b> compiles to IL + metadata in an assembly → at runtime
+the host starts the CLR → <b>class loader</b> loads types → <b>JIT</b> converts IL to native code on first call (verifies type safety) →
+native code executes, CLR provides GC, exception handling, thread management.</p>
+<div class="qa"><div class="q">Why is .NET platform-independent / how is .NET Core cross-platform?</div><div class="a">The IL is CPU/OS-neutral; each OS has its own runtime (CLR + JIT)
+that turns the same IL into native code. .NET (Core) ships runtimes for Windows, Linux and macOS and its libraries abstract OS calls.</div></div>
+<p><b><code>dotnet build</code> vs <code>dotnet publish</code> output (asked):</b> <code>build</code> compiles to IL assemblies in <code>bin/&lt;Config&gt;/&lt;tfm&gt;/</code> (framework-dependent, for
+dev). <code>publish</code> produces the deployable folder: the app + dependencies, optionally <b>self-contained</b> (<code>-r linux-x64 --self-contained</code>
+includes the runtime), single-file, trimmed, ReadyToRun or Native AOT. The IL <code>.dll</code> is the same for Windows/Linux/macOS; only
+self-contained/AOT output is OS-specific.</p>
+<p><b>Assembly types:</b> private (app folder), shared/strong-named (GAC in .NET Framework), satellite (resources/localisation).
+<b>Strong name</b> = name + version + culture + <b>public key token</b>, signed with a private key → unique identity, tamper detection.
+<b>GAC</b> (Global Assembly Cache) — .NET Framework machine-wide store for shared strong-named assemblies; <b>not used in .NET Core/.NET 5+</b>
+(NuGet packages + app-local deployment instead). <b>DLL Hell</b> — the old COM/Windows problem where installing one app overwrote a shared
+DLL and broke others; solved by versioned strong names/GAC side-by-side and later by app-local deployment.
+<b>AppDomain</b> — .NET Framework isolation unit inside a process; .NET Core has only one (use <code>AssemblyLoadContext</code> to load/unload plugins).
+<b>Lazy-loaded assemblies</b> — assemblies are loaded only when a type from them is first used (Blazor WebAssembly also supports explicit lazy loading).</p>
+</section>
+
+<section class="topic" data-title="Stack vs heap">
+<h2>Stack vs heap</h2>
+<table>
+<tr><th></th><th>Stack</th><th>Managed heap</th></tr>
+<tr><td>Holds</td><td>Method frames: locals, parameters, return addresses, references</td><td>Objects (<code>new</code>), arrays, strings, boxed values, captured variables</td></tr>
+<tr><td>Allocation</td><td>Very fast (move a pointer), LIFO</td><td>Fast bump-pointer allocation, but GC must reclaim it</td></tr>
+<tr><td>Cleanup</td><td>Automatically when the method returns</td><td><b>Garbage collector</b></td></tr>
+<tr><td>Size</td><td>Small per thread (≈1 MB default on Windows)</td><td>Large, grows as needed</td></tr>
+<tr><td>Thread</td><td>One stack per thread</td><td>Shared by all threads</td></tr>
+</table>
+<p><b>StackOverflowException</b> — the stack runs out, typically infinite recursion (the classic &quot;<code>do_something()</code> calls itself forever&quot;
+question). It <b>cannot be caught</b> in .NET; the process terminates. <b>Stack unwinding</b> — when an exception is thrown the runtime pops
+frames (running <code>finally</code> blocks) until it finds a matching <code>catch</code>.</p>
+<p><b>Memory layout of a process</b> (asked as &quot;stack, heap, code, data&quot;): code/text segment (native code), data segment (statics), heap
+(dynamic objects), stack (per thread). <b>Virtual memory</b>: each process sees its own address space mapped by the OS to physical RAM or
+disk (page file/swap). Swap starts when physical RAM is short and the OS pages out least-used pages — the app slows down dramatically.</p>
+</section>
+
+<section class="topic" data-title="Garbage collector">
+<h2>Garbage collector</h2>
+<p><b>What it does:</b> automatically reclaims memory of objects that are <b>no longer reachable</b> from any <b>root</b> (static fields, locals
+on stacks, CPU registers, GC handles, the finalization queue).</p>
+<p><b>How it works (mark → sweep → compact):</b></p>
+<ol>
+<li><b>Mark</b>: starting from roots, walk all references and mark reachable objects.</li>
+<li><b>Sweep/reclaim</b>: everything unmarked is garbage.</li>
+<li><b>Compact</b>: move surviving objects together to remove fragmentation and update references (so allocation stays a fast pointer bump).</li>
+</ol>
+<div class="qa"><div class="q">Generations — why three?</div><div class="a">The <i>generational hypothesis</i>: most objects die young. Collecting only young objects is cheap.</div></div>
+<ul>
+<li><b>Gen 0</b>: new small objects; collected most often (milliseconds).</li>
+<li><b>Gen 1</b>: survivors of Gen 0; a buffer between short- and long-lived.</li>
+<li><b>Gen 2</b>: long-lived objects (caches, singletons, statics); full collections are expensive.</li>
+<li><b>LOH (Large Object Heap)</b>: objects <b>≥ 85,000 bytes</b> (big arrays/strings); logically part of Gen 2, <b>not compacted by default</b> →
+fragmentation; avoid allocating many large temporary arrays (use <code>ArrayPool&lt;T&gt;</code>). <b>POH</b> (Pinned Object Heap, .NET 5+) for pinned buffers.</li>
+<li><b>SOH</b> = small object heap (gen 0/1/2).</li>
+</ul>
+<div class="qa"><div class="q">When does GC run?</div><div class="a">Gen 0 budget exceeded on allocation, system low on memory, <code>GC.Collect()</code> called explicitly, or app domain/process
+shutdown. Modes: <b>workstation</b> (desktop apps) vs <b>server GC</b> (one heap per core, default in ASP.NET Core), <b>background/concurrent</b> GC
+for Gen 2 to reduce pauses.</div></div>
+<div class="qa"><div class="q">Is GC still present in .NET 8?</div><div class="a">Yes — every .NET version is garbage-collected (even Native AOT includes the GC).</div></div>
+<div class="qa"><div class="q">Can we force GC?</div><div class="a"><code>GC.Collect()</code> — rarely justified (benchmarks, after unloading a huge one-off structure). It hurts performance by
+promoting objects and pausing threads. <b>How does GC know an object is no longer referenced?</b> It isn't reachable from roots in the mark phase.</div></div>
+<p><b>Static variables</b> are roots — objects referenced by statics live until the process ends (a common leak source).</p>
+</section>
+
+<section class="topic" data-title="IDisposable, Dispose, Finalize, using">
+<h2><code>IDisposable</code>, <code>Dispose</code>, <code>Finalize</code>, <code>using</code></h2>
+<div class="qa"><div class="q">Why do we need IDisposable if we have a GC?</div><div class="a">The GC manages <b>memory</b>, not <b>unmanaged resources</b> (file handles, DB connections,
+sockets, OS handles, native memory) and it runs at unpredictable times. <code>Dispose()</code> releases them <b>deterministically</b>, right when you're done.
+<i>&quot;Why GC does not clean unmanaged code?&quot;</i> — it doesn't know what the native resource is or how to release it.</div></div>
+<table>
+<tr><th></th><th><code>Dispose()</code></th><th>Finalizer (<code>~ClassName()</code> → <code>Finalize()</code>)</th></tr>
+<tr><td>Called by</td><td>Your code (<code>using</code>)</td><td>The GC (finalizer thread), non-deterministic</td></tr>
+<tr><td>When</td><td>Immediately</td><td>Some time after the object becomes unreachable</td></tr>
+<tr><td>Cost</td><td>Cheap</td><td>Object survives an extra GC, goes to the finalization queue (slower)</td></tr>
+<tr><td>Use</td><td>Always for owned disposables</td><td>Only as a <b>safety net</b> for classes that directly own unmanaged handles</td></tr>
+</table>
+<p><b>Finalizer vs destructor:</b> in C# the <code>~ClassName()</code> syntax <i>is</i> the finalizer (the compiler turns it into <code>Finalize()</code> with a
+<code>try/finally</code> calling <code>base.Finalize()</code>). There is no C++-style deterministic destructor.
+<b><code>Dispose</code> vs <code>finally</code></b> (asked): <code>finally</code> is a language block that always runs; <code>Dispose</code> is a method that releases resources — <code>using</code>
+calls <code>Dispose</code> inside a generated <code>finally</code>.</p>
+<p><b>The Dispose pattern</b> (asked: &quot;how to implement IDisposable correctly&quot;, &quot;why destructor in the pattern and why GC.SuppressFinalize&quot;):</p>
+<pre data-lang="csharp"><code class="language-csharp">using (var res = new NativeResourceHolder())
+{
+    res.Use();
+}                                                // Dispose called here, even if Use() throws
+Console.WriteLine(&quot;after using&quot;);
+
+// Same thing without the `using` keyword (asked: &quot;write the logic of using without using&quot;)
+var r2 = new NativeResourceHolder();
+try { r2.Use(); }
+finally { r2.Dispose(); }
+
+// C# 8 using declaration: disposed at the end of the enclosing scope
+using var r3 = new NativeResourceHolder();
+r3.Use();
+
+class NativeResourceHolder : IDisposable
+{
+    private IntPtr _handle = System.Runtime.InteropServices.Marshal.AllocHGlobal(100); // unmanaged memory
+    private readonly MemoryStream _managed = new();                                  // managed disposable
+    private bool _disposed;
+
+    public void Use()
+    {
+        if (_disposed) throw new ObjectDisposedException(nameof(NativeResourceHolder));
+        Console.WriteLine(&quot;using resource&quot;);
+    }
+
+    public void Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);   // cleanup done -&gt; skip the finalizer (object won't wait in the finalization queue)
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (_disposed) return;               // safe to call Dispose many times
+        if (disposing)
+        {
+            _managed.Dispose();              // managed objects: only when called from Dispose (they may already be finalized otherwise)
+        }
+        System.Runtime.InteropServices.Marshal.FreeHGlobal(_handle);   // unmanaged: always
+        _handle = IntPtr.Zero;
+        _disposed = true;
+        Console.WriteLine($&quot;disposed (disposing={disposing})&quot;);
+    }
+
+    ~NativeResourceHolder() =&gt; Dispose(disposing: false);   // safety net if someone forgot Dispose
+}</code></pre>
+<ul>
+<li><code>using</code> compiles to <code>try { ... } finally { obj?.Dispose(); }</code> — so <b>yes, it disposes even when an exception occurs</b>; it does <b>not</b>
+catch the exception (no <code>catch</code> is generated). <i>&quot;Does using implement try/catch/finally internally?&quot;</i> → try/finally only.</li>
+<li><i>&quot;If a destructor reclaims unmanaged memory, why do we need the disposable pattern?&quot;</i> — finalizers run late and unpredictably (maybe
+never on crash), cost an extra GC cycle, and run on one finalizer thread; Dispose is deterministic and cheap.</li>
+<li>Modern code rarely writes finalizers: wrap native handles in <b><code>SafeHandle</code></b> which already has a finalizer.</li>
+<li><code>IAsyncDisposable</code> / <code>await using</code> for async cleanup (e.g. <code>DbContext</code>, streams that flush asynchronously).</li>
+<li><b><code>using var connection = new DbConnection();</code> inside <code>try</code> and again in <code>finally</code></b> (one company's code question) — the variable in
+<code>try</code> is out of scope in <code>finally</code>; <code>using</code> already disposes it, so a manual <code>finally { connection.Dispose(); }</code> is redundant.</li>
+</ul>
+<p><b>Examples of unmanaged resources:</b> file handles (<code>FileStream</code>), DB connections, sockets, GDI+ bitmaps, window handles, COM objects,
+<code>Marshal.AllocHGlobal</code> memory. &quot;An e-commerce cart addition&quot; is <b>managed code</b> (plain C# objects) — the DB connection it uses wraps an unmanaged resource.</p>
+</section>
+
+<section class="topic" data-title="Memory leaks in .NET (yes, they happen)">
+<h2>Memory leaks in .NET (yes, they happen)</h2>
+<p>A &quot;leak&quot; in managed code = objects still <b>reachable</b> that you no longer need, so the GC can't free them.</p>
+<p>Common causes:</p>
+<ol>
+<li><b>Event handlers not unsubscribed</b> — the publisher keeps the subscriber alive (<code>publisher.Event += subscriber.Handler</code> without <code>-=</code>).</li>
+<li><b>Static collections/caches</b> that grow forever (<code>static List&lt;T&gt;</code> / unbounded <code>MemoryCache</code> without expiry/size limit).</li>
+<li><b>Not disposing</b> <code>IDisposable</code> (streams, <code>HttpResponseMessage</code>, <code>Timer</code>, <code>CancellationTokenSource</code> with registrations).</li>
+<li><b>Captured variables in lambdas</b> kept alive by long-lived delegates/timers.</li>
+<li><b>Singletons holding scoped objects</b> (captive dependency — e.g. a singleton holding a <code>DbContext</code>).</li>
+<li><code>new HttpClient()</code> per request → socket exhaustion (not memory, but resource leak) → use <code>IHttpClientFactory</code>.</li>
+<li>Unmanaged memory/COM objects not released; large object heap fragmentation.</li>
+</ol>
+<p><b>How to find a memory leak (asked: &quot;app is slow, find memory leakage — which tools?&quot;, &quot;OutOfMemoryException — next steps?&quot;):</b></p>
+<ol>
+<li>Confirm: memory grows steadily (Task Manager, <b>dotnet-counters</b> <code>System.Runtime</code> GC heap size/Gen 2 count, App Insights/Azure metrics).</li>
+<li>Capture <b>memory dumps</b> at two points: <code>dotnet-dump collect -p &lt;pid&gt;</code> / Visual Studio / Azure App Service &quot;Collect memory dump&quot;.</li>
+<li>Compare: <b>Visual Studio Diagnostic Tools</b> (heap snapshots diff), <b>dotMemory</b>, <b>PerfView</b>, <b>WinDbg + SOS</b> (<code>!dumpheap -stat</code>, <code>!gcroot &lt;addr&gt;</code>)
+to find which types grow and <b>what roots hold them</b>.</li>
+<li>Fix the root (unsubscribe, dispose, bound the cache), add a regression test/monitor.</li>
+</ol>
+<p><code>OutOfMemoryException</code> also happens without a leak: a single huge allocation (loading a 5 GB file into a string), 32-bit process limits
+(~2–4 GB address space — one reason to move 32-bit code to 64-bit), LOH fragmentation.</p>
+<p><b>Memory leak in event subscriptions — alternatives:</b> unsubscribe in <code>Dispose</code>, weak event pattern (<code>WeakReference</code>), <code>IObservable</code>
+subscriptions returning <code>IDisposable</code>, use <code>using</code> scopes.</p>
+</section>
+
+<section class="topic" data-title="Performance-related memory tips (for &quot;optimise code cleanup without the GC&quot;)">
+<h2>Performance-related memory tips (for &quot;optimise code cleanup without the GC&quot;)</h2>
+<ul>
+<li>Avoid unnecessary allocations in hot paths: <code>StringBuilder</code>, <code>Span&lt;T&gt;</code>/<code>stackalloc</code>, <code>ArrayPool&lt;T&gt;.Shared</code>, object pooling (<code>ObjectPool&lt;T&gt;</code>).</li>
+<li>Use <code>struct</code>/<code>readonly struct</code> for tiny immutable values; avoid boxing (generics).</li>
+<li>Dispose promptly; prefer <code>using</code>/<code>await using</code>.</li>
+<li>Stream large data instead of loading it (<code>File.ReadLines</code>, <code>IAsyncEnumerable</code>).</li>
+<li>Measure with <b>BenchmarkDotNet</b> (<code>[MemoryDiagnoser]</code> shows allocations) before optimising.</li>
+</ul>
+</section>
+
+<div class="footer-nav"><a href="03-collections-linq.html">&larr; Collections and LINQ Concepts</a><a href="05-async-multithreading.html">Next: Async/Await, Tasks, Threads and Concurrency &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

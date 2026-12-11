@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exception Handling, Logging and Observability in .NET - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-10-exception-handling-logging">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#128680; Exception Handling, Logging and Observability in .NET</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128680; Exception Handling, Logging and Observability in .NET</h1>
+  <p>.NET and C#: page 10 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">5 topics</span><span class="chip">4 code samples</span><span class="chip">4 click-to-reveal Q&amp;A</span></div>
+</div>
+
+<section class="topic" data-title="Exception handling guidelines (asked: &quot;what guidelines do you follow?&quot;, &quot;what code goes inside a catch block?&quot;)">
+<h2>Exception handling guidelines (asked: &quot;what guidelines do you follow?&quot;, &quot;what code goes inside a catch block?&quot;)</h2>
+<ol>
+<li><b>Catch only what you can handle</b> (retry, fallback, translate, add context). Otherwise let it bubble up to the global handler.</li>
+<li><b>Catch specific exceptions</b> (<code>SqlException</code>, <code>HttpRequestException</code>), most specific first; avoid empty <code>catch {}</code> (swallowing hides bugs).</li>
+<li><b>Rethrow with <code>throw;</code></b> (keeps the stack trace), not <code>throw ex;</code>. To add context: <code>throw new OrderProcessingException(&quot;...&quot;, ex)</code> (keep the inner exception).</li>
+<li><b>Don't use exceptions for control flow</b> / expected outcomes (validation, &quot;not found&quot;, low balance) — return results (<code>TryParse</code>, <code>Result&lt;T&gt;</code>, 404/400). Exceptions are expensive and meant for the unexpected.</li>
+<li><b>Release resources</b> with <code>using</code>/<code>finally</code>.</li>
+<li><b>Log once</b>, at the boundary (global handler), with context (correlation ID, user, input identifiers) — not at every layer (duplicates).</li>
+<li><b>Don't leak internals</b> to clients (no stack traces) — return ProblemDetails with a trace ID.</li>
+<li><b>Custom exceptions</b> for domain errors (<code>InsufficientStockException</code>) mapped to HTTP codes centrally.</li>
+<li>In async code, <code>await</code> inside <code>try</code>; never <code>async void</code>; observe all tasks (<code>WhenAll</code>).</li>
+</ol>
+<p><b>What goes inside a catch block:</b> logging with context, cleanup/compensation, translating to a meaningful exception or result, retry for
+transient errors — <b>not</b> silently ignoring.</p>
+<p><b>Handled vs unhandled errors (asked):</b> handled = caught and dealt with (a retry, a 404 response); unhandled = escapes to the top (global
+middleware → 500; in a console app/thread → process crash; <code>AppDomain.UnhandledException</code> lets you log before termination).</p>
+<div class="qa"><div class="q">Try/catch in the calling (main) function or the called function?</div><div class="a">Catch where you have enough context to <b>handle</b> it. Low-level code
+usually lets exceptions propagate; the top layer (controller/global handler/main loop) catches to log and respond. A called function catches
+only if it can recover or needs to add context.</div></div>
+<p><b>Exceptions in an enterprise app with many layers:</b> data layer throws/wraps infra exceptions → domain/application throws domain exceptions →
+API layer: one <b>global exception handler</b> maps exception types to HTTP responses; nothing in between catches just to log-and-rethrow.</p>
+<p><b>Unit testing exceptions:</b> <code>Assert.Throws&lt;ArgumentException&gt;(() =&gt; sut.Do(null))</code> / <code>await Assert.ThrowsAsync&lt;...&gt;(...)</code> (xUnit), check
+the message/ParamName; for multiple exception types use <code>[Theory]</code> with inputs mapped to expected types.</p>
+</section>
+
+<section class="topic" data-title="Global exception handling in ASP.NET Core (asked to write in many rounds)">
+<h2>Global exception handling in ASP.NET Core (asked to write in many rounds)</h2>
+<p><b>Option A — <code>IExceptionHandler</code> (.NET 8+, recommended):</b></p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+public sealed class GlobalExceptionHandler : IExceptionHandler
+{
+    private readonly ILogger&lt;GlobalExceptionHandler&gt; _logger;
+    public GlobalExceptionHandler(ILogger&lt;GlobalExceptionHandler&gt; logger) =&gt; _logger = logger;
+
+    public async ValueTask&lt;bool&gt; TryHandleAsync(HttpContext context, Exception exception, CancellationToken ct)
+    {
+        var (status, title) = exception switch
+        {
+            ValidationException =&gt; (StatusCodes.Status400BadRequest, &quot;Validation failed&quot;),
+            NotFoundException =&gt; (StatusCodes.Status404NotFound, &quot;Resource not found&quot;),
+            UnauthorizedAccessException =&gt; (StatusCodes.Status403Forbidden, &quot;Forbidden&quot;),
+            _ =&gt; (StatusCodes.Status500InternalServerError, &quot;An unexpected error occurred&quot;)
+        };
+
+        if (status &gt;= 500) _logger.LogError(exception, &quot;Unhandled exception for {Path}&quot;, context.Request.Path);
+        else _logger.LogWarning(&quot;Handled {ExceptionType}: {Message}&quot;, exception.GetType().Name, exception.Message);
+
+        context.Response.StatusCode = status;
+        await context.Response.WriteAsJsonAsync(new ProblemDetails
+        {
+            Status = status,
+            Title = title,
+            Detail = status &lt; 500 ? exception.Message : null,          // never leak internals for 500s
+            Instance = context.Request.Path,
+            Extensions = { [&quot;traceId&quot;] = context.TraceIdentifier }
+        }, ct);
+        return true;                                                  // handled
+    }
+}
+
+// Program.cs
+builder.Services.AddExceptionHandler&lt;GlobalExceptionHandler&gt;();
+builder.Services.AddProblemDetails();
+app.UseExceptionHandler();      // FIRST in the pipeline so it wraps everything</code></pre>
+<p><b>Option B — custom exception middleware (works in every version; asked as &quot;write a custom exception handling middleware&quot;):</b></p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+public sealed class ExceptionMiddleware
+{
+    private readonly RequestDelegate _next;
+    private readonly ILogger&lt;ExceptionMiddleware&gt; _logger;
+    public ExceptionMiddleware(RequestDelegate next, ILogger&lt;ExceptionMiddleware&gt; logger) =&gt; (_next, _logger) = (next, logger);
+
+    public async Task InvokeAsync(HttpContext context)
+    {
+        try
+        {
+            await _next(context);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, &quot;Unhandled exception. TraceId {TraceId}&quot;, context.TraceIdentifier);
+            if (context.Response.HasStarted) throw;                    // can't change headers any more
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            context.Response.ContentType = &quot;application/problem+json&quot;;
+            await context.Response.WriteAsJsonAsync(new { title = &quot;Server error&quot;, status = 500, traceId = context.TraceIdentifier });
+        }
+    }
+}
+// app.UseMiddleware&lt;ExceptionMiddleware&gt;();   // register first</code></pre>
+<p><b>Option C — exception filter</b> (<code>IExceptionFilter</code>, MVC only — see <a href="06-aspnetcore-fundamentals.html">06-aspnetcore-fundamentals.md</a>).
+<b>Middleware vs filter for exceptions:</b> middleware catches everything (including other middleware, routing, minimal APIs); filters only see
+exceptions from MVC actions/filters but have action context.</p>
+<div class="qa"><div class="q">&quot;How does the middleware redirect to the global handler automatically?&quot;</div><div class="a"><code>UseExceptionHandler</code> wraps the rest of the pipeline in a
+<code>try/catch</code>; on an exception it resets the response and <b>re-executes</b> the request through the handler path (<code>/error</code>) or calls the
+registered <code>IExceptionHandler</code>s, so you write the error response in one place.</div></div>
+<div class="qa"><div class="q">&quot;Our application has no exception handling — how do you introduce it?&quot;</div><div class="a">1) Add global handling (IExceptionHandler + ProblemDetails) first —
+immediate safety net + consistent responses; 2) add structured logging/App Insights to see what's failing; 3) define custom exception types and
+mappings; 4) fix hotspots with local handling (retries for transient faults, validation for bad input); 5) add tests.</div></div>
+<p><b>Errors at different levels (asked: &quot;controller, action method, globally&quot;):</b> <code>try/catch</code> inside an action (local), <code>[TypeFilter(typeof(MyExceptionFilter))]</code>
+on a controller, global filter in <code>AddControllers(o =&gt; o.Filters.Add(...))</code>, global middleware/<code>IExceptionHandler</code> for everything.</p>
+<p><b>Customised error responses</b> (asked): ProblemDetails with <code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code>, <code>instance</code>, plus extensions (<code>traceId</code>,
+<code>errors</code> for validation); customise via <code>AddProblemDetails(o =&gt; o.CustomizeProblemDetails = ctx =&gt; ...)</code>.</p>
+</section>
+
+<section class="topic" data-title="Exceptions in Azure Functions and background jobs">
+<h2>Exceptions in Azure Functions and background jobs</h2>
+<ul>
+<li>In isolated-worker Functions use function <b>middleware</b> (<code>IFunctionsWorkerMiddleware</code>) for global handling + <code>ILogger</code>.</li>
+<li>For queue/Service Bus triggers, an unhandled exception makes the message <b>retry</b>; after <code>maxDeliveryCount</code> it goes to the <b>dead-letter queue</b>. Catch only to add context or to decide not to retry (non-transient → dead-letter explicitly).</li>
+<li>Partial success in a batch (5 messages, 3 succeed, 2 fail): process messages individually and complete/abandon each one, or return failed
+item IDs (e.g. Event Hub checkpointing / SQS partial batch response) so only failures are retried; make processing idempotent.</li>
+<li><code>BackgroundService.ExecuteAsync</code>: an unhandled exception <b>stops the host</b> by default since .NET 6 (<code>BackgroundServiceExceptionBehavior.StopHost</code>) — wrap the loop body in try/catch + log.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Logging">
+<h2>Logging</h2>
+<p><b>Logging mechanism to describe in an interview:</b> <code>ILogger&lt;T&gt;</code> everywhere (constructor-injected) → structured messages with properties →
+providers/sinks: <b>Application Insights</b> (or OpenTelemetry exporter) in Azure, Serilog to Seq/Elasticsearch/Kibana, Datadog, Splunk.
+Correlation ID per request (<code>Activity.Current.TraceId</code>), log levels configured per environment, alerts on error rates.</p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run
+_logger.LogInformation(&quot;Order {OrderId} placed by {CustomerId} for {Amount}&quot;, order.Id, customerId, total);   // structured
+_logger.LogError(ex, &quot;Payment failed for order {OrderId}&quot;, order.Id);                                       // exception overload
+using (_logger.BeginScope(new Dictionary&lt;string, object&gt; { [&quot;CorrelationId&quot;] = correlationId }))           // scope adds properties to every log inside
+{
+    ...
+}</code></pre>
+<p><b>Serilog integration (asked):</b></p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run - NuGet: Serilog.AspNetCore
+builder.Host.UseSerilog((ctx, cfg) =&gt; cfg
+    .ReadFrom.Configuration(ctx.Configuration)       // levels/sinks from appsettings
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .WriteTo.File(&quot;logs/app-.log&quot;, rollingInterval: RollingInterval.Day));
+app.UseSerilogRequestLogging();                      // one concise log line per request</code></pre>
+<p><b>&quot;Write logs to a text file&quot;</b> — Serilog/NLog file sink with rolling, or <code>File.AppendAllText</code> for a toy example (not thread-safe at scale).
+<b>Why is it bad to write logs to a file inside a container?</b> Containers are ephemeral — files vanish on restart/rescale; the disk fills up;
+you can't aggregate across replicas. Log to <b>stdout/stderr</b> and let the platform collect (Azure Monitor, Container Insights, Fluent Bit → ELK).</p>
+<p><b>Log levels and what to log:</b> Information for business events, Warning for recoverable issues, Error for failures, Debug/Trace in dev only.
+Never log passwords, tokens, card numbers, PII (mask/redact).</p>
+<div class="qa"><div class="q">Where do logs go / how do CloudWatch or Azure Monitor pick them up?</div><div class="a">The app writes to stdout or uses an SDK/agent: App Insights SDK/
+OpenTelemetry exporter sends telemetry over HTTPS; on App Service/Functions the platform captures stdout; in AKS the Azure Monitor agent
+(Container Insights) collects container stdout; on AWS the CloudWatch agent/awslogs driver (ECS) or Lambda runtime ships logs to CloudWatch Logs.</div></div>
+</section>
+
+<section class="topic" data-title="Observability: logs, metrics, traces">
+<h2>Observability: logs, metrics, traces</h2>
+<ul>
+<li><b>Logs</b> — discrete events with context. <b>Metrics</b> — numeric time series (request rate, latency p95, CPU, queue length) for dashboards
+and alerts. <b>Traces</b> — the path of one request across services (spans), linked by a <b>trace ID</b>.</li>
+<li><b>OpenTelemetry</b> — vendor-neutral standard + SDKs for all three; .NET has built-in <code>ActivitySource</code>/<code>Meter</code>. Export to App Insights
+(Azure Monitor exporter), Jaeger, Zipkin, Grafana Tempo, Datadog. It propagates W3C <code>traceparent</code> headers across HTTP and messaging
+automatically, so logs from all microservices can be correlated by trace ID (<i>&quot;how does OpenTelemetry handle logging and tracing in microservices?&quot;</i>).</li>
+<li><b>.NET Aspire</b> dashboard shows logs/traces/metrics locally (.NET 8+).</li>
+<li><b>Health checks</b>: <code>AddHealthChecks().AddSqlServer(...).AddRedis(...)</code> + <code>MapHealthChecks(&quot;/health&quot;)</code>; separate <b>liveness</b> (process up) and
+<b>readiness</b> (dependencies OK) endpoints for Kubernetes probes and load balancers.</li>
+</ul>
+<p><b>Tools mentioned in the bank:</b> Application Insights / Azure Monitor / Log Analytics (KQL queries), Grafana (dashboards over Prometheus/
+Azure Monitor/Loki), <b>ELK</b> (Elasticsearch + Logstash + <b>Kibana</b> — Kibana is the UI for searching logs and building visualisations; metrics
+like error counts, response times, top endpoints), Datadog (APM, logs, infra metrics in one SaaS), Seq, Splunk, Dynatrace, New Relic.
+<i>&quot;Design consideration for Grafana over Application Insights?&quot;</i> — Grafana when you need multi-source/multi-cloud dashboards, open-source
+stack (Prometheus/Loki), or existing org standard; App Insights for zero-setup deep .NET/Azure integration (dependency tracking, live metrics, smart detection).</p>
+</section>
+
+<div class="footer-nav"><a href="09-security-authentication.html">&larr; Security — Authentication, Authorization, JWT, OAuth2/OIDC, CORS, OWASP</a><a href="11-performance-troubleshooting.html">Next: Performance and Production Troubleshooting &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

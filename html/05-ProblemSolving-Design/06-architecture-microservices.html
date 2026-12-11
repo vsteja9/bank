@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture, Microservices and Distributed-System Patterns - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="05-06-architecture-microservices">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Problem Solving and Design home</a>
+  <h1>&#127963;&#65039; Architecture, Microservices and Distributed-System Patterns</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#127963;&#65039; Architecture, Microservices and Distributed-System Patterns</h1>
+  <p>Problem Solving and Design: page 6 of 7. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">10 topics</span><span class="chip">3 code samples</span><span class="chip">4 click-to-reveal Q&amp;A</span></div>
+</div>
+
+<section class="topic" data-title="&quot;Explain your project architecture&quot; (asked in almost every company)">
+<h2>&quot;Explain your project architecture&quot; (asked in almost every company)</h2>
+<p>Prepare a 2-minute answer with a whiteboard-style diagram. Template:</p>
+<ol>
+<li><b>Business context</b> in one sentence (who uses it, what problem, scale: users/requests/data size).</li>
+<li><b>Front end</b>: React SPA (hosted on Azure Static Web Apps / App Service / CDN), talks to APIs with JWT from Entra ID.</li>
+<li><b>Entry point</b>: API Gateway / Azure APIM / Front Door (auth, rate limiting, routing).</li>
+<li><b>Services</b>: N ASP.NET Core Web APIs (or a modular monolith), each with layers (API → Application → Domain → Infrastructure).</li>
+<li><b>Data</b>: Azure SQL (EF Core for writes, Dapper for heavy reads), Redis cache, Blob storage for files, Cosmos DB if any.</li>
+<li><b>Async integration</b>: Service Bus queues/topics + Azure Functions for background jobs.</li>
+<li><b>Cross-cutting</b>: Key Vault + managed identity for secrets, App Insights/OpenTelemetry for logs/traces, Polly for resilience.</li>
+<li><b>Delivery</b>: Git branching, Azure DevOps/GitHub Actions CI/CD, Docker images → AKS/App Service, IaC with Bicep/Terraform.</li>
+<li><b>Your part</b>: modules you built, a hard problem you solved, and a number (e.g. &quot;cut p95 latency from 2 s to 300 ms&quot;).</li>
+</ol>
+<p>Expect follow-ups: &quot;why that layer and not another?&quot;, &quot;how do the layers connect?&quot;, &quot;when the application starts which layer executes
+first?&quot; (Program.cs → host builds DI container → middleware pipeline → controller → application service → repository).</p>
+</section>
+
+<section class="topic" data-title="Layered / N-tier, Clean, Onion, Hexagonal">
+<h2>Layered / N-tier, Clean, Onion, Hexagonal</h2>
+<p><b>3-tier architecture:</b> Presentation (UI) → Business logic (API/services) → Data (DB). <i>&quot;Why do we need a business layer — why not
+connect the UI to the DB?&quot;</i> Security (never expose DB credentials to a browser), validation and rules in one place, reuse across clients
+(web, mobile), scalability (scale the API tier independently), and the DB schema can change without breaking clients.</p>
+<p><b>Clean Architecture</b> (Robert C. Martin) — dependencies point <b>inward</b>:</p>
+<pre data-lang="output"><code>  Presentation (API controllers, Minimal APIs, UI)  ──┐
+  Infrastructure (EF Core, Dapper, Service Bus, Email) ──┤──►  Application (use cases, DTOs, interfaces, validators)  ──►  Domain (entities, value objects, domain rules)</code></pre>
+<ul>
+<li><b>Domain</b>: pure C#, no framework references. <b>Application</b>: use cases + interfaces like <code>IOrderRepository</code>, <code>IEmailSender</code>.</li>
+<li><b>Infrastructure</b> implements those interfaces. <b>Presentation/API</b> only translates HTTP ↔ use cases (this is the
+<i>&quot;meaning of the presentation layer&quot;</i> — input/output mapping, auth, status codes; no business logic).</li>
+<li>Benefits: business rules testable without DB/web, framework/database replaceable, clear boundaries.</li>
+<li><b>Onion</b> and <b>Hexagonal (Ports &amp; Adapters)</b> are the same idea: core in the middle, adapters at the edges.</li>
+</ul>
+<p><b>Typical solution layout:</b> <code>MyApp.Api</code>, <code>MyApp.Application</code>, <code>MyApp.Domain</code>, <code>MyApp.Infrastructure</code>, <code>MyApp.Tests</code>.</p>
+<p><b>&quot;Good way to call the DAL from the business layer&quot;</b> — through an interface defined in the business/application layer, injected via DI.</p>
+</section>
+
+<section class="topic" data-title="Monolith vs Microservices">
+<h2>Monolith vs Microservices</h2>
+<table>
+<tr><th></th><th>Monolith</th><th>Microservices</th></tr>
+<tr><td>Deployment</td><td>One unit</td><td>Each service independently deployable</td></tr>
+<tr><td>Scaling</td><td>Scale everything together</td><td>Scale hot services only</td></tr>
+<tr><td>Data</td><td>One database</td><td><b>Database per service</b></td></tr>
+<tr><td>Team</td><td>Simple for small teams</td><td>Teams own services end-to-end</td></tr>
+<tr><td>Complexity</td><td>Low ops complexity, in-process calls</td><td>Network calls, distributed data, observability, DevOps maturity required</td></tr>
+<tr><td>Failure</td><td>One bug can take everything down</td><td>Isolation (if designed with resilience)</td></tr>
+<tr><td>Performance</td><td><b>In-process calls are faster</b></td><td>Network latency per hop</td></tr>
+</table>
+<div class="qa"><div class="q">&quot;Which is faster?&quot;</div><div class="a">a monolith per request (no network hops); microservices win on <i>scalability</i>, not raw latency.
+<b>Start with a modular monolith</b> when the domain/team is small; split when independent scaling/deployment is a real need.</div></div>
+<p><b>Characteristics of a microservice:</b> single business capability (bounded context), owns its data, independently deployable,
+communicates over the network via well-defined contracts, small team ownership, decentralised technology choices, designed for failure.</p>
+<p><b>Disadvantages / challenges:</b> distributed transactions, data consistency (eventual), network failures/latency, debugging across services
+(needs correlation IDs + tracing), versioning contracts, more infrastructure (gateway, discovery, broker), testing complexity, operational cost.</p>
+<p><b>SOA vs microservices:</b> SOA shares an enterprise service bus and often shared databases with coarse services; microservices are smaller,
+own their data, use lightweight protocols (HTTP/gRPC/messaging) and &quot;smart endpoints, dumb pipes&quot;.</p>
+<p><b>Minimal APIs vs controllers in microservices:</b> minimal APIs are less ceremony and slightly faster to start — great for small services;
+controllers give conventions, filters, model-binding features familiar to large teams. You can mix both in one app.</p>
+</section>
+
+<section class="topic" data-title="How microservices communicate">
+<h2>How microservices communicate</h2>
+<table>
+<tr><th>Style</th><th>Tech</th><th>Use when</th></tr>
+<tr><td><b>Synchronous request/response</b></td><td>REST (HttpClient via <code>IHttpClientFactory</code>), gRPC</td><td>Caller needs the answer now (query a price)</td></tr>
+<tr><td><b>Asynchronous messaging</b></td><td>Azure Service Bus, RabbitMQ, Kafka, Event Grid</td><td>Fire-and-forget, decoupling, load levelling, long-running work</td></tr>
+<tr><td><b>Point-to-point (queue)</b></td><td>one producer → one consumer receives each message</td><td>Commands: &quot;process this order&quot;</td></tr>
+<tr><td><b>Publish/subscribe (topic)</b></td><td>one producer → every subscriber gets a copy</td><td>Events: &quot;OrderPlaced&quot; consumed by billing, email, analytics</td></tr>
+<tr><td><b>Competing consumers</b></td><td>many consumers on one queue, each message to only one</td><td>Scale out workers</td></tr>
+</table>
+<p><i>&quot;One publisher and multiple components listen to the same message copy&quot;</i> → <b>topic + subscriptions</b>.
+<i>&quot;One publisher, multiple consumers but only one of them consumes&quot;</i> → <b>queue with competing consumers</b>.</p>
+<div class="qa"><div class="q">How to identify sync vs message-based?</div><div class="a">If the user/caller must wait for the result and the operation is quick → sync. If it can
+complete later, involves several services, spikes in load, or must survive the other side being down → messaging.</div></div>
+<p><b>Service-to-service authentication</b> (asked: &quot;how can one access token work with two microservice APIs?&quot;): either <b>forward the user's
+token</b> (both APIs validate the same issuer/audience, or use the <b>OAuth on-behalf-of</b> flow to get a token for the downstream API), or use
+<b>client credentials / managed identity</b> for service identity. Inside a cluster add mTLS (service mesh).</p>
+<p><b>Calling a third-party API from a microservice:</b> typed <code>HttpClient</code> via <code>IHttpClientFactory</code>, timeouts, retry with backoff only for
+transient errors (5xx/408/429), circuit breaker, store secrets in Key Vault, log correlation ID, map their errors to yours, and consider
+an anti-corruption layer (adapter) so their model doesn't leak into yours.</p>
+</section>
+
+<section class="topic" data-title="API Gateway, BFF, Service Discovery, Reverse proxy, Sidecar">
+<h2>API Gateway, BFF, Service Discovery, Reverse proxy, Sidecar</h2>
+<ul>
+<li><b>API Gateway</b> (Azure APIM, Ocelot, YARP, Kong, AWS API Gateway): single entry point → routing, authentication, rate limiting,
+caching, request aggregation, SSL termination, versioning. <i>&quot;Expose only one service out of 10&quot;</i> → only route that one through the
+gateway; keep others on a private network (VNet/internal cluster IPs).
+<i>&quot;If one dependent API (e.g. payment) fails behind the gateway&quot;</i> → timeout + circuit breaker, fallback/degraded response, queue the work, return 503 with Retry-After.</li>
+<li><b>Aggregator pattern</b>: gateway/BFF calls several services in parallel and merges the results (<code>Task.WhenAll</code>).</li>
+<li><b>BFF (Backend for Frontend)</b>: a dedicated backend per client type (web, mobile) shaping data for that UI and keeping tokens server-side.</li>
+<li><b>Service discovery</b>: services find each other's addresses dynamically — Kubernetes DNS/Services, Consul, Azure Container Apps, .NET Aspire service discovery.</li>
+<li><b>Reverse proxy</b>: sits in front of servers, forwards requests (Nginx, YARP, IIS ARR, Application Gateway).</li>
+<li><b>Sidecar</b>: a helper container deployed alongside each service (logging agent, Envoy proxy, Dapr) — adds capabilities without changing service code.</li>
+<li><b>&quot;Multiple endpoints in the application — how to ensure a request goes to a particular API?&quot;</b> → gateway routing rules / ingress path routing.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Resilience: Retry, Circuit Breaker, Timeout, Bulkhead, Fallback">
+<h2>Resilience: Retry, Circuit Breaker, Timeout, Bulkhead, Fallback</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;if a service is failing how do you implement circuit breaking and retry?&quot;, &quot;what is resilience?&quot;, &quot;Polly library&quot;,
+&quot;transient vs non-transient errors&quot;, &quot;which design pattern to track a microservice not working&quot;.</i></div>
+<ul>
+<li><b>Resilience</b> = the system keeps working (perhaps degraded) when parts fail, and recovers automatically.</li>
+<li><b>Transient errors</b>: temporary — timeouts, 503, 429, network blips, SQL deadlock victim → <b>retry</b>.
+<b>Non-transient</b>: 400, 401, 404, validation errors → retrying won't help.</li>
+<li><b>Retry with exponential backoff + jitter</b>; only for idempotent operations (or with idempotency keys).</li>
+<li><b>Circuit breaker</b>: after N failures <b>open</b> the circuit and fail fast for a period; then <b>half-open</b> allows a trial call; success
+closes it. Protects the failing service and your threads.</li>
+<li><b>Timeout</b>, <b>Bulkhead</b> (isolate resources per dependency), <b>Fallback</b> (cached/default response).</li>
+<li>In .NET: <b>Polly</b> (v8 &quot;resilience pipelines&quot;) and <code>Microsoft.Extensions.Http.Resilience</code>:</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">// no-run (needs the Microsoft.Extensions.Http.Resilience package in an ASP.NET Core app)
+builder.Services.AddHttpClient&lt;ICrmClient, CrmClient&gt;(c =&gt; c.BaseAddress = new Uri(&quot;https://crm.example.com&quot;))
+       .AddStandardResilienceHandler();   // rate limiter + total timeout + retry + circuit breaker + attempt timeout</code></pre>
+<p>A hand-written circuit breaker (asked as &quot;write a circuit breaker implementation&quot;):</p>
+<pre data-lang="csharp"><code class="language-csharp">var breaker = new CircuitBreaker(failureThreshold: 2, openFor: TimeSpan.FromMilliseconds(200));
+for (int i = 1; i &lt;= 3; i++)
+{
+    try { await breaker.ExecuteAsync(() =&gt; Task.FromException&lt;int&gt;(new HttpRequestException(&quot;down&quot;))); }
+    catch (Exception ex) { Console.WriteLine($&quot;Call {i}: {ex.GetType().Name} -&gt; state {breaker.State}&quot;); }
+}
+// Call 1: HttpRequestException -&gt; state Closed
+// Call 2: HttpRequestException -&gt; state Open
+// Call 3: InvalidOperationException -&gt; state Open   (fails fast, the service is not called)
+await Task.Delay(250);
+Console.WriteLine(await breaker.ExecuteAsync(() =&gt; Task.FromResult(42)) + &quot; &quot; + breaker.State);   // 42 Closed
+
+class CircuitBreaker
+{
+    private readonly int _threshold; private readonly TimeSpan _openFor;
+    private int _failures; private DateTime _openedAt; private readonly object _lock = new();
+    public string State { get; private set; } = &quot;Closed&quot;;
+    public CircuitBreaker(int failureThreshold, TimeSpan openFor) =&gt; (_threshold, _openFor) = (failureThreshold, openFor);
+
+    public async Task&lt;T&gt; ExecuteAsync&lt;T&gt;(Func&lt;Task&lt;T&gt;&gt; action)
+    {
+        lock (_lock)
+        {
+            if (State == &quot;Open&quot;)
+            {
+                if (DateTime.UtcNow - _openedAt &lt; _openFor) throw new InvalidOperationException(&quot;Circuit open&quot;);
+                State = &quot;HalfOpen&quot;;                                   // let one trial call through
+            }
+        }
+        try
+        {
+            T result = await action();
+            lock (_lock) { _failures = 0; State = &quot;Closed&quot;; }
+            return result;
+        }
+        catch
+        {
+            lock (_lock)
+            {
+                _failures++;
+                if (State == &quot;HalfOpen&quot; || _failures &gt;= _threshold) { State = &quot;Open&quot;; _openedAt = DateTime.UtcNow; }
+            }
+            throw;
+        }
+    }
+}</code></pre>
+<div class="qa"><div class="q">&quot;3 microservices, the 2nd throws an error — how do you know which one?&quot;</div><div class="a">→ distributed tracing: a <b>correlation/trace ID</b>
+(W3C <code>traceparent</code>) propagated through every call and message, OpenTelemetry → Application Insights / Jaeger, structured logs with
+the trace ID, the error response includes the trace ID, health checks + dashboards/alerts per service.</div></div>
+</section>
+
+<section class="topic" data-title="Data and transactions across services">
+<h2>Data and transactions across services</h2>
+<h3>Saga pattern</h3>
+<p>A business transaction spanning services is split into <b>local transactions</b>; each publishes an event/message to trigger the next.
+If a step fails, <b>compensating transactions</b> undo previous steps (refund payment, release stock).</p>
+<ul>
+<li><b>Choreography</b>: services react to each other's events (no central coordinator) — simple, but flow is implicit.</li>
+<li><b>Orchestration</b>: a central orchestrator (Durable Functions, MassTransit state machine, a workflow service) tells each service what to do — explicit flow, easier to monitor.</li>
+</ul>
+<p><i>&quot;2 monolithic apps: one does CRUD, the other business logic; it fails — revert all changes&quot;</i> / <i>&quot;in microservices if one dependent
+service's transaction fails, how do you handle it?&quot;</i> → saga with compensation (or, if both share one DB, a single DB transaction).
+Avoid 2PC/distributed transactions (MSDTC) across services — they lock resources and couple availability.</p>
+<h3>Transactional Outbox pattern</h3>
+<p>Problem: you save an order <b>and</b> must publish <code>OrderPlaced</code>; if the DB commit succeeds but publishing fails (or vice versa) the system
+is inconsistent. Solution: in the <b>same DB transaction</b> insert the order <b>and</b> a row into an <code>Outbox</code> table; a background worker
+reads the outbox and publishes to the broker, marking rows as sent. Gives <b>at-least-once</b> delivery → consumers must be <b>idempotent</b>
+(Inbox table / processed-message IDs). Libraries: MassTransit, NServiceBus, CAP.</p>
+<h3>Idempotency and duplicates</h3>
+<p><i>&quot;How to make sure of duplicate &amp; idempotent?&quot;, &quot;Service Bus — how to check duplicate messages?&quot;</i></p>
+<ul>
+<li>Client sends an <b>Idempotency-Key</b> header; server stores key → result; repeats return the stored result.</li>
+<li>Consumers record processed <code>MessageId</code>s (unique index) and skip repeats.</li>
+<li>Azure Service Bus <b>duplicate detection</b> (enabled on the queue/topic, uses <code>MessageId</code> within a time window).</li>
+<li>Use natural unique constraints in the DB (<code>UNIQUE(OrderNumber)</code>).</li>
+</ul>
+<h3>Consistency</h3>
+<ul>
+<li><b>Strong consistency</b>: every read sees the latest write (single SQL DB, transactions) — use for money, stock decrements.</li>
+<li><b>Eventual consistency</b>: replicas/services converge after a delay — use for read models, search indexes, notifications.</li>
+<li><b>CAP theorem</b>: during a network <b>P</b>artition you choose <b>C</b>onsistency or <b>A</b>vailability.</li>
+</ul>
+<h3>Database per service and shared databases</h3>
+<p><i>&quot;Problems with multiple services using the same database&quot;</i> — hidden coupling via schema, one team's migration breaks another,
+no independent scaling/deployment, contention. Prefer DB-per-service; share data via APIs/events. <b>Choosing a DB per service</b>:
+relational (orders, payments — transactions), document (catalog, flexible schema), key-value (session/cache), search (Elasticsearch), time-series.</p>
+<h3>CQRS</h3>
+<p>Command Query Responsibility Segregation: <b>separate models for writes (commands) and reads (queries)</b>. Yes — <i>&quot;will it have different
+models for query and command?&quot;</i> — commands use rich domain models + validation; queries use flat DTOs/projections, maybe a separate
+read store updated by events. Benefits: optimise reads and writes independently, simpler queries, scale reads. Cost: complexity and
+eventual consistency if stores are separate. <i>&quot;5 services select data, 5 insert data&quot;</i> → that is CQRS at service level: read services
+use read replicas/caches; write services own the transactional DB and publish events.</p>
+<h3>Event sourcing and event-driven architecture</h3>
+<ul>
+<li><b>Event-driven architecture</b>: components communicate by producing/consuming events (OrderPlaced) via a broker → loose coupling, scalability.</li>
+<li><b>Event sourcing</b>: store <b>every state change as an immutable event</b>; current state = replay of events (plus snapshots).
+Full audit trail and time travel; harder querying (needs projections/CQRS) and schema evolution.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Domain-Driven Design (DDD)">
+<h2>Domain-Driven Design (DDD)</h2>
+<ul>
+<li><b>Ubiquitous language</b>: code uses the same terms as the business experts.</li>
+<li><b>Bounded context</b>: a boundary in which a model is consistent (&quot;Customer&quot; in Billing ≠ &quot;Customer&quot; in Support) — a natural microservice boundary.</li>
+<li><b>Entity</b> (identity, e.g. Order #42), <b>Value object</b> (no identity, immutable, compared by value — Money, Address; C# <code>record</code>).</li>
+<li><b>Aggregate / aggregate root</b>: a cluster of objects changed together and saved in one transaction, accessed only via the root (Order → OrderLines).
+Repositories exist <b>per aggregate root</b>.</li>
+<li><b>Domain events</b> (<code>OrderPlaced</code>), <b>domain services</b> (logic that doesn't fit one entity), <b>anti-corruption layer</b> (translate external models).</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Migrating a monolith / legacy app to microservices or .NET 8+">
+<h2>Migrating a monolith / legacy app to microservices or .NET 8+</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;method to transition a monolith into microservices&quot;, &quot;legacy and modern systems — bridge the gap&quot;, &quot;few APIs migrated, few not — how to
+manage automatically?&quot;, &quot;prerequisites before migrating to .NET Core&quot;.</i></div>
+<ul>
+<li><b>Strangler Fig pattern</b>: put a gateway/reverse proxy (YARP, APIM) in front of the monolith; move one capability at a time to a new service and
+re-route its URLs; the old code shrinks until it can be removed. This is how &quot;some APIs migrated, some not&quot; is handled transparently.</li>
+<li>Identify bounded contexts first, extract the least-coupled one, give it its own data (sync via events during transition), use an
+<b>anti-corruption layer</b> between old and new models.</li>
+<li>Run old and new side by side; feature flags; compare outputs (shadow traffic) before switching.</li>
+<li>For .NET Framework → .NET 8/10 specifics see <a href="../02-DotNet/13-legacy-mvc-migration.html">02-DotNet/13-legacy-mvc-migration.md</a>.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Non-functional requirements (NFRs)">
+<h2>Non-functional requirements (NFRs)</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;What is NFR?&quot;, &quot;what are the non-functional requirements?&quot;</i> — <b>how well</b> the system works, not <i>what</i> it does:
+performance (p95 &lt; 200 ms), scalability, availability (99.9%), reliability, security, maintainability, observability, usability,
+compliance (GDPR), cost, disaster recovery (RPO/RTO). One company's final round gave a Task REST API spec with NFRs:
+<i>performance &lt;200 ms, thread safety, validation, error handling, observability (<code>ILogger</code>, <code>/health</code>), maintainability (layers)</i> — see
+<a href="../02-DotNet/08-rest-api-design.html">02-DotNet/08-rest-api-design.md</a> for the full solution.</div>
+<div class="qa"><div class="q">High availability (asked: &quot;how to achieve 99.998% availability?&quot;)</div><div class="a">redundancy everywhere (multiple instances across availability zones,
+multi-region active-active or active-passive with Front Door/Traffic Manager), no single point of failure, health probes + auto-healing,
+stateless services, DB geo-replication with automatic failover groups, zero-downtime deployments, chaos testing, and SLAs of dependencies
+multiplied together (two 99.95% services in series ≈ 99.9%). 99.99% ≈ 52 minutes downtime/year; 99.998% ≈ 10.5 minutes/year.</div></div>
+<p><b>Stateless (asked):</b> the server keeps no client session in memory between requests; every request carries what is needed (JWT, IDs).
+Benefits: any instance can serve any request → horizontal scaling, easy failover, no sticky sessions.</p>
+<p><b>Principle of least privilege / fan-out (asked):</b> least privilege = minimum permissions needed. <b>Fan-out</b> = one message/request is
+delivered to many consumers in parallel (topic with many subscriptions; SNS → many SQS queues).</p>
+</section>
+
+<div class="footer-nav"><a href="05-design-patterns.html">&larr; Design Patterns</a><a href="07-system-design-scenarios.html">Next: System Design and Scenario Questions &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

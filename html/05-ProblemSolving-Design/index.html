@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problem Solving and Design - Study Home</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<div class="topbar"><a href="../index.html">&larr; All sections</a><button class="done-btn" onclick="toggleTheme()">&#127769; Light/Dark</button></div>
+<div class="hero">
+  <h1>&#129513; Problem Solving and Design</h1>
+  <p>Interactive study guide. Each page has a topic sidebar, search, highlighted code with copy buttons and click-to-reveal questions. Mark topics done as you go and track your progress here.</p>
+</div>
+<div class="pages">
+  <a class="card" href="01-coding-strings.html" data-page="05-01-coding-strings"><span class="emoji">&#128292;</span><h4>01 Coding Questions — Strings</h4>Reverse a string (without Array.Reverse / LINQ), Palindrome check, Anagram check (+ the unit tests they asked for), Reverse the order of words / reverse each word, Character count / duplicate characters, String compression (run-length encoding), ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="02-coding-arrays-numbers.html" data-page="05-02-coding-arrays-numbers"><span class="emoji">&#128290;</span><h4>02 Coding Questions — Arrays, Numbers, Linked Lists, Trees</h4>Binary array — minimum swaps (two different questions!), Segregate 0s and 1s / sort 0, 1, 2, Second largest / second smallest without sorting, Missing number in a sequence, Remove duplicates from an int array, Rotate an array right by k, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="03-coding-linq.html" data-page="05-03-coding-linq"><span class="emoji">&#128269;</span><h4>03 Coding Questions — LINQ</h4>Sample data (used by every snippet), Top 3 highest-paid / N-th highest salary, Employee count, average, max, total per department (GroupBy + Join), Highest earner in each department, LEFT JOIN and self join (employee → manager), Ordering tricks, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="04-solid-principles.html" data-page="05-04-solid-principles"><span class="emoji">&#127959;&#65039;</span><h4>04 SOLID and Other Design Principles</h4>S — Single Responsibility, O — Open/Closed (the most common refactoring exercise), O + D together — the notification / payment / file processor exercises, L — Liskov Substitution, I — Interface Segregation, D — Dependency Inversion vs Dependency Injection vs IoC (asked many times), ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="05-design-patterns.html" data-page="05-05-design-patterns"><span class="emoji">&#129513;</span><h4>05 Design Patterns</h4>Singleton, Factory Method / Simple Factory / Abstract Factory, Builder, Strategy, Observer (publish/subscribe in-process), Decorator (vs extension methods), ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="06-architecture-microservices.html" data-page="05-06-architecture-microservices"><span class="emoji">&#127963;&#65039;</span><h4>06 Architecture, Microservices and Distributed-System Patterns</h4>&quot;Explain your project architecture&quot; (asked in almost every company), Layered / N-tier, Clean, Onion, Hexagonal, Monolith vs Microservices, How microservices communicate, API Gateway, BFF, Service Discovery, Reverse proxy, Sidecar, Resilience: Retry, Circuit Breaker, Timeout, Bulkhead, Fallback, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="07-system-design-scenarios.html" data-page="05-07-system-design-scenarios"><span class="emoji">&#128506;&#65039;</span><h4>07 System Design and Scenario Questions</h4>URL shortener (TinyURL), Bike rental system, Upload and process very large files (1 GB, 2 GB, 5 GB, 10 GB), Import lead-contacts from a CSV every morning (marketing admin → loan officers), Show millions of records on a grid / page is slow, Rate limiting / &quot;handle only 1500 of 10,000 requests&quot; / sudden traffic spikes, ...<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+</div>
+</main>
+<script src="../assets/app.js"></script>
+<script>
+document.querySelectorAll('.pages a[data-page]').forEach(function (a) {
+  var p = JSON.parse(localStorage.getItem('prog:' + a.dataset.page) || 'null');
+  if (!p) return;
+  var pct = Math.round(p.done / p.total * 100);
+  a.querySelector('.progress > i').style.width = pct + '%';
+  a.querySelector('.pl').textContent = p.done + ' / ' + p.total + ' topics done';
+});
+</script>
+</body>
+</html>

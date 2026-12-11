@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Core Concepts - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="01-03-react-core">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; React and Frontend home</a>
+  <h1>&#9883;&#65039; React Core Concepts</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#9883;&#65039; React Core Concepts</h1>
+  <p>React and Frontend: page 3 of 7. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">9 topics</span><span class="chip">4 code samples</span></div>
+</div>
+<div class="intro">
+<p>Snippets are React 18/19 function components. Run them in <b>CodeSandbox / StackBlitz</b> (React template) — paste a component into <code>App.jsx</code>.</p>
+</div>
+
+<section class="topic" data-title="What React is and how a React app works (&quot;explain the entire flow of a React project&quot;)">
+<h2>What React is and how a React app works (&quot;explain the entire flow of a React project&quot;)</h2>
+<p>React is a JavaScript <b>library for building UIs from components</b>; you describe <i>what</i> the UI should look like for a given <b>state</b>, and
+React updates the DOM efficiently when state changes (<b>declarative</b>, <b>one-way data flow</b>).</p>
+<p><b>Flow of a typical project:</b></p>
+<ol>
+<li><b>Build tool</b> (Vite / Next.js; older: Create React App + webpack) compiles JSX/TypeScript, bundles modules, serves with hot reload.</li>
+<li><code>index.html</code> has <code>&lt;div id=&quot;root&quot;&gt;</code>; <code>main.jsx</code> calls <code>createRoot(document.getElementById(&quot;root&quot;)).render(&lt;App /&gt;)</code>.</li>
+<li><code>&lt;App&gt;</code> composes the tree: <b>providers</b> (Redux store, React Query, theme, auth context) → <b>router</b> (<code>react-router</code>) → <b>pages</b> → <b>components</b>.</li>
+<li>Components hold <b>state</b> (<code>useState</code>) or read global state; <b>props</b> flow down; events flow up via callbacks.</li>
+<li>Data comes from the <b>.NET Web API</b> via <code>fetch</code>/axios (often in a service layer or React Query hooks) with a <b>JWT</b> added by an interceptor.</li>
+<li>On state change React <b>re-renders</b> the component (calls the function again), diffs the new virtual DOM with the old one (<b>reconciliation</b>) and patches the real DOM.</li>
+<li><code>npm run build</code> → static files (JS/CSS) deployed to a CDN/Static Web App/App Service; environment-specific API URLs via <code>.env</code>.</li>
+</ol>
+</section>
+
+<section class="topic" data-title="JSX, Virtual DOM, reconciliation, Fiber">
+<h2>JSX, Virtual DOM, reconciliation, Fiber</h2>
+<ul>
+<li><b>JSX</b>: syntax extension that looks like HTML inside JS; compiled to <code>React.createElement(...)</code>/<code>jsx()</code> calls producing plain objects
+(React elements). Use <code>className</code>, <code>htmlFor</code>, camelCase events (<code>onClick</code>), <code>{expression}</code> for JS.</li>
+<li><b>Virtual DOM</b>: a lightweight in-memory tree of React elements. On every render React builds a new tree and <b>diffs</b> it against the previous
+one, then applies the <b>minimal</b> set of real DOM changes (real DOM operations are expensive).</li>
+<li><b>Reconciliation</b>: the diffing algorithm — elements of a <b>different type</b> → rebuild that subtree; <b>same type</b> → update changed props;
+lists use <b><code>key</code></b> to match items between renders (O(n) heuristics instead of O(n³) tree diff).</li>
+<li><b>Keys</b>: must be <b>stable and unique among siblings</b> (use IDs, not array index when items can be reordered/inserted/deleted — index keys cause
+wrong state reuse and extra re-renders).</li>
+<li><b>React Fiber</b> (React 16+): the re-implementation of the reconciler that splits rendering work into units (&quot;fibers&quot;) that can be <b>paused,
+prioritised and resumed</b> → enables concurrent rendering, <code>startTransition</code>, <code>Suspense</code>, time-slicing so big updates don't block user input.</li>
+<li><b>Render phase vs commit phase</b>: render = calculate what changed (pure, can be interrupted); commit = apply DOM changes and run effects.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Components: function vs class, props vs state">
+<h2>Components: function vs class, props vs state</h2>
+<p><b>Function components</b> (modern standard) use <b>hooks</b> for state and side effects. <b>Class components</b> (legacy) extend <code>React.Component</code>,
+use <code>this.state</code>/<code>this.setState</code> and lifecycle methods. Hooks replaced classes because they're shorter, reuse logic via custom hooks, avoid <code>this</code> binding issues.</p>
+<table>
+<tr><th></th><th>Props</th><th>State</th></tr>
+<tr><td>Owned by</td><td>Parent</td><td>The component itself</td></tr>
+<tr><td>Mutable by the component?</td><td><b>No</b> (read-only)</td><td>Yes, via the setter (<code>setX</code>)</td></tr>
+<tr><td>Purpose</td><td>Configure/pass data &amp; callbacks down</td><td>Data that changes over time and affects rendering</td></tr>
+<tr><td>Change causes re-render?</td><td>Yes, when the parent passes new props</td><td>Yes</td></tr>
+</table>
+<p><b>Types of state</b> (asked): local UI state (<code>useState</code>), shared/global state (Context, Redux, Zustand), <b>server state</b> (cached API data —
+React Query/RTK Query), URL state (route params, query string), form state (React Hook Form), persisted state (localStorage).</p>
+<p><b>Component without a selector</b> — that's an <b>Angular</b> concept; in React every component is just a function, used by name in JSX.</p>
+<pre data-lang="jsx"><code class="language-jsx">// no-run (React)
+function Greeting({ name, onLogout }) {          // props destructured
+  return (
+    &lt;header&gt;
+      &lt;span className=&quot;user-name&quot;&gt;Hello, {name}&lt;/span&gt;
+      &lt;button onClick={onLogout}&gt;Logout&lt;/button&gt;
+    &lt;/header&gt;
+  );
+}
+
+class LegacyCounter extends React.Component {     // class component (legacy)
+  state = { count: 0 };
+  increment = () =&gt; this.setState(prev =&gt; ({ count: prev.count + 1 }));
+  render() { return &lt;button onClick={this.increment}&gt;{this.state.count}&lt;/button&gt;; }
+}</code></pre>
+</section>
+
+<section class="topic" data-title="Lifecycle: class methods vs hooks">
+<h2>Lifecycle: class methods vs hooks</h2>
+<table>
+<tr><th>Phase</th><th>Class component</th><th>Function component (hooks)</th></tr>
+<tr><td>Mount</td><td><code>constructor</code> → <code>render</code> → <code>componentDidMount</code></td><td>Body runs → <code>useEffect(() =&gt; {...}, [])</code> after first paint</td></tr>
+<tr><td>Update</td><td><code>shouldComponentUpdate</code> → <code>render</code> → <code>componentDidUpdate(prevProps, prevState)</code></td><td><code>useEffect(() =&gt; {...}, [deps])</code> when deps change; <code>React.memo</code> ≈ shouldComponentUpdate</td></tr>
+<tr><td>Unmount</td><td><code>componentWillUnmount</code></td><td><b>cleanup function</b> returned from <code>useEffect</code></td></tr>
+<tr><td>Errors</td><td><code>componentDidCatch</code>, <code>static getDerivedStateFromError</code></td><td>(still needs a class <b>Error Boundary</b> or a library like react-error-boundary)</td></tr>
+<tr><td>Before paint</td><td>—</td><td><code>useLayoutEffect</code> (measure DOM synchronously)</td></tr>
+</table>
+<p><i>&quot;Do lifecycle hooks need to be handled manually or automatically?&quot;</i> React calls them automatically; you only write the code for the phases you care about
+(and must clean up subscriptions/timers yourself).
+<i>&quot;Where do you fetch data when the component loads?&quot;</i> In <code>useEffect(() =&gt; { ... }, [])</code> (or better a data library like React Query / a router loader).</p>
+<p><b>Order with hooks:</b> render → commit DOM → <code>useLayoutEffect</code> → browser paint → <code>useEffect</code>. On update, the previous effect's cleanup runs before the new effect.
+In development <b>StrictMode</b> mounts, unmounts and re-mounts components once to surface missing cleanups (effects run twice in dev only).</p>
+</section>
+
+<section class="topic" data-title="Component communication">
+<h2>Component communication</h2>
+<table>
+<tr><th>Direction</th><th>How</th></tr>
+<tr><td>Parent → child</td><td><b>Props</b></td></tr>
+<tr><td>Child → parent</td><td>Pass a <b>callback</b> prop; the child calls it (<code>onChange(value)</code>)</td></tr>
+<tr><td>Siblings</td><td><b>Lift state up</b> to the nearest common parent</td></tr>
+<tr><td>Deep / unrelated components</td><td><b>Context API</b>, Redux/Zustand store, URL params, event bus (rare)</td></tr>
+<tr><td>Parent calling a child's method</td><td><code>useRef</code> + <code>forwardRef</code> + <code>useImperativeHandle</code> (rare — usually lift state instead)</td></tr>
+</table>
+<p><b>Prop drilling</b> = passing props through many intermediate components that don't use them. <i>&quot;Why maintain the parent's state down to n
+levels?&quot;</i> — you shouldn't; fix with <b>Context</b>, a state library, or <b>component composition</b> (pass components as <code>children</code>).</p>
+<p><b>&quot;User changes a value in component A and it should reflect in component B (unrelated)&quot;</b> → lift the state to a common ancestor, or put it in Context/Redux.</p>
+<pre data-lang="jsx"><code class="language-jsx">// no-run
+function Parent() {
+  const [text, setText] = useState(&quot;&quot;);
+  return (
+    &lt;&gt;
+      &lt;InputBox value={text} onChange={setText} /&gt;   {/* child -&gt; parent via callback */}
+      &lt;Preview text={text} /&gt;                          {/* sibling receives the lifted state */}
+    &lt;/&gt;
+  );
+}
+const InputBox = ({ value, onChange }) =&gt; &lt;input value={value} onChange={e =&gt; onChange(e.target.value)} /&gt;;
+const Preview = ({ text }) =&gt; &lt;p&gt;You typed: {text}&lt;/p&gt;;</code></pre>
+</section>
+
+<section class="topic" data-title="Forms: controlled vs uncontrolled, validation">
+<h2>Forms: controlled vs uncontrolled, validation</h2>
+<ul>
+<li><b>Controlled</b>: input value lives in React state (<code>value</code> + <code>onChange</code>) — single source of truth, easy validation/conditional UI.</li>
+<li><b>Uncontrolled</b>: the DOM keeps the value; read it with a <code>ref</code> (<code>useRef</code>) on submit — less re-rendering (file inputs are always uncontrolled).</li>
+<li><b>Libraries</b>: <b>React Hook Form</b> (performant, uncontrolled under the hood) + <b>zod/yup</b> schemas; Formik (older).</li>
+<li>(<i>Reactive vs template-driven forms</i> and <i>Auth guards/interceptors/pipes/ngIf/ngFor</i> are <b>Angular</b> questions from the sheets — not covered here as agreed.)</li>
+</ul>
+<p><b>Full-name example (WinForms-style question, React answer):</b> two inputs (first/last name) and a third showing the full name → don't store
+full name in state; <b>derive</b> it during render: <code>const fullName = </code>${first} ${last}<code>.trim();</code>.</p>
+</section>
+
+<section class="topic" data-title="Routing (React Router)">
+<h2>Routing (React Router)</h2>
+<p><code>react-router-dom</code> maps URLs to components in an SPA without full page reloads:</p>
+<pre data-lang="jsx"><code class="language-jsx">// no-run (react-router-dom v6+)
+&lt;BrowserRouter&gt;
+  &lt;Routes&gt;
+    &lt;Route path=&quot;/&quot; element={&lt;Layout /&gt;}&gt;
+      &lt;Route index element={&lt;Home /&gt;} /&gt;
+      &lt;Route path=&quot;orders/:id&quot; element={&lt;OrderDetails /&gt;} /&gt;     {/* useParams() -&gt; id */}
+      &lt;Route path=&quot;admin&quot; element={&lt;RequireAuth role=&quot;Admin&quot;&gt;&lt;AdminPage /&gt;&lt;/RequireAuth&gt;} /&gt;   {/* route guard */}
+      &lt;Route path=&quot;*&quot; element={&lt;NotFound /&gt;} /&gt;
+    &lt;/Route&gt;
+  &lt;/Routes&gt;
+&lt;/BrowserRouter&gt;</code></pre>
+<p>Hooks: <code>useNavigate</code>, <code>useParams</code>, <code>useSearchParams</code>, <code>useLocation</code>. <b>Protecting routes</b> (the React equivalent of Angular guards): a wrapper component
+that checks auth/roles and renders <code>&lt;Navigate to=&quot;/login&quot; /&gt;</code> otherwise — <b>and</b> the API must enforce authorization too.
+<b>Prevent access to child pages while allowing the parent page:</b> nest the child routes under a guard component (<code>&lt;Route element={&lt;RequireRole /&gt;}&gt;</code>).</p>
+</section>
+
+<section class="topic" data-title="Error boundaries">
+<h2>Error boundaries</h2>
+<p>A class component implementing <code>static getDerivedStateFromError</code> (render a fallback) and/or <code>componentDidCatch</code> (log the error) that catches <b>render/lifecycle
+errors</b> in its child tree so one broken widget doesn't blank the whole app. It does <b>not</b> catch errors in event handlers, async code (<code>setTimeout</code>,
+promises) or server-side rendering — handle those with try/catch and state.</p>
+<pre data-lang="jsx"><code class="language-jsx">// no-run
+class ErrorBoundary extends React.Component {
+  state = { hasError: false };
+  static getDerivedStateFromError() { return { hasError: true }; }
+  componentDidCatch(error, info) { logToServer(error, info.componentStack); }     // e.g. App Insights / Sentry
+  render() { return this.state.hasError ? &lt;p&gt;Something went wrong.&lt;/p&gt; : this.props.children; }
+}
+// &lt;ErrorBoundary&gt;&lt;Dashboard /&gt;&lt;/ErrorBoundary&gt;</code></pre>
+<p><b>Handling errors end to end in the UI</b> (asked): error boundaries for render errors, try/catch around async calls with error state, a global axios
+response interceptor (401 → redirect to login/refresh token, 500 → toast with trace ID), ProblemDetails from the API mapped to field errors, logging to a monitoring tool.</p>
+</section>
+
+<section class="topic" data-title="Other core topics">
+<h2>Other core topics</h2>
+<ul>
+<li><b>Fragments</b> <code>&lt;&gt;...&lt;/&gt;</code> — group children without an extra DOM node.</li>
+<li><b>Conditional rendering</b> — <code>cond &amp;&amp; &lt;X/&gt;</code>, ternaries, early <code>return null</code>.</li>
+<li><b>Lists</b> — <code>items.map(i =&gt; &lt;Row key={i.id} {...i} /&gt;)</code>.</li>
+<li><b>Higher-Order Component (HOC)</b> — a function that takes a component and returns an enhanced one (<code>withAuth(Page)</code>); mostly replaced by hooks.</li>
+<li><b>Render props</b> — pass a function as a child/prop to share logic; also replaced by hooks.</li>
+<li><b>Portals</b> — render into a DOM node outside the parent (modals, tooltips): <code>createPortal(child, document.body)</code>.</li>
+<li><b>Refs</b> — access DOM nodes/imperative APIs (<code>useRef</code>, <code>forwardRef</code>).</li>
+<li><b>StrictMode</b> — dev-only checks (double render/effects).</li>
+<li><b>Server Components / Next.js</b> — React 18+/19 with frameworks can render components on the server (SSR/SSG/RSC) for SEO and faster first paint.</li>
+<li><b>SPA (Single Page Application)</b> — one HTML page; navigation handled client-side by JS (React Router), data via APIs; pros: app-like UX; cons: initial bundle size, SEO (solved by SSR).</li>
+<li><b>&quot;Common component&quot; in React</b> (asked) — a reusable, presentational component with a clear props API (<code>&lt;Button variant=&quot;primary&quot; onClick&gt;</code>,
+<code>&lt;DataTable columns rows onSort&gt;</code>) in a shared folder or component library (Storybook for documentation).</li>
+<li><b>Which React version have you used?</b> Know your answer: React 18 (concurrent features, automatic batching, <code>createRoot</code>, <code>useId</code>, <code>useTransition</code>)
+or React 19 (Actions, <code>useActionState</code>, <code>useOptimistic</code>, <code>use()</code>, ref as a prop, React Compiler for automatic memoisation).</li>
+<li><b>Flux</b> — the original unidirectional data-flow architecture (Action → Dispatcher → Store → View) that Redux simplified (single store, reducers).</li>
+</ul>
+</section>
+
+<div class="footer-nav"><a href="02-typescript-html-css.html">&larr; TypeScript, HTML and CSS Essentials</a><a href="04-react-hooks.html">Next: React Hooks &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

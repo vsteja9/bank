@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency Injection in .NET - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-07-dependency-injection">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#128268; Dependency Injection in .NET</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128268; Dependency Injection in .NET</h1>
+  <p>.NET and C#: page 7 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">6 topics</span><span class="chip">4 code samples</span><span class="chip">6 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>DI lifetimes appeared in more company sheets than any other single .NET topic. The snippets use
+<code>Microsoft.Extensions.DependencyInjection</code> — in an online compiler add the NuGet package
+<code>Microsoft.Extensions.DependencyInjection</code> (dotnetfiddle has a NuGet box), or run them in any ASP.NET Core project.</p>
+</div>
+
+<section class="topic" data-title="What and why">
+<h2>What and why</h2>
+<p><b>Dependency Injection</b> = a class receives the objects it depends on (through its constructor) instead of creating them with <code>new</code>.
+The <b>DI container</b> (IoC container) builds the object graph and manages lifetimes.</p>
+<p><b>Advantages (asked: &quot;advantages of DI&quot;, &quot;why do we need DI&quot;, &quot;benefits while unit testing&quot;):</b></p>
+<ul>
+<li><b>Loose coupling</b> — code depends on interfaces (DIP), implementations can be swapped (SQL → Cosmos, real → fake).</li>
+<li><b>Testability</b> — inject mocks/fakes in unit tests (<code>new OrderService(mockRepo.Object)</code>).</li>
+<li><b>Single place for configuration</b> and <b>lifetime management</b> (creation, sharing, disposal).</li>
+<li>Cleaner code: no service-locator/static calls, dependencies are explicit in the constructor.</li>
+<li>Supports cross-cutting concerns (decorators, logging) without touching business classes.</li>
+</ul>
+<p><b>Types of injection:</b> constructor injection (preferred — required dependencies, immutable), method injection (<code>[FromServices]</code> in an
+action, <code>InvokeAsync</code> parameters in middleware), property injection (not supported by the built-in container; Autofac does).
+<b>Loose coupling before DI</b> (asked: &quot;what issues did we face before?&quot;) — classes <code>new</code>-ed their dependencies, so changing a DB class meant
+changing every consumer, and unit tests needed the real DB.</p>
+<div class="qa"><div class="q">Where do we register?</div><div class="a"><code>Program.cs</code> (<code>builder.Services.Add...</code>) — in pre-.NET 6, <code>Startup.ConfigureServices</code>. Group registrations in
+extension methods (<code>services.AddInfrastructure(config)</code>) for large apps. <b>Which DLL?</b> <code>AddScoped/AddTransient/AddSingleton</code> live in
+<b>Microsoft.Extensions.DependencyInjection.Abstractions</b> (<code>ServiceCollectionServiceExtensions</code>); the container implementation is
+<b>Microsoft.Extensions.DependencyInjection</b>.</div></div>
+<p><b><code>IServiceCollection</code> vs <code>IServiceProvider</code>:</b> <code>IServiceCollection</code> is the <b>list of registrations</b> you build at startup;
+<code>BuildServiceProvider()</code> turns it into the <code>IServiceProvider</code> — the <b>container</b> that resolves instances (<code>GetService</code>/<code>GetRequiredService</code>).</p>
+</section>
+
+<section class="topic" data-title="The three lifetimes">
+<h2>The three lifetimes</h2>
+<table>
+<tr><th>Lifetime</th><th>One instance per…</th><th>Typical use</th><th>Disposed</th></tr>
+<tr><td><b>Transient</b> (<code>AddTransient</code>)</td><td><b>every resolution</b> (every constructor that asks)</td><td>Lightweight, stateless services; validators; mappers</td><td>At the end of the scope that resolved it</td></tr>
+<tr><td><b>Scoped</b> (<code>AddScoped</code>)</td><td><b>scope</b> = one HTTP request in ASP.NET Core</td><td><code>DbContext</code>, unit of work, per-request user context, repositories</td><td>When the request ends</td></tr>
+<tr><td><b>Singleton</b> (<code>AddSingleton</code>)</td><td><b>application lifetime</b> (container)</td><td>Configuration, <code>IMemoryCache</code>, <code>HttpClient</code> factory clients' handlers, in-memory registries, thread-safe stateless services</td><td>On app shutdown</td></tr>
+</table>
+<p><b>The Guid demo (the classic interview code):</b> a controller asks for <code>IDemoService</code> <b>twice</b>:</p>
+<pre data-lang="csharp"><code class="language-csharp">using Microsoft.Extensions.DependencyInjection;
+
+foreach (var lifetime in new[] { ServiceLifetime.Transient, ServiceLifetime.Scoped, ServiceLifetime.Singleton })
+{
+    IServiceCollection services = new ServiceCollection();
+    services.Add(new ServiceDescriptor(typeof(IDemoService), typeof(DemoService), lifetime));
+    services.AddTransient&lt;FakeController&gt;();
+    using var provider = services.BuildServiceProvider();
+
+    using (var request1 = provider.CreateScope())      // ASP.NET Core creates one scope per HTTP request
+    using (var request2 = provider.CreateScope())
+    {
+        var c1 = request1.ServiceProvider.GetRequiredService&lt;FakeController&gt;();
+        var c2 = request2.ServiceProvider.GetRequiredService&lt;FakeController&gt;();
+        Console.WriteLine($&quot;{lifetime,-9}: same within request = {c1.SameInstance}, same across requests = {c1.FirstId == c2.FirstId}&quot;);
+    }
+}
+// Transient: same within request = False, same across requests = False
+// Scoped   : same within request = True,  same across requests = False
+// Singleton: same within request = True,  same across requests = True
+
+interface IDemoService { Guid Id { get; } }
+class DemoService : IDemoService { public Guid Id { get; } = Guid.NewGuid(); }
+class FakeController
+{
+    public FakeController(IDemoService demo, IDemoService demo2) { FirstId = demo.Id; SameInstance = demo.Id == demo2.Id; }
+    public Guid FirstId { get; }
+    public bool SameInstance { get; }
+}</code></pre>
+<p><b>Real-life examples (asked a lot):</b></p>
+<ul>
+<li><b>Transient</b>: <code>IEmailTemplateRenderer</code>, <code>IPasswordHasher</code>, FluentValidation validators, a <code>GuidGenerator</code> — cheap, no shared state.</li>
+<li><b>Scoped</b>: <code>AppDbContext</code> (one change tracker + one transaction per request), <code>ICurrentUser</code> built from the request's claims, <code>IUnitOfWork</code>, a per-request audit collector.</li>
+<li><b>Singleton</b>: <code>IConfiguration</code>/options, <code>IMemoryCache</code>, a feature-flag client, <code>ConnectionMultiplexer</code> for Redis, a rate-limit counter store, <code>ServiceBusClient</code>.</li>
+</ul>
+<div class="qa"><div class="q">&quot;For DbContext which lifetime and why not others?&quot;</div><div class="a">Scoped (the default of <code>AddDbContext</code>). Singleton → one context shared by all
+requests: <b>not thread-safe</b>, unbounded change tracker → memory leak, stale data. Transient → different repositories in the same request get
+different contexts → can't share one transaction/<code>SaveChanges</code>. <b>In a background service or for parallel work</b> use <code>IDbContextFactory&lt;T&gt;</code>.</div></div>
+<div class="qa"><div class="q">&quot;In a Web API which lifetime should we use?&quot;</div><div class="a">Default to <b>scoped</b> for anything touching request data or <code>DbContext</code>, <b>singleton</b> for
+stateless thread-safe infrastructure, <b>transient</b> for small stateless helpers.</div></div>
+<div class="qa"><div class="q">&quot;How is CPU utilised with singleton vs scoped — which is beneficial?&quot;</div><div class="a">Singleton avoids allocating/constructing the object per request
+(less GC work) but must be thread-safe (locking can add contention). Scoped costs a little allocation per request but is isolated.
+Performance difference is usually negligible — choose by <b>correctness/state</b>, not speed.</div></div>
+<div class="qa"><div class="q">&quot;When will the thread be disposed in a synchronous API if the scope is AddScoped?&quot;</div><div class="a">Threads aren't disposed — ThreadPool threads are
+reused. The <b>scoped services</b> are disposed when the request's scope ends (after the response), regardless of which thread ran it.</div></div>
+</section>
+
+<section class="topic" data-title="Captive dependency — mixing lifetimes (asked in many forms)">
+<h2>Captive dependency — mixing lifetimes (asked in many forms)</h2>
+<p><b>Rule: a service must not depend on a service with a SHORTER lifetime.</b></p>
+<table>
+<tr><th>Consumer → dependency</th><th>OK?</th></tr>
+<tr><td>Transient → Scoped / Singleton</td><td>✅</td></tr>
+<tr><td>Scoped → Singleton / Transient</td><td>✅ (the transient lives as long as the scoped consumer)</td></tr>
+<tr><td><b>Singleton → Scoped</b></td><td>❌ the scoped service becomes a <b>captive</b> singleton (e.g. one <code>DbContext</code> forever)</td></tr>
+<tr><td>Singleton → Transient</td><td>⚠️ allowed, but that transient instance effectively lives forever</td></tr>
+</table>
+<p><i>&quot;Service A is singleton, B is transient — can A depend on B?&quot;</i> Yes, but B is created once and kept for A's lifetime.
+<i>&quot;Scoped injected into transient — will it work?&quot;</i> Yes, no error.
+<i>&quot;Inject scoped into singleton — what happens? Does the framework complain?&quot;</i> In <b>Development</b> ASP.NET Core enables
+<b>scope validation</b> (<code>ValidateScopes</code>/<code>ValidateOnBuild</code>) and throws <code>InvalidOperationException: Cannot consume scoped service ... from singleton ...</code>.
+In Production (validation off by default) it silently creates a captive dependency → bugs (stale data, threading issues).</p>
+<pre data-lang="csharp"><code class="language-csharp">using Microsoft.Extensions.DependencyInjection;
+
+try
+{
+    var services = new ServiceCollection();
+    services.AddScoped&lt;IScopedThing, ScopedThing&gt;();
+    services.AddSingleton&lt;SingletonConsumer&gt;();
+    services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+}
+catch (AggregateException ex)
+{
+    Console.WriteLine(ex.InnerExceptions[0].Message.Contains(&quot;Cannot consume scoped service&quot;));   // True
+}
+
+// The FIX: the singleton creates a scope when it needs the scoped service
+var ok = new ServiceCollection();
+ok.AddScoped&lt;IScopedThing, ScopedThing&gt;();
+ok.AddSingleton&lt;FixedSingleton&gt;();
+using var sp = ok.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+Console.WriteLine(sp.GetRequiredService&lt;FixedSingleton&gt;().DoWork());     // work done by a fresh scoped instance
+
+interface IScopedThing { string Work(); }
+class ScopedThing : IScopedThing { public string Work() =&gt; &quot;work done by a fresh scoped instance&quot;; }
+class SingletonConsumer { public SingletonConsumer(IScopedThing thing) { } }   // captive dependency
+class FixedSingleton
+{
+    private readonly IServiceScopeFactory _scopeFactory;
+    public FixedSingleton(IServiceScopeFactory scopeFactory) =&gt; _scopeFactory = scopeFactory;
+    public string DoWork()
+    {
+        using var scope = _scopeFactory.CreateScope();                 // e.g. inside a BackgroundService
+        return scope.ServiceProvider.GetRequiredService&lt;IScopedThing&gt;().Work();
+    }
+}</code></pre>
+<div class="qa"><div class="q">&quot;Can we use scoped inside singleton? If yes how, if no why?&quot;</div><div class="a">Not directly (captive dependency/scope validation error). Yes, indirectly:
+inject <code>IServiceScopeFactory</code> and create a scope per unit of work (this is exactly how <code>BackgroundService</code> uses a <code>DbContext</code>), or use a factory
+(<code>IDbContextFactory&lt;T&gt;</code>).</div></div>
+</section>
+
+<section class="topic" data-title="One interface, multiple implementations (asked in ~10 companies)">
+<h2>One interface, multiple implementations (asked in ~10 companies)</h2>
+<p><i>&quot;Two classes implement the same interface — which one is returned at runtime?&quot;, &quot;how to force .NET to return the required class?&quot;,
+&quot;interface with four implementations — I want to execute all four&quot;, &quot;register multiple implementations and resolve them&quot;.</i></p>
+<ul>
+<li>Registering twice: <code>GetService&lt;IMessageSender&gt;()</code> returns the <b>last registered</b>; <code>IEnumerable&lt;IMessageSender&gt;</code> returns <b>all</b> in registration order.</li>
+<li>Choose one: <b>keyed services</b> (.NET 8 <code>AddKeyedScoped</code> + <code>[FromKeyedServices(&quot;sms&quot;)]</code>), a <b>factory/strategy</b> (dictionary by name), or
+register concrete types and inject the concrete class.</li>
+<li><code>TryAdd*</code> registers only if nothing is registered yet; <code>TryAddEnumerable</code> avoids duplicate implementations.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">using Microsoft.Extensions.DependencyInjection;
+
+var services = new ServiceCollection();
+services.AddScoped&lt;IMessageSender, EmailSender&gt;();
+services.AddScoped&lt;IMessageSender, SmsSender&gt;();
+services.AddKeyedScoped&lt;IMessageSender, EmailSender&gt;(&quot;email&quot;);   // .NET 8 keyed services
+services.AddKeyedScoped&lt;IMessageSender, SmsSender&gt;(&quot;sms&quot;);
+services.AddScoped&lt;NotificationService&gt;();
+using var sp = services.BuildServiceProvider();
+using var scope = sp.CreateScope();
+
+Console.WriteLine(scope.ServiceProvider.GetRequiredService&lt;IMessageSender&gt;().Send(&quot;hi&quot;));          // SMS: hi  (last wins)
+foreach (var s in scope.ServiceProvider.GetServices&lt;IMessageSender&gt;()) Console.WriteLine(s.Send(&quot;all&quot;));   // Email: all / SMS: all
+Console.WriteLine(scope.ServiceProvider.GetRequiredKeyedService&lt;IMessageSender&gt;(&quot;email&quot;).Send(&quot;keyed&quot;));  // Email: keyed
+Console.WriteLine(scope.ServiceProvider.GetRequiredService&lt;NotificationService&gt;().Notify(&quot;sms&quot;, &quot;factory&quot;)); // SMS: factory
+
+interface IMessageSender { string Channel { get; } string Send(string msg); }
+class EmailSender : IMessageSender { public string Channel =&gt; &quot;email&quot;; public string Send(string m) =&gt; $&quot;Email: {m}&quot;; }
+class SmsSender : IMessageSender { public string Channel =&gt; &quot;sms&quot;; public string Send(string m) =&gt; $&quot;SMS: {m}&quot;; }
+
+class NotificationService      // strategy/factory selection without keyed services
+{
+    private readonly Dictionary&lt;string, IMessageSender&gt; _byChannel;
+    public NotificationService(IEnumerable&lt;IMessageSender&gt; senders) =&gt; _byChannel = senders.ToDictionary(s =&gt; s.Channel);
+    public string Notify(string channel, string msg) =&gt; _byChannel[channel].Send(msg);
+}</code></pre>
+<p>In a controller: <code>public OrdersController([FromKeyedServices(&quot;sms&quot;)] IMessageSender sender)</code>.</p>
+<p><b>Generic services</b> (asked: &quot;inject a generic service into a controller&quot;): <code>services.AddScoped(typeof(IRepository&lt;&gt;), typeof(Repository&lt;&gt;));</code>
+then inject <code>IRepository&lt;Customer&gt;</code> — open generics are closed automatically.</p>
+<p><b>&quot;You have 100 interfaces to register&quot;</b> — use assembly scanning (Scrutor: <code>services.Scan(s =&gt; s.FromAssemblyOf&lt;X&gt;().AddClasses().AsImplementedInterfaces().WithScopedLifetime())</code>),
+or convention-based reflection, or group registrations into extension methods per module.</p>
+</section>
+
+<section class="topic" data-title="DI outside ASP.NET Core">
+<h2>DI outside ASP.NET Core</h2>
+<ul>
+<li><b>Console app</b> (asked &quot;can we use DI in a console application?&quot;) — yes: <code>Host.CreateApplicationBuilder(args)</code> (generic host) or a plain
+<code>ServiceCollection().BuildServiceProvider()</code> as in the snippets above.</li>
+<li><b>Azure Functions (isolated worker)</b>: register in <code>Program.cs</code> with <code>builder.Services...</code> — functions are instantiated per invocation and
+get constructor injection, even though the platform is &quot;stateless&quot;.</li>
+<li><b>.NET Framework 4.x</b> (asked: &quot;how was DI implemented in 4.5/4.7/4.8, which tools, where are objects initialised?&quot;): no built-in container
+in MVC 5/Web API 2 — use <b>Unity</b>, <b>Autofac</b>, <b>Ninject</b>, <b>Simple Injector</b>, <b>Castle Windsor</b>; plug in via <code>DependencyResolver.SetResolver</code>
+(MVC) or <code>GlobalConfiguration.Configuration.DependencyResolver</code> (Web API) in <code>Global.asax</code>/<code>App_Start</code>; lifetimes were configured in that container
+(e.g. Unity <code>HierarchicalLifetimeManager</code> ≈ per-request scope). You can also use <code>Microsoft.Extensions.DependencyInjection</code> in .NET Framework apps.</li>
+<li><b>Alternate approach to DI</b> (asked): <b>Service Locator</b> (<code>ServiceLocator.GetInstance&lt;T&gt;()</code> — considered an anti-pattern: hidden dependencies),
+factories, manual &quot;poor man's DI&quot; (composition root creating objects by hand), static singletons.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Using DI in TDD / unit tests">
+<h2>Using DI in TDD / unit tests</h2>
+<p>Because dependencies come through the constructor, a test just passes fakes:</p>
+<pre data-lang="csharp"><code class="language-csharp">// no-run (xUnit + Moq)
+var repo = new Mock&lt;IOrderRepository&gt;();
+repo.Setup(r =&gt; r.GetAsync(42)).ReturnsAsync(new Order(42, 100m));
+var service = new OrderService(repo.Object, NullLogger&lt;OrderService&gt;.Instance);
+
+var total = await service.GetTotalWithTaxAsync(42);
+
+Assert.Equal(118m, total);
+repo.Verify(r =&gt; r.GetAsync(42), Times.Once);</code></pre>
+<p>See <a href="12-unit-testing.html">12-unit-testing.md</a>.</p>
+</section>
+
+<div class="footer-nav"><a href="06-aspnetcore-fundamentals.html">&larr; ASP.NET Core Fundamentals — Hosting, Pipeline, Middleware, Filters, Routing, Configuration</a><a href="08-rest-api-design.html">Next: REST API Design — Verbs, Status Codes, Idempotency, Versioning, Caching, Rate Limiting &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

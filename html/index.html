@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Prep - Study Home</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div style="text-align:right"><button class="done-btn" onclick="toggleTheme()">&#127769; Light/Dark</button></div>
+<div class="hero">
+  <h1>&#127891; Interview Prep: Interactive Study Guide</h1>
+  <p>Pick a section. Every page has a topic sidebar, search, click-to-reveal questions and "Mark as done" tracking. Progress is saved in this browser.</p>
+</div>
+<div class="pages">
+  <a class="card" href="01-React/index.html" data-prefix="01-"><span class="emoji">&#9883;&#65039;</span><h4>01 React and Frontend</h4>JavaScript fundamentals, TypeScript/HTML/CSS, React core, hooks, Redux, performance/security/testing, coding tasks. <small>(7 pages)</small><div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="02-DotNet/index.html" data-prefix="02-"><span class="emoji">&#128311;</span><h4>02 .NET and C#</h4>C# fundamentals, OOP, collections and LINQ, CLR and GC, async, ASP.NET Core, DI, REST, security, logging, performance, testing, migration, output questions. <small>(14 pages)</small><div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="03-ORM/index.html" data-prefix="03-"><span class="emoji">&#128451;&#65039;</span><h4>03 ORM and Data Access</h4>Entity Framework Core, Dapper, ADO.NET and NHibernate. <small>(2 pages)</small><div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="04-SQL/index.html" data-prefix="04-"><span class="emoji">&#128202;</span><h4>04 SQL and Databases</h4>SQL fundamentals, indexes and performance, transactions and concurrency, database design and NoSQL, SQL query problems. <small>(5 pages)</small><div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="05-ProblemSolving-Design/index.html" data-prefix="05-"><span class="emoji">&#129513;</span><h4>05 Problem Solving and Design</h4>Coding questions (strings, arrays, LINQ), SOLID, design patterns, architecture and microservices, system design scenarios. <small>(7 pages)</small><div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="06-Cloud-DevOps-AI/index.html" data-prefix="06-"><span class="emoji">&#9729;&#65039;</span><h4>06 Cloud, DevOps and AI</h4>Azure, AWS, Docker and Kubernetes, CI/CD and Git, messaging brokers, AI and GenAI tools. <small>(6 pages)</small><div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="07-Behavioral-Scenarios/index.html" data-prefix="07-"><span class="emoji">&#128483;&#65039;</span><h4>07 Behavioral and Scenarios</h4>Self-introduction and project explanation, production support, Agile/Scrum, leadership and team scenarios. <small>(4 pages)</small><div class="progress"><i></i></div><small class="pl">Not started</small></a>
+</div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+document.querySelectorAll('.pages a[data-prefix]').forEach(function (a) {
+  var done = 0, total = 0;
+  for (var i = 0; i < localStorage.length; i++) {
+    var k = localStorage.key(i);
+    if (k.indexOf('prog:' + a.dataset.prefix) !== 0) continue;
+    var p = JSON.parse(localStorage.getItem(k));
+    done += p.done; total += p.total;
+  }
+  if (!total) return;
+  a.querySelector('.progress > i').style.width = Math.round(done / total * 100) + '%';
+  a.querySelector('.pl').textContent = done + ' topics done (in pages you have opened)';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding Questions — LINQ - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="05-03-coding-linq">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Problem Solving and Design home</a>
+  <h1>&#128269; Coding Questions — LINQ</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128269; Coding Questions — LINQ</h1>
+  <p>Problem Solving and Design: page 3 of 7. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">12 topics</span><span class="chip">12 code samples</span><span class="chip">12 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>LINQ coding rounds (dotnetfiddle / &quot;static DB&quot; rounds) almost always use an <b>Employee / Department</b> model.
+The first block below defines the sample data; <b>every later snippet starts with the same data block</b>, so each one runs on its own.</p>
+<p>Key ideas to say out loud:</p>
+<ul>
+<li><b>Method syntax</b> (<code>Where/Select</code>) and <b>query syntax</b> (<code>from … where … select</code>) compile to the same calls.</li>
+<li>LINQ is <b>deferred</b>: nothing runs until you enumerate (<code>foreach</code>, <code>ToList</code>, <code>Count</code>, <code>First</code>…).</li>
+<li>Always <b>order before <code>Skip/Take</code></b> and before picking &quot;first per group&quot;, otherwise results are not deterministic.</li>
+</ul>
+</div>
+
+<section class="topic" data-title="Sample data (used by every snippet)">
+<h2>Sample data (used by every snippet)</h2>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">var departments = new List&lt;Department&gt; { new(1, &quot;IT&quot;), new(2, &quot;HR&quot;), new(3, &quot;Finance&quot;), new(4, &quot;Legal&quot;) };
+var employees = new List&lt;Employee&gt;
+{
+    new(1, &quot;John&quot;,  &quot;Smith&quot;, 10000m, 1, new DateTime(2019, 3, 1),  null),
+    new(2, &quot;Mark&quot;,  &quot;Lee&quot;,    7500m, 1, new DateTime(2024, 5, 10), 1),
+    new(3, &quot;Alice&quot;, &quot;Brown&quot;,  9000m, 2, new DateTime(2024, 1, 15), 1),
+    new(4, &quot;Bob&quot;,   &quot;White&quot;,  4000m, 2, new DateTime(2021, 7, 1),  3),
+    new(5, &quot;Carol&quot;, &quot;Green&quot;, 12000m, 3, new DateTime(2025, 9, 20), 1),
+    new(6, &quot;Dave&quot;,  &quot;Black&quot;,  9000m, 1, new DateTime(2025, 11, 1), 2),
+};
+Console.WriteLine($&quot;{employees.Count} employees, {departments.Count} departments&quot;);   // 6 employees, 4 departments
+
+record Department(int Id, string Name);
+record Employee(int Id, string FirstName, string LastName, decimal Salary, int DepartmentId, DateTime HireDate, int? ManagerId);</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Top 3 highest-paid / N-th highest salary">
+<h2>Top 3 highest-paid / N-th highest salary</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;top 3 highest-paid employees using LINQ&quot;, &quot;2nd highest salary LINQ&quot;, &quot;3rd highest&quot;, &quot;5th highest&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">var employees = new List&lt;Employee&gt;
+{
+    new(1, &quot;John&quot;, 10000m, 1), new(2, &quot;Mark&quot;, 7500m, 1), new(3, &quot;Alice&quot;, 9000m, 2),
+    new(4, &quot;Bob&quot;, 4000m, 2), new(5, &quot;Carol&quot;, 12000m, 3), new(6, &quot;Dave&quot;, 9000m, 1),
+};
+
+var top3 = employees.OrderByDescending(e =&gt; e.Salary).Take(3).Select(e =&gt; e.Name);
+Console.WriteLine(string.Join(&quot;, &quot;, top3));                       // Carol, John, Alice
+
+decimal? NthHighest(int n) =&gt; employees.Select(e =&gt; e.Salary)
+                                       .Distinct()                 // 9000 twice must count once
+                                       .OrderByDescending(s =&gt; s)
+                                       .Skip(n - 1)
+                                       .Cast&lt;decimal?&gt;()           // so &quot;no such salary&quot; gives null, not 0
+                                       .FirstOrDefault();
+Console.WriteLine(NthHighest(2));                                  // 10000
+Console.WriteLine(NthHighest(3));                                  // 9000
+Console.WriteLine(NthHighest(10) is null);                         // True
+
+// everyone who earns the 2nd highest salary
+var second = NthHighest(2);
+Console.WriteLine(string.Join(&quot;, &quot;, employees.Where(e =&gt; e.Salary == second).Select(e =&gt; e.Name)));  // John
+
+record Employee(int Id, string Name, decimal Salary, int DepartmentId);</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Employee count, average, max, total per department (GroupBy + Join)">
+<h2>Employee count, average, max, total per department (GroupBy + Join)</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Department name and its employee count&quot;, &quot;Avg salary of HR department&quot;, &quot;max salary from each department&quot;,
+&quot;total salary from each department&quot;, &quot;group by department id and bring department id and total salary&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">var departments = new List&lt;Department&gt; { new(1, &quot;IT&quot;), new(2, &quot;HR&quot;), new(3, &quot;Finance&quot;), new(4, &quot;Legal&quot;) };
+var employees = new List&lt;Employee&gt;
+{
+    new(1, &quot;John&quot;, 10000m, 1), new(2, &quot;Mark&quot;, 7500m, 1), new(3, &quot;Alice&quot;, 9000m, 2),
+    new(4, &quot;Bob&quot;, 4000m, 2), new(5, &quot;Carol&quot;, 12000m, 3), new(6, &quot;Dave&quot;, 9000m, 1),
+};
+
+// Count per department INCLUDING empty ones -&gt; GroupJoin (a LEFT JOIN)
+var counts = departments.GroupJoin(employees, d =&gt; d.Id, e =&gt; e.DepartmentId,
+                                   (d, emps) =&gt; new { d.Name, Count = emps.Count() });
+foreach (var c in counts) Console.WriteLine($&quot;{c.Name}: {c.Count}&quot;);   // IT: 3, HR: 2, Finance: 1, Legal: 0
+
+// Average salary of HR (query syntax)
+var avgHr = (from e in employees
+             join d in departments on e.DepartmentId equals d.Id
+             where d.Name == &quot;HR&quot;
+             select e.Salary).Average();
+Console.WriteLine($&quot;HR average = {avgHr}&quot;);                           // HR average = 6500
+
+// Max, total and average per department (method syntax)
+var stats = employees.GroupBy(e =&gt; e.DepartmentId)
+                     .Select(g =&gt; new
+                     {
+                         DepartmentId = g.Key,
+                         Max = g.Max(e =&gt; e.Salary),
+                         Total = g.Sum(e =&gt; e.Salary),
+                         Avg = Math.Round(g.Average(e =&gt; e.Salary), 2)
+                     });
+foreach (var s in stats) Console.WriteLine(s);
+// { DepartmentId = 1, Max = 10000, Total = 26500, Avg = 8833.33 } ...
+
+record Department(int Id, string Name);
+record Employee(int Id, string Name, decimal Salary, int DepartmentId);</code></pre></div></div>
+<p><code>Average()</code> on an empty sequence of <code>decimal</code> <b>throws</b> <code>InvalidOperationException</code>; on <code>decimal?</code> it returns <code>null</code>.
+Use <code>.Select(e =&gt; (decimal?)e.Salary).Average()</code> when the group may be empty.</p>
+</section>
+
+<section class="topic" data-title="Highest earner in each department">
+<h2>Highest earner in each department</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Highest salary by department for all departments&quot;, &quot;employee with max salary per department&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">var employees = new List&lt;Employee&gt;
+{
+    new(&quot;John&quot;, 10000m, 1), new(&quot;Mark&quot;, 7500m, 1), new(&quot;Alice&quot;, 9000m, 2),
+    new(&quot;Bob&quot;, 4000m, 2), new(&quot;Carol&quot;, 12000m, 3), new(&quot;Dave&quot;, 9000m, 1),
+};
+
+var topPerDept = employees.GroupBy(e =&gt; e.DepartmentId)
+                          .Select(g =&gt; g.OrderByDescending(e =&gt; e.Salary).First());   // one per dept
+foreach (var e in topPerDept) Console.WriteLine($&quot;{e.DepartmentId}: {e.Name}&quot;);   // 1: John, 2: Alice, 3: Carol
+
+// .NET 6+: MaxBy does the same without sorting the group (O(n) per group instead of O(n log n))
+foreach (var g in employees.GroupBy(e =&gt; e.DepartmentId))
+    Console.WriteLine($&quot;{g.Key}: {g.MaxBy(e =&gt; e.Salary)!.Name}&quot;);
+
+record Employee(string Name, decimal Salary, int DepartmentId);</code></pre></div></div>
+<p>If ties must all be returned: <code>g.Where(e =&gt; e.Salary == g.Max(x =&gt; x.Salary))</code>.</p>
+</section>
+
+<section class="topic" data-title="LEFT JOIN and self join (employee → manager)">
+<h2>LEFT JOIN and self join (employee → manager)</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;write left join using LINQ&quot;, &quot;Linq left join &amp;&amp; null handling&quot;, &quot;Employee and Department tables in EF Core left join&quot;,
+&quot;ID, Name, ManagerName (N/A if null), DepartmentName, Salary&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">var departments = new List&lt;Department&gt; { new(1, &quot;IT&quot;), new(2, &quot;HR&quot;) };
+var employees = new List&lt;Employee&gt;
+{
+    new(1, &quot;John&quot;, 1, null), new(2, &quot;Mark&quot;, 1, 1), new(3, &quot;Alice&quot;, 2, 1), new(4, &quot;Zed&quot;, 99, 3),  // dept 99 doesn't exist
+};
+
+// LEFT JOIN: join ... into + DefaultIfEmpty()
+var withDept = from e in employees
+               join d in departments on e.DepartmentId equals d.Id into dg
+               from d in dg.DefaultIfEmpty()               // d is null when there is no match
+               select new { e.Name, Department = d?.Name ?? &quot;N/A&quot; };
+foreach (var x in withDept) Console.WriteLine($&quot;{x.Name} - {x.Department}&quot;);   // ... Zed - N/A
+
+// SELF JOIN: employee with manager name, &quot;N/A&quot; for the top manager
+var withManager = from e in employees
+                  join m in employees on e.ManagerId equals (int?)m.Id into mg
+                  from m in mg.DefaultIfEmpty()
+                  select new { e.Name, Manager = m?.Name ?? &quot;N/A&quot; };
+foreach (var x in withManager) Console.WriteLine($&quot;{x.Name} reports to {x.Manager}&quot;);   // John reports to N/A ...
+
+// Method syntax LEFT JOIN (same thing)
+var methodSyntax = employees.GroupJoin(departments, e =&gt; e.DepartmentId, d =&gt; d.Id, (e, ds) =&gt; new { e, ds })
+                            .SelectMany(x =&gt; x.ds.DefaultIfEmpty(), (x, d) =&gt; $&quot;{x.e.Name}:{d?.Name ?? &quot;N/A&quot;}&quot;);
+Console.WriteLine(string.Join(&quot;, &quot;, methodSyntax));   // John:IT, Mark:IT, Alice:HR, Zed:N/A
+
+record Department(int Id, string Name);
+record Employee(int Id, string Name, int DepartmentId, int? ManagerId);</code></pre></div></div>
+<p>.NET 10 adds a built-in <code>LeftJoin</code> operator; on older versions use the pattern above (what interviewers expect).</p>
+</section>
+
+<section class="topic" data-title="Ordering tricks">
+<h2>Ordering tricks</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Employee with name John always at the top then order by Name&quot;, &quot;first order by Age, followed by salary&quot;,
+&quot;sort list and print comma separated&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">var people = new List&lt;Person&gt; { new(&quot;Mark&quot;, 30, 5000), new(&quot;John&quot;, 40, 9000), new(&quot;Alice&quot;, 30, 7000), new(&quot;Bob&quot;, 25, 7000) };
+
+var johnFirst = people.OrderBy(p =&gt; p.Name == &quot;John&quot; ? 0 : 1).ThenBy(p =&gt; p.Name).Select(p =&gt; p.Name);
+Console.WriteLine(string.Join(&quot;,&quot;, johnFirst));                      // John,Alice,Bob,Mark
+
+var byAgeThenSalary = people.OrderBy(p =&gt; p.Age).ThenByDescending(p =&gt; p.Salary).Select(p =&gt; p.Name);
+Console.WriteLine(string.Join(&quot;,&quot;, byAgeThenSalary));                // Bob,Alice,Mark,John
+
+record Person(string Name, int Age, decimal Salary);</code></pre></div></div>
+<p>Calling <code>OrderBy</code> twice <b>replaces</b> the first sort — use <code>ThenBy</code> for the secondary key (a common bug they look for).</p>
+</section>
+
+<section class="topic" data-title="Date filters">
+<h2>Date filters</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;first name having hiredDate in 2024&quot;, &quot;employees who joined in the last 1 year&quot;, &quot;last 3 months&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">var employees = new List&lt;Employee&gt;
+{
+    new(&quot;John&quot;, new DateTime(2019, 3, 1)), new(&quot;Mark&quot;, new DateTime(2024, 5, 10)),
+    new(&quot;Alice&quot;, new DateTime(2024, 1, 15)), new(&quot;Carol&quot;, new DateTime(2025, 9, 20)), new(&quot;Dave&quot;, new DateTime(2025, 11, 1)),
+};
+var today = new DateTime(2025, 12, 1);   // in real code DateTime.Today, or inject TimeProvider for testability
+
+Console.WriteLine(string.Join(&quot;,&quot;, employees.Where(e =&gt; e.HireDate.Year == 2024).Select(e =&gt; e.Name)));          // Mark,Alice
+Console.WriteLine(string.Join(&quot;,&quot;, employees.Where(e =&gt; e.HireDate &gt; today.AddYears(-1)).Select(e =&gt; e.Name)));  // Carol,Dave
+Console.WriteLine(string.Join(&quot;,&quot;, employees.Where(e =&gt; e.HireDate &gt; today.AddMonths(-3)).Select(e =&gt; e.Name))); // Carol,Dave
+
+record Employee(string Name, DateTime HireDate);</code></pre></div></div>
+<p>For EF Core prefer a range (<code>HireDate &gt;= start &amp;&amp; HireDate &lt; end</code>) over <code>.Year == 2024</code> so SQL can use an index.</p>
+</section>
+
+<section class="topic" data-title="Optional filters + paging (the &quot;filter endpoint&quot; question)">
+<h2>Optional filters + paging (the &quot;filter endpoint&quot; question)</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Write an endpoint that filters employees based on firstName, lastName, Salary and departmentName. All criteria optional.&quot;,
+&quot;Write a LINQ query to implement paging&quot;, &quot;create GET /orders with filtering, sorting, paging&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">var data = new List&lt;Employee&gt;
+{
+    new(1, &quot;John&quot;, &quot;Smith&quot;, 10000m, &quot;IT&quot;), new(2, &quot;Mark&quot;, &quot;Lee&quot;, 7500m, &quot;IT&quot;),
+    new(3, &quot;Alice&quot;, &quot;Brown&quot;, 9000m, &quot;HR&quot;), new(4, &quot;Bob&quot;, &quot;White&quot;, 4000m, &quot;HR&quot;),
+}.AsQueryable();   // IQueryable: with EF Core the whole chain becomes ONE SQL statement
+
+var page = Search(data, new EmployeeFilter(DepartmentName: &quot;IT&quot;), pageNumber: 1, pageSize: 10);
+Console.WriteLine($&quot;{page.Total} found: {string.Join(&quot;,&quot;, page.Items.Select(e =&gt; e.FirstName))}&quot;);  // 2 found: John,Mark
+
+PagedResult&lt;Employee&gt; Search(IQueryable&lt;Employee&gt; q, EmployeeFilter f, int pageNumber, int pageSize)
+{
+    if (!string.IsNullOrWhiteSpace(f.FirstName)) q = q.Where(e =&gt; e.FirstName.StartsWith(f.FirstName));
+    if (!string.IsNullOrWhiteSpace(f.LastName)) q = q.Where(e =&gt; e.LastName.StartsWith(f.LastName));
+    if (f.MinSalary is not null) q = q.Where(e =&gt; e.Salary &gt;= f.MinSalary);
+    if (!string.IsNullOrWhiteSpace(f.DepartmentName)) q = q.Where(e =&gt; e.DepartmentName == f.DepartmentName);
+
+    int total = q.Count();
+    var items = q.OrderBy(e =&gt; e.Id)                      // stable order BEFORE Skip/Take
+                 .Skip((pageNumber - 1) * pageSize)
+                 .Take(pageSize)
+                 .ToList();
+    return new PagedResult&lt;Employee&gt;(items, total, pageNumber, pageSize);
+}
+
+record EmployeeFilter(string? FirstName = null, string? LastName = null, decimal? MinSalary = null, string? DepartmentName = null);
+record PagedResult&lt;T&gt;(List&lt;T&gt; Items, int Total, int PageNumber, int PageSize);
+record Employee(int Id, string FirstName, string LastName, decimal Salary, string DepartmentName);</code></pre></div></div>
+<p>In ASP.NET Core: <code>app.MapGet(&quot;/employees&quot;, ([AsParameters] EmployeeFilter f, int page = 1, int size = 20) =&gt; ...)</code> or a controller
+action with <code>[FromQuery] EmployeeFilter f</code>. Cap <code>pageSize</code> (e.g. max 100). For very deep pages use <b>keyset pagination</b>
+(<code>WHERE Id &gt; @lastId ORDER BY Id</code>) instead of <code>Skip</code>, because <code>OFFSET</code> gets slower as it grows.</p>
+</section>
+
+<section class="topic" data-title="Students: 2nd highest percentage, topper per class, average ≥ 75, group without GroupBy">
+<h2>Students: 2nd highest percentage, topper per class, average ≥ 75, group without GroupBy</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;students having second highest percentage&quot;, &quot;highest percentage in each class&quot;, &quot;topper in each section&quot;,
+&quot;names and avg marks of students whose avg ≥ 75&quot;, &quot;GetGroupedStudentsByMarks without using GroupBy&quot;,
+&quot;students whose course is English&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">var students = new List&lt;Student&gt;
+{
+    new(&quot;A&quot;, &quot;10A&quot;, &quot;English&quot;, 91), new(&quot;B&quot;, &quot;10A&quot;, &quot;Maths&quot;, 78),
+    new(&quot;C&quot;, &quot;10B&quot;, &quot;English&quot;, 91), new(&quot;D&quot;, &quot;10B&quot;, &quot;English&quot;, 55), new(&quot;E&quot;, &quot;10B&quot;, &quot;Maths&quot;, 30),
+};
+
+var secondPct = students.Select(s =&gt; s.Percentage).Distinct().OrderByDescending(p =&gt; p).Skip(1).First();
+Console.WriteLine(string.Join(&quot;,&quot;, students.Where(s =&gt; s.Percentage == secondPct).Select(s =&gt; s.Name)));   // B
+
+foreach (var g in students.GroupBy(s =&gt; s.Class))
+{
+    double max = g.Max(s =&gt; s.Percentage);
+    Console.WriteLine($&quot;{g.Key}: {string.Join(&quot;,&quot;, g.Where(s =&gt; s.Percentage == max).Select(s =&gt; s.Name))}&quot;); // 10A: A / 10B: C
+}
+
+Console.WriteLine(string.Join(&quot;,&quot;, students.Where(s =&gt; s.Course == &quot;English&quot;).Select(s =&gt; s.Name)));      // A,C,D
+
+// marks per subject -&gt; average per student, keep &gt;= 75
+var marks = new[] { (&quot;A&quot;, 80.0), (&quot;A&quot;, 70.0), (&quot;B&quot;, 60.0), (&quot;B&quot;, 95.0), (&quot;C&quot;, 74.0) };
+var good = marks.GroupBy(m =&gt; m.Item1)
+                .Select(g =&gt; new { Name = g.Key, Avg = g.Average(m =&gt; m.Item2) })
+                .Where(x =&gt; x.Avg &gt;= 75);
+Console.WriteLine(string.Join(&quot;, &quot;, good.Select(x =&gt; $&quot;{x.Name}={x.Avg}&quot;)));   // A=75, B=77.5
+
+// group WITHOUT GroupBy -&gt; a Dictionary&lt;string, List&lt;string&gt;&gt;
+var bands = new Dictionary&lt;string, List&lt;string&gt;&gt;();
+foreach (var s in students)
+{
+    string band = s.Percentage switch { &gt;= 75 =&gt; &quot;Distinction&quot;, &gt;= 60 =&gt; &quot;First&quot;, &gt;= 35 =&gt; &quot;Pass&quot;, _ =&gt; &quot;Fail&quot; };
+    if (!bands.TryGetValue(band, out var list)) bands[band] = list = new List&lt;string&gt;();
+    list.Add(s.Name);
+}
+foreach (var kv in bands) Console.WriteLine($&quot;{kv.Key}: {string.Join(&quot;,&quot;, kv.Value)}&quot;);
+// Distinction: A,B,C   Pass: D   Fail: E
+
+record Student(string Name, string Class, string Course, double Percentage);</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="Orders: top customers, most recent order, average order value">
+<h2>Orders: top customers, most recent order, average order value</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>(SNP): &quot;Given Order/OrderItem classes: top 3 customers by total spending; for each top customer their most recent
+order ID and total; average order value for orders in the last 30 days.&quot; Also &quot;return total amount of the items in an order&quot;,
+&quot;group products by category and calculate average price&quot;.</i></div>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">var now = new DateTime(2026, 1, 31);
+var orders = new List&lt;Order&gt;
+{
+    new(1, 10, now.AddDays(-40), new() { new(1, 2, 50m) }),   // 100
+    new(2, 10, now.AddDays(-5),  new() { new(2, 1, 30m) }),   // 30
+    new(3, 20, now.AddDays(-2),  new() { new(1, 5, 50m) }),   // 250
+    new(4, 30, now.AddDays(-1),  new() { new(3, 1, 20m) }),   // 20
+    new(5, 40, now.AddDays(-60), new() { new(3, 1, 5m) }),    // 5
+};
+
+var topCustomers = orders.GroupBy(o =&gt; o.CustomerId)
+                         .Select(g =&gt; new { CustomerId = g.Key, TotalSpent = g.Sum(o =&gt; o.Total) })
+                         .OrderByDescending(x =&gt; x.TotalSpent)
+                         .Take(3)
+                         .ToList();
+topCustomers.ForEach(c =&gt; Console.WriteLine(c));   // 20/250, 10/130, 30/20
+
+foreach (var c in topCustomers)
+{
+    var latest = orders.Where(o =&gt; o.CustomerId == c.CustomerId).OrderByDescending(o =&gt; o.OrderDate).First();
+    Console.WriteLine($&quot;Customer {c.CustomerId}: latest order {latest.OrderId}, total {latest.Total}&quot;);
+}
+
+var avgLast30 = orders.Where(o =&gt; o.OrderDate &gt;= now.AddDays(-30)).Average(o =&gt; o.Total);
+Console.WriteLine($&quot;Average order value (30 days) = {avgLast30}&quot;);   // (30 + 250 + 20) / 3 = 100
+
+var products = new[] { new Product(&quot;Pen&quot;, &quot;Office&quot;, 10m), new Product(&quot;Desk&quot;, &quot;Furniture&quot;, 200m), new Product(&quot;Clip&quot;, &quot;Office&quot;, 2m) };
+foreach (var g in products.GroupBy(p =&gt; p.Category))
+    Console.WriteLine($&quot;{g.Key}: {g.Average(p =&gt; p.Price)}&quot;);       // Office: 6, Furniture: 200
+
+record OrderItem(int ProductId, int Quantity, decimal UnitPrice);
+record Order(int OrderId, int CustomerId, DateTime OrderDate, List&lt;OrderItem&gt; Items)
+{
+    public decimal Total =&gt; Items.Sum(i =&gt; i.Quantity * i.UnitPrice);
+}
+record Product(string Name, string Category, decimal Price);</code></pre></div></div>
+</section>
+
+<section class="topic" data-title="The &quot;LinqWarmup&quot; question — persons with exactly 3 apples and 2 relatives">
+<h2>The &quot;LinqWarmup&quot; question — persons with exactly 3 apples and 2 relatives</h2>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">var alice = new Person(&quot;Alice&quot;); var bob = new Person(&quot;Bob&quot;); var carol = new Person(&quot;Carol&quot;); var dave = new Person(&quot;Dave&quot;);
+alice.Apples.AddRange(new[] { new Apple(), new Apple(), new Apple() });
+bob.Apples.AddRange(new[] { new Apple(), new Apple() });
+carol.Apples.AddRange(new[] { new Apple(), new Apple(), new Apple() });
+dave.Apples.AddRange(new[] { new Apple(), new Apple(), new Apple(), new Apple() });
+alice.Relatives.AddRange(new[] { bob, carol });
+bob.Relatives.Add(alice);
+carol.Relatives.AddRange(new[] { alice, dave });
+dave.Relatives.AddRange(new[] { alice, bob, carol });
+var people = new List&lt;Person&gt; { alice, bob, carol, dave };
+
+Console.WriteLine(&quot;Persons with exactly 3 apples and exactly 2 relatives:&quot;);
+foreach (var p in people.Where(p =&gt; p.Apples.Count == 3 &amp;&amp; p.Relatives.Count == 2))
+    Console.WriteLine(p.Name);                                         // Alice, Carol
+
+// Select vs SelectMany: Select gives a list of lists, SelectMany flattens
+var nested = people.Select(p =&gt; p.Relatives);                         // IEnumerable&lt;List&lt;Person&gt;&gt;
+var flat = people.SelectMany(p =&gt; p.Relatives).Select(r =&gt; r.Name).Distinct();
+Console.WriteLine(string.Join(&quot;,&quot;, flat));                            // Bob,Carol,Alice,Dave
+
+class Person
+{
+    public Person(string name) =&gt; Name = name;
+    public string Name { get; }
+    public List&lt;Apple&gt; Apples { get; } = new();
+    public List&lt;Person&gt; Relatives { get; } = new();
+}
+class Apple { public string Color { get; set; } = &quot;Red&quot;; }</code></pre></div></div>
+<p>Note: one candidate's answer used <code>Relatives.Count &gt; 2</code> — wrong; &quot;exactly 2&quot; is <code>== 2</code>. Read the question carefully.</p>
+</section>
+
+<section class="topic" data-title="Small LINQ questions">
+<h2>Small LINQ questions</h2>
+<div class="qa"><div class="q">Try it yourself first, then click to reveal the solution</div><div class="a"><pre data-lang="csharp"><code class="language-csharp">var numbers = Enumerable.Range(0, 100).ToList();
+Console.WriteLine(numbers.Where(n =&gt; n % 2 == 0).Count());                       // 50 even numbers
+Console.WriteLine(numbers.ElementAt(4));                                          // 4  -&gt; &quot;get the 5th element&quot;
+Console.WriteLine(numbers.Skip(2).First());                                       // 2  -&gt; &quot;third item&quot;
+Console.WriteLine(string.Join(&quot;,&quot;, numbers.Take(3)));                             // 0,1,2 -&gt; &quot;first 3 numbers&quot;
+
+var colors = new List&lt;string&gt; { &quot;red&quot;, &quot;green&quot;, &quot;blue&quot;, &quot;black&quot;, &quot;white&quot;, &quot;pink&quot; };
+Console.WriteLine(string.Join(&quot;,&quot;, colors.Take(5)));                              // top 5 elements
+
+var rnd = new Random();
+var fifty = Enumerable.Range(0, 50).Select(_ =&gt; rnd.Next(100, 10001)).ToList();  // 50 randoms in [100, 10000]
+Console.WriteLine(fifty.Count);                                                   // 50
+
+var ids = new[] { new { Id = 7, Name = &quot;Pen&quot; }, new { Id = 9, Name = &quot;Ink&quot; } }.Select(p =&gt; p.Id).ToArray(); // &quot;only product Id array&quot;
+Console.WriteLine(string.Join(&quot;,&quot;, ids));                                         // 7,9
+
+var adults = new[] { (&quot;Ann&quot;, 17), (&quot;Ben&quot;, 30) }.Where(c =&gt; c.Item2 &gt; 18);         // customers older than 18
+Console.WriteLine(string.Join(&quot;,&quot;, adults.Select(a =&gt; a.Item1)));                 // Ben
+
+// SkipWhile vs Skip
+var data = new[] { 1, 2, 5, 1, 7 };
+Console.WriteLine(string.Join(&quot;,&quot;, data.Skip(2)));                                // 5,1,7  (skip by count)
+Console.WriteLine(string.Join(&quot;,&quot;, data.SkipWhile(x =&gt; x &lt; 3)));                  // 5,1,7  (skip WHILE true, then take everything)
+Console.WriteLine(string.Join(&quot;,&quot;, data.Where(x =&gt; x &gt;= 3)));                     // 5,7    (filters every element)
+
+// File extension counts: &quot;file1.txt&quot;, &quot;file2.jpg&quot; ...
+var files = new[] { &quot;file1.txt&quot;, &quot;file2.jpg&quot;, &quot;notes.TXT&quot; };
+foreach (var g in files.GroupBy(f =&gt; Path.GetExtension(f).TrimStart('.').ToLower()))
+    Console.WriteLine($&quot;\&quot;{g.Key}\&quot; - \&quot;{g.Count()} occurrences\&quot;&quot;);              // &quot;txt&quot; - &quot;2 occurrences&quot;
+
+// Unique words with LINQ
+Console.WriteLine(string.Join(&quot; &quot;, &quot;is var are is var&quot;.Split(' ').Distinct()));   // is var are
+
+// Opposite of if (arr.Any(x =&gt; x &gt; 0))
+int[] arr = { -1, -2 };
+Console.WriteLine(!arr.Any(x =&gt; x &gt; 0) == arr.All(x =&gt; x &lt;= 0));                 // True: !Any(p) == All(!p)
+
+// Aggregate
+Console.WriteLine(new[] { 1, 2, 3, 4 }.Aggregate((acc, x) =&gt; acc * x));          // 24</code></pre></div></div>
+</section>
+
+<div class="footer-nav"><a href="02-coding-arrays-numbers.html">&larr; Coding Questions — Arrays, Numbers, Linked Lists, Trees</a><a href="04-solid-principles.html">Next: SOLID and Other Design Principles &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

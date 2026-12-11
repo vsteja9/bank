@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Patterns - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="05-05-design-patterns">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Problem Solving and Design home</a>
+  <h1>&#129513; Design Patterns</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#129513; Design Patterns</h1>
+  <p>Problem Solving and Design: page 5 of 7. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">11 topics</span><span class="chip">9 code samples</span><span class="chip">2 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<div class="qa"><div class="q">What is a design pattern?</div><div class="a">A named, reusable solution to a recurring design problem. The &quot;Gang of Four&quot; (GoF) book
+catalogues <b>23</b> patterns in <b>3 groups</b> — that's the answer to <i>&quot;how many design patterns are there?&quot;</i>:</div></div>
+<table>
+<tr><th>Group</th><th>Purpose</th><th>Patterns (★ = asked in this bank)</th></tr>
+<tr><td><b>Creational</b> (5)</td><td>How objects are created</td><td>★Singleton, ★Factory Method, ★Abstract Factory, ★Builder, Prototype</td></tr>
+<tr><td><b>Structural</b> (7)</td><td>How objects are composed</td><td>★Adapter, ★Decorator, ★Proxy, ★Facade, Composite, Bridge, Flyweight</td></tr>
+<tr><td><b>Behavioral</b> (11)</td><td>How objects communicate</td><td>★Strategy, ★Observer, ★Command, ★Mediator, Chain of Responsibility, Template Method, State, Iterator, Visitor, Memento, Interpreter</td></tr>
+</table>
+<p>Plus non-GoF patterns asked constantly: <b>Repository, Unit of Work, CQRS, Options, Circuit Breaker, Retry, Saga, Outbox, Cache-Aside</b>
+(the last ones are in <a href="06-architecture-microservices.html">06-architecture-microservices.md</a>).</p>
+<p><b>Interview tip:</b> for &quot;which patterns did you use in your project?&quot; pick 2–3 and give <i>problem → pattern → benefit</i>:
+&quot;We had 4 payment providers chosen at runtime → <b>Strategy</b> + DI → adding a provider was a new class, no edits.&quot;</p>
+<p><b>Patterns built into .NET (&quot;out of the box&quot;, asked):</b>
+Iterator (<code>IEnumerable</code>/<code>yield</code>), Observer (<code>event</code>, <code>IObservable&lt;T&gt;</code>), Builder (<code>WebApplication.CreateBuilder</code>, <code>StringBuilder</code>,
+<code>HostBuilder</code>), Factory (<code>IHttpClientFactory</code>, <code>ILoggerFactory</code>, <code>DbProviderFactory</code>), Options (<code>IOptions&lt;T&gt;</code>), Dependency Injection,
+Chain of Responsibility (ASP.NET Core <b>middleware pipeline</b>, <code>DelegatingHandler</code>), Decorator (<code>Stream</code> wrappers like <code>BufferedStream</code>,
+<code>GZipStream</code>), Adapter (<code>StreamReader</code> over <code>Stream</code>), Unit of Work + Repository (<code>DbContext</code> + <code>DbSet&lt;T&gt;</code>), Proxy (EF Core lazy-loading proxies),
+Strategy (<code>IComparer&lt;T&gt;</code>), Template Method (<code>BackgroundService.ExecuteAsync</code>).</p>
+<div class="qa"><div class="q">&quot;What design pattern do delegates use?&quot;</div><div class="a">delegates/events implement <b>Observer</b> (publisher/subscriber); a delegate passed as a
+parameter (<code>Func&lt;T,bool&gt;</code> in <code>Where</code>) is effectively <b>Strategy</b>; multicast delegates resemble <b>Chain</b> of invocations.</div></div>
+</div>
+
+<section class="topic" data-title="Singleton">
+<h2>Singleton</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>a lot: &quot;write a thread-safe singleton&quot;, &quot;singleton vs static class&quot;, &quot;identify issues in this singleton&quot;,
+&quot;singleton pattern vs DI singleton lifetime&quot;, &quot;drawbacks of singleton / anti-pattern&quot;, &quot;when is the object created?&quot;,
+&quot;how to unit test a singleton&quot;.</i></div>
+<p>Ensures <b>one instance</b> and a global access point. Requirements: <code>private</code> constructor, <code>static</code> instance, thread-safe creation, <code>sealed</code> class.</p>
+<pre data-lang="csharp"><code class="language-csharp">var tasks = Enumerable.Range(0, 20).Select(_ =&gt; Task.Run(() =&gt; LazySingleton.Instance)).ToArray();
+await Task.WhenAll(tasks);
+Console.WriteLine(tasks.All(t =&gt; ReferenceEquals(t.Result, tasks[0].Result)));   // True
+Console.WriteLine(LazySingleton.ConstructorCalls);                                 // 1
+Console.WriteLine(ReferenceEquals(DoubleChecked.Instance, DoubleChecked.Instance)); // True
+
+// 1) Recommended: Lazy&lt;T&gt; is thread-safe by default (LazyThreadSafetyMode.ExecutionAndPublication)
+public sealed class LazySingleton
+{
+    private static readonly Lazy&lt;LazySingleton&gt; _instance = new(() =&gt; new LazySingleton());
+    public static int ConstructorCalls;
+    private LazySingleton() =&gt; Interlocked.Increment(ref ConstructorCalls);
+    public static LazySingleton Instance =&gt; _instance.Value;     // created on FIRST access
+}
+
+// 2) The classic one interviewers ask you to write by hand: double-checked locking
+public sealed class DoubleChecked
+{
+    private static volatile DoubleChecked? _instance;          // volatile: no half-constructed object seen by other threads
+    private static readonly object _lock = new();
+    private DoubleChecked() { }
+    public static DoubleChecked Instance
+    {
+        get
+        {
+            if (_instance == null)                             // 1st check: skip the lock once created (fast path)
+            {
+                lock (_lock)
+                {
+                    if (_instance == null)                     // 2nd check: another thread may have created it meanwhile
+                        _instance = new DoubleChecked();
+                }
+            }
+            return _instance;
+        }
+    }
+}
+
+// 3) Simplest thread-safe version: static readonly field. The CLR runs static initialisers once, thread-safely.
+public sealed class EagerSingleton
+{
+    public static EagerSingleton Instance { get; } = new EagerSingleton();
+    static EagerSingleton() { }   // explicit static ctor -&gt; type not marked beforefieldinit, so init happens at first use
+    private EagerSingleton() { }
+}</code></pre>
+<p><b>Common bugs in a &quot;find the issues&quot; singleton:</b> public constructor; not sealed (a subclass can expose another constructor);
+no lock (<code>if (_instance == null) _instance = new …</code> races and creates two); lock on <code>this</code> or on a public object; missing second
+null-check; mutable shared state without synchronisation.</p>
+<p><b>Singleton vs static class:</b></p>
+<table>
+<tr><th></th><th>Singleton</th><th>Static class</th></tr>
+<tr><td>Instance</td><td>One object</td><td>No instance</td></tr>
+<tr><td>Interfaces / inheritance</td><td>Can implement interfaces, be passed as a parameter, be mocked</td><td>Cannot implement interfaces or be passed around</td></tr>
+<tr><td>Initialisation</td><td>Lazy, controllable (can take config)</td><td>Type initialiser, less control</td></tr>
+<tr><td>State</td><td>Instance state; can be disposed</td><td>Global static state</td></tr>
+<tr><td>Use</td><td>Shared service with an abstraction (cache, config provider)</td><td>Pure stateless helpers (<code>Math</code>, extension methods)</td></tr>
+</table>
+<p><b>Singleton pattern vs <code>AddSingleton</code> in DI:</b> prefer DI. <code>services.AddSingleton&lt;ICache, MemoryCacheService&gt;()</code> gives one instance
+<b>per container</b> while the class stays a normal, testable class with a public constructor; the container handles thread-safe creation and disposal.
+Use the hand-written pattern only where DI is unavailable.</p>
+<p><b>Drawbacks / why it's called an anti-pattern:</b> hidden global dependency, hard to unit test (can't swap it), shared mutable state
+causes concurrency bugs, tight coupling, lifetime tied to the process. <b>Testing a singleton/static:</b> hide it behind an interface and
+inject it, or wrap static calls in an adapter (<code>IClock</code> around <code>DateTime.Now</code>).</p>
+<p><b>Ensuring only one object is created:</b> private constructor + static instance; for verification, count constructor calls (as above)
+or compare with <code>ReferenceEquals</code>. Reflection can still call a private constructor — guard by throwing if <code>_instance</code> is already set.</p>
+</section>
+
+<section class="topic" data-title="Factory Method / Simple Factory / Abstract Factory">
+<h2>Factory Method / Simple Factory / Abstract Factory</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;what is Factory pattern, how to implement&quot;, &quot;difference between Factory and Abstract Factory, scenario&quot;,
+&quot;write Abstract Factory for generating Car&quot;, &quot;difference between abstract factory and adapter&quot;.</i></div>
+<ul>
+<li><b>Simple factory</b> (not GoF): one method with a <code>switch</code> returning an interface — centralises <code>new</code>.</li>
+<li><b>Factory Method</b>: a base class defines <code>CreateX()</code>; <b>subclasses decide</b> which concrete class to create.</li>
+<li><b>Abstract Factory</b>: an interface for creating <b>families of related objects</b> (e.g. a Sedan family = engine + tyres that must match).</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">// Simple factory
+INotifier n = NotifierFactory.Create(&quot;sms&quot;);
+Console.WriteLine(n.Notify(&quot;hi&quot;));                                  // SMS: hi
+
+// Abstract factory: each factory creates a matching family of parts
+foreach (ICarFactory factory in new ICarFactory[] { new SuvFactory(), new SedanFactory() })
+{
+    var engine = factory.CreateEngine();
+    var tyres = factory.CreateTyres();
+    Console.WriteLine($&quot;{engine.Describe()} + {tyres.Describe()}&quot;);  // V8 engine + Off-road tyres / 4-cyl engine + Low-profile tyres
+}
+
+interface INotifier { string Notify(string msg); }
+class EmailNotifier : INotifier { public string Notify(string m) =&gt; $&quot;Email: {m}&quot;; }
+class SmsNotifier : INotifier { public string Notify(string m) =&gt; $&quot;SMS: {m}&quot;; }
+static class NotifierFactory
+{
+    public static INotifier Create(string type) =&gt; type.ToLowerInvariant() switch
+    {
+        &quot;email&quot; =&gt; new EmailNotifier(),
+        &quot;sms&quot; =&gt; new SmsNotifier(),
+        _ =&gt; throw new ArgumentException($&quot;Unknown notifier {type}&quot;)
+    };
+}
+
+interface IEngine { string Describe(); }
+interface ITyres { string Describe(); }
+interface ICarFactory { IEngine CreateEngine(); ITyres CreateTyres(); }
+
+class V8Engine : IEngine { public string Describe() =&gt; &quot;V8 engine&quot;; }
+class FourCylinderEngine : IEngine { public string Describe() =&gt; &quot;4-cyl engine&quot;; }
+class OffRoadTyres : ITyres { public string Describe() =&gt; &quot;Off-road tyres&quot;; }
+class LowProfileTyres : ITyres { public string Describe() =&gt; &quot;Low-profile tyres&quot;; }
+
+class SuvFactory : ICarFactory
+{
+    public IEngine CreateEngine() =&gt; new V8Engine();
+    public ITyres CreateTyres() =&gt; new OffRoadTyres();
+}
+class SedanFactory : ICarFactory
+{
+    public IEngine CreateEngine() =&gt; new FourCylinderEngine();
+    public ITyres CreateTyres() =&gt; new LowProfileTyres();
+}</code></pre>
+<table>
+<tr><th></th><th>Factory (Method)</th><th>Abstract Factory</th></tr>
+<tr><td>Creates</td><td><b>One</b> product</td><td>A <b>family</b> of related products</td></tr>
+<tr><td>Mechanism</td><td>One method, often overridden by subclasses</td><td>An interface with several create methods; one concrete factory per family</td></tr>
+<tr><td>Example</td><td><code>NotifierFactory.Create(&quot;sms&quot;)</code></td><td><code>ICarFactory</code> → engine + tyres that belong together; UI themes (Dark/Light buttons + textboxes)</td></tr>
+</table>
+<p><b>Abstract factory vs Adapter:</b> a factory <i>creates</i> objects; an adapter <i>converts</i> an existing object's interface into the one the
+client expects. Different problems (creational vs structural).</p>
+</section>
+
+<section class="topic" data-title="Builder">
+<h2>Builder</h2>
+<p>Builds a complex object step by step; useful when a constructor would need many optional parameters.</p>
+<pre data-lang="csharp"><code class="language-csharp">var report = new ReportBuilder().WithTitle(&quot;Sales&quot;).WithRows(120).IncludeChart().Build();
+Console.WriteLine(report);   // Report { Title = Sales, Rows = 120, HasChart = True }
+
+record Report(string Title, int Rows, bool HasChart);
+class ReportBuilder
+{
+    private string _title = &quot;Untitled&quot;; private int _rows; private bool _chart;
+    public ReportBuilder WithTitle(string t) { _title = t; return this; }   // fluent: return this
+    public ReportBuilder WithRows(int r) { _rows = r; return this; }
+    public ReportBuilder IncludeChart() { _chart = true; return this; }
+    public Report Build() =&gt; new(_title, _rows, _chart);
+}</code></pre>
+<p>.NET examples: <code>WebApplication.CreateBuilder()</code>, <code>StringBuilder</code>, <code>UriBuilder</code>, <code>ModelBuilder</code> in EF Core.</p>
+</section>
+
+<section class="topic" data-title="Strategy">
+<h2>Strategy</h2>
+<p>Encapsulates interchangeable algorithms behind an interface and picks one at runtime — the standard cure for <code>if/else</code> on a type.
+See the payment/file-processor examples in <a href="04-solid-principles.html">04-solid-principles.md</a>.</p>
+<pre data-lang="csharp"><code class="language-csharp">var checkout = new Checkout(new FestiveDiscount());
+Console.WriteLine(checkout.Total(1000m));            // 900.0  (decimal keeps the scale of 0.9m)
+checkout = new Checkout(new NoDiscount());
+Console.WriteLine(checkout.Total(1000m));            // 1000
+
+interface IDiscountStrategy { decimal Apply(decimal amount); }
+class NoDiscount : IDiscountStrategy { public decimal Apply(decimal a) =&gt; a; }
+class FestiveDiscount : IDiscountStrategy { public decimal Apply(decimal a) =&gt; a * 0.9m; }
+class Checkout
+{
+    private readonly IDiscountStrategy _strategy;
+    public Checkout(IDiscountStrategy strategy) =&gt; _strategy = strategy;
+    public decimal Total(decimal amount) =&gt; _strategy.Apply(amount);
+}</code></pre>
+<p><i>&quot;Flipkart discount model for 10,000 requests&quot;</i> → Strategy for discount rules + caching of rule config + rate limiting/queue for load.</p>
+</section>
+
+<section class="topic" data-title="Observer (publish/subscribe in-process)">
+<h2>Observer (publish/subscribe in-process)</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;what is observer pattern, use cases&quot;, &quot;delegate, subscriber and publisher&quot;.</i></div>
+<pre data-lang="csharp"><code class="language-csharp">var stock = new StockTicker();
+stock.PriceChanged += (sender, price) =&gt; Console.WriteLine($&quot;Mobile app got {price}&quot;);
+stock.PriceChanged += (sender, price) =&gt; Console.WriteLine($&quot;Email alert got {price}&quot;);
+stock.Update(101.5m);   // both subscribers are notified
+
+class StockTicker
+{
+    public event EventHandler&lt;decimal&gt;? PriceChanged;                  // the subject publishes
+    public void Update(decimal price) =&gt; PriceChanged?.Invoke(this, price);
+}</code></pre>
+<p>Use cases: UI events, domain events, notifications, cache invalidation. Across services the same idea becomes a message broker
+(Service Bus topics, Kafka). <b>Memory leak warning:</b> a subscriber that never does <code>-=</code> is kept alive by the publisher.</p>
+</section>
+
+<section class="topic" data-title="Decorator (vs extension methods)">
+<h2>Decorator (vs extension methods)</h2>
+<p>Adds behaviour to an object <b>at runtime</b> by wrapping it in another object implementing the same interface.</p>
+<pre data-lang="csharp"><code class="language-csharp">IDataService service = new CachingDataService(new LoggingDataService(new DataService()));
+Console.WriteLine(service.Get(1));   // LOG get 1 -&gt; Item 1
+Console.WriteLine(service.Get(1));   // (from cache) Item 1
+
+interface IDataService { string Get(int id); }
+class DataService : IDataService { public string Get(int id) =&gt; $&quot;Item {id}&quot;; }
+class LoggingDataService : IDataService
+{
+    private readonly IDataService _inner;
+    public LoggingDataService(IDataService inner) =&gt; _inner = inner;
+    public string Get(int id) { Console.Write($&quot;LOG get {id} -&gt; &quot;); return _inner.Get(id); }
+}
+class CachingDataService : IDataService
+{
+    private readonly IDataService _inner; private readonly Dictionary&lt;int, string&gt; _cache = new();
+    public CachingDataService(IDataService inner) =&gt; _inner = inner;
+    public string Get(int id)
+    {
+        if (_cache.TryGetValue(id, out var v)) { Console.Write(&quot;(from cache) &quot;); return v; }
+        return _cache[id] = _inner.Get(id);
+    }
+}</code></pre>
+<p><b>Decorator vs extension method (asked):</b> an extension method is compile-time syntactic sugar — a static method that cannot hold state
+or change behaviour of existing calls. A decorator is a runtime object that intercepts calls through the interface, can be stacked,
+and can be swapped via DI (Scrutor's <code>services.Decorate&lt;...&gt;()</code>).</p>
+</section>
+
+<section class="topic" data-title="Adapter, Facade, Proxy">
+<h2>Adapter, Facade, Proxy</h2>
+<table>
+<tr><th>Pattern</th><th>Problem</th><th>Example</th></tr>
+<tr><td><b>Adapter</b></td><td>Make an incompatible interface fit the one the client expects</td><td>Wrap a legacy XML/SOAP payment API behind <code>IPaymentGateway</code>; <code>StreamReader</code> adapts <code>Stream</code> to text</td></tr>
+<tr><td><b>Facade</b></td><td>Simplify a complex subsystem with one entry point</td><td><code>OrderFacade.PlaceOrder()</code> calls inventory, payment, shipping</td></tr>
+<tr><td><b>Proxy</b></td><td>Control access to an object (lazy load, security, remote, caching)</td><td>EF Core lazy-loading proxies, WCF client proxies, <b>Azure APIM acts as a proxy</b> in front of backend APIs</td></tr>
+</table>
+<pre data-lang="csharp"><code class="language-csharp">IWeatherProvider provider = new LegacyWeatherAdapter(new LegacyWeatherService());
+Console.WriteLine(provider.GetCelsius(&quot;Pune&quot;));   // 30
+
+interface IWeatherProvider { double GetCelsius(string city); }
+class LegacyWeatherService { public string GetFahrenheitXml(string city) =&gt; &quot;&lt;temp&gt;86&lt;/temp&gt;&quot;; }  // old API we can't change
+class LegacyWeatherAdapter : IWeatherProvider
+{
+    private readonly LegacyWeatherService _legacy;
+    public LegacyWeatherAdapter(LegacyWeatherService legacy) =&gt; _legacy = legacy;
+    public double GetCelsius(string city)
+    {
+        var xml = System.Xml.Linq.XElement.Parse(_legacy.GetFahrenheitXml(city));
+        return Math.Round(((double)xml - 32) * 5 / 9, 1);   // translate format + units
+    }
+}</code></pre>
+</section>
+
+<section class="topic" data-title="Command and Mediator (MediatR)">
+<h2>Command and Mediator (MediatR)</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;MediatR pattern and advantages&quot;, &quot;command pattern vs event pattern&quot;.</i></div>
+<ul>
+<li><b>Command</b>: wrap a request as an object (<code>CreateOrderCommand</code>) so it can be queued, logged, retried or undone.</li>
+<li><b>Mediator</b>: objects don't call each other directly; they send messages to a mediator which routes them to handlers.</li>
+<li><b>MediatR</b> (popular library) implements both: controllers <code>Send(new CreateOrderCommand(...))</code>; one handler per request; <b>pipeline
+behaviours</b> add cross-cutting concerns (validation, logging, transactions) once. Advantages: thin controllers, one class per use
+case (SRP), natural fit for <b>CQRS</b>, easy testing. Cost: indirection — harder to &quot;Go to definition&quot;. (Note: MediatR moved to a
+commercial licence for newer versions in 2025 — teams sometimes write a tiny mediator themselves.)</li>
+<li><b>Command vs Event</b>: a command is an <i>intention</i> sent to <b>one</b> handler, may be rejected, named in imperative (<code>PlaceOrder</code>).
+An event is a <i>fact</i> that already happened, published to <b>zero or many</b> subscribers, named in past tense (<code>OrderPlaced</code>).</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">var mediator = new SimpleMediator();
+mediator.Register&lt;CreateOrder, int&gt;(cmd =&gt; cmd.Quantity * 10);           // handler
+Console.WriteLine(mediator.Send&lt;CreateOrder, int&gt;(new CreateOrder(&quot;pen&quot;, 3)));   // 30
+
+record CreateOrder(string Product, int Quantity);
+class SimpleMediator
+{
+    private readonly Dictionary&lt;Type, Delegate&gt; _handlers = new();
+    public void Register&lt;TRequest, TResponse&gt;(Func&lt;TRequest, TResponse&gt; handler) =&gt; _handlers[typeof(TRequest)] = handler;
+    public TResponse Send&lt;TRequest, TResponse&gt;(TRequest request) =&gt; ((Func&lt;TRequest, TResponse&gt;)_handlers[typeof(TRequest)])(request);
+}</code></pre>
+</section>
+
+<section class="topic" data-title="Repository and Unit of Work">
+<h2>Repository and Unit of Work</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;repository pattern and when it is useful&quot;, &quot;advantages&quot;, &quot;what entities qualify to be a repository&quot;,
+&quot;how Repository and Unit of Work work together&quot;, &quot;if 80% of operations are selects and 20% writes, how will you manage the code base?&quot;</i></div>
+<ul>
+<li><b>Repository</b>: a collection-like abstraction over data access for <b>one aggregate root</b> (<code>IOrderRepository</code>, not one per table —
+<code>OrderItem</code> is saved through <code>Order</code>). Hides EF/Dapper/SQL from business code and makes it mockable.</li>
+<li><b>Unit of Work</b>: tracks changes across repositories and commits them in <b>one transaction</b> (<code>SaveChanges</code>).</li>
+<li><b>EF Core already is both</b>: <code>DbSet&lt;T&gt;</code> ≈ repository, <code>DbContext</code> ≈ unit of work. Adding a generic repository on top of EF is debated —
+justify it by testability, hiding query details, or supporting multiple data sources; avoid leaking <code>IQueryable</code> out of it.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">var uow = new InMemoryUnitOfWork();
+uow.Orders.Add(new Order(1, 250m));
+uow.Customers.Add(new Customer(7, &quot;Ann&quot;));
+Console.WriteLine(uow.Commit());   // Committed 2 changes in one transaction
+
+record Order(int Id, decimal Total);
+record Customer(int Id, string Name);
+
+interface IRepository&lt;T&gt; { void Add(T entity); IEnumerable&lt;T&gt; GetAll(); }
+interface IUnitOfWork { IRepository&lt;Order&gt; Orders { get; } IRepository&lt;Customer&gt; Customers { get; } string Commit(); }
+
+class InMemoryRepository&lt;T&gt; : IRepository&lt;T&gt;
+{
+    private readonly List&lt;T&gt; _pending;
+    public InMemoryRepository(List&lt;T&gt; pending) =&gt; _pending = pending;
+    public void Add(T entity) =&gt; _pending.Add(entity);
+    public IEnumerable&lt;T&gt; GetAll() =&gt; _pending;
+}
+
+class InMemoryUnitOfWork : IUnitOfWork
+{
+    private readonly List&lt;Order&gt; _orders = new(); private readonly List&lt;Customer&gt; _customers = new();
+    public IRepository&lt;Order&gt; Orders =&gt; new InMemoryRepository&lt;Order&gt;(_orders);
+    public IRepository&lt;Customer&gt; Customers =&gt; new InMemoryRepository&lt;Customer&gt;(_customers);
+    public string Commit() =&gt; $&quot;Committed {_orders.Count + _customers.Count} changes in one transaction&quot;;  // EF: SaveChanges()
+}</code></pre>
+<p><b>80% reads / 20% writes:</b> split read and write paths (CQRS-lite): reads via lightweight query services (Dapper or EF <code>AsNoTracking</code>
+projections, maybe a read replica + cache); writes via repositories/UoW with validation and transactions.</p>
+</section>
+
+<section class="topic" data-title="Options pattern">
+<h2>Options pattern</h2>
+<p><code>IOptions&lt;T&gt;</code> binds a configuration section to a strongly-typed class:
+<code>builder.Services.Configure&lt;SmtpSettings&gt;(builder.Configuration.GetSection(&quot;Smtp&quot;));</code></p>
+<ul>
+<li><code>IOptions&lt;T&gt;</code> — singleton, read once at startup.</li>
+<li><code>IOptionsSnapshot&lt;T&gt;</code> — scoped, re-reads per request (picks up reloaded config).</li>
+<li><code>IOptionsMonitor&lt;T&gt;</code> — singleton with <code>CurrentValue</code> + <code>OnChange</code> callback, usable from singletons.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Caching patterns (asked: &quot;what are the different caching design patterns?&quot;)">
+<h2>Caching patterns (asked: &quot;what are the different caching design patterns?&quot;)</h2>
+<table>
+<tr><th>Pattern</th><th>How it works</th></tr>
+<tr><td><b>Cache-aside (lazy loading)</b></td><td>App checks cache → on miss reads DB and puts it in cache. Most common (<code>IMemoryCache.GetOrCreateAsync</code>, Redis).</td></tr>
+<tr><td><b>Read-through</b></td><td>Cache library itself loads from the DB on a miss.</td></tr>
+<tr><td><b>Write-through</b></td><td>Write goes to cache and DB synchronously — cache always fresh, slower writes.</td></tr>
+<tr><td><b>Write-behind (write-back)</b></td><td>Write to cache, DB updated asynchronously — fast, risk of loss.</td></tr>
+<tr><td><b>Refresh-ahead</b></td><td>Refresh hot keys before they expire.</td></tr>
+</table>
+<p>Invalidation strategies: TTL (absolute/sliding expiration), explicit eviction on update, versioned keys, pub/sub invalidation across nodes.</p>
+</section>
+
+<div class="footer-nav"><a href="04-solid-principles.html">&larr; SOLID and Other Design Principles</a><a href="06-architecture-microservices.html">Next: Architecture, Microservices and Distributed-System Patterns &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Design and Scenario Questions - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="05-07-system-design-scenarios">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Problem Solving and Design home</a>
+  <h1>&#128506;&#65039; System Design and Scenario Questions</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128506;&#65039; System Design and Scenario Questions</h1>
+  <p>Problem Solving and Design: page 7 of 7. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">12 topics</span><span class="chip">1 code samples</span></div>
+</div>
+<div class="intro">
+<p><b>Framework to answer any design question (say these steps out loud):</b></p>
+<ol>
+<li><b>Clarify requirements</b> — functional (what it does) and non-functional (users, requests/sec, data size, latency, availability, security).</li>
+<li><b>Estimate</b> — rough numbers drive the design (e.g. 100M URLs × 500 bytes ≈ 50 GB).</li>
+<li><b>API design</b> — main endpoints and payloads.</li>
+<li><b>Data model</b> — entities, SQL vs NoSQL, indexes, partition keys.</li>
+<li><b>High-level components</b> — client → gateway → services → DB/cache/queue/storage; draw it.</li>
+<li><b>Deep dive</b> on the hard part (scaling, consistency, failure handling).</li>
+<li><b>Trade-offs, monitoring, security</b> — and what you'd do with more time.</li>
+</ol>
+<p>The client in several rounds &quot;kept looking for gaps until fully satisfied&quot; — so cover <b>failure scenarios</b>: what if the DB is down,
+the message is processed twice, the file is half-uploaded, the third-party API times out?</p>
+</div>
+
+<section class="topic" data-title="URL shortener (TinyURL)">
+<h2>URL shortener (TinyURL)</h2>
+<ul>
+<li><b>Requirements</b>: create short URL for a long URL, redirect quickly, optional expiry/custom alias, analytics. Read-heavy (≈100 reads : 1 write).</li>
+<li><b>API</b>: <code>POST /urls {longUrl, expiresAt?}</code> → <code>201 {shortUrl}</code>; <code>GET /{code}</code> → <code>301/302 Location: longUrl</code> (302 if you need click analytics on every hit, 301 lets browsers cache).</li>
+<li><b>Key generation</b>: base62 (<code>[0-9a-zA-Z]</code>) of a unique ID → 7 chars = 62⁷ ≈ 3.5 trillion codes. Unique IDs from a DB sequence,
+a range allocator (each server leases a block of 10,000 IDs), or Snowflake IDs. Avoid &quot;hash + check collision&quot; at scale.</li>
+<li><b>Storage</b>: key-value lookup by code → Cosmos DB/DynamoDB/Redis or a SQL table with a clustered PK on <code>Code</code>.</li>
+<li><b>Scale reads</b>: Redis cache in front (cache-aside), CDN/edge for hot links; stateless redirect service behind a load balancer.</li>
+<li><b>Analytics</b>: publish click events to a queue/Event Hub → aggregate asynchronously (never slow the redirect).</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">Console.WriteLine(Base62.Encode(125));          // 21
+Console.WriteLine(Base62.Encode(3_521_614_606_207)); // ZZZZZZZ  (largest 7-char code = 62^7 - 1)
+Console.WriteLine(Base62.Decode(&quot;ZZZZZZZ&quot;));    // 3521614606207
+
+static class Base62
+{
+    const string Chars = &quot;0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ&quot;;
+    public static string Encode(long id)
+    {
+        if (id == 0) return &quot;0&quot;;
+        var sb = new System.Text.StringBuilder();
+        while (id &gt; 0) { sb.Insert(0, Chars[(int)(id % 62)]); id /= 62; }
+        return sb.ToString();
+    }
+    public static long Decode(string code) =&gt; code.Aggregate(0L, (acc, c) =&gt; acc * 62 + Chars.IndexOf(c));
+}</code></pre>
+</section>
+
+<section class="topic" data-title="Bike rental system">
+<h2>Bike rental system</h2>
+<ul>
+<li><b>Entities</b>: User, Station (location, capacity), Bike (status: Available/Rented/Maintenance, StationId), Rental (UserId, BikeId,
+StartStation, EndStation, StartTime, EndTime, Amount), Payment, PricingPlan.</li>
+<li><b>Flows</b>: find bikes near me (geo query — SQL <code>geography</code> + spatial index, or Cosmos/Redis GEO), reserve/unlock (must be atomic —
+<code>UPDATE Bikes SET Status='Rented' WHERE Id=@id AND Status='Available'</code> and check rows affected = optimistic concurrency), end ride → compute price (Strategy for pricing plans) → payment.</li>
+<li><b>Real-time</b>: bike IoT telemetry → IoT Hub/Event Hub → stream processing; SignalR to push availability to apps.</li>
+<li><b>NFRs</b>: no double booking (concurrency control), payment idempotency, offline locks, peak-hour scaling.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Upload and process very large files (1 GB, 2 GB, 5 GB, 10 GB)">
+<h2>Upload and process very large files (1 GB, 2 GB, 5 GB, 10 GB)</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;upload a 2GB/5GB file in .NET Core&quot;, &quot;send a 10 GB file from one location to another&quot;, &quot;process a 1 GB file using Azure services&quot;,
+&quot;handle large files for users consuming&quot;, &quot;how to stream a large file in a REST API&quot;.</i></div>
+<ul>
+<li><b>Don't buffer in memory or pass through your API</b>: issue a short-lived <b>SAS URL</b> and let the client upload <b>directly to Blob Storage</b>
+in blocks (Azure SDK uploads in parallel chunks, resumable). Your API only stores metadata.</li>
+<li>If it must go through the API: <b>stream</b> (<code>Request.BodyReader</code> / <code>MultipartReader</code>), disable buffering, raise limits
+(<code>[RequestSizeLimit]</code>, <code>KestrelServerOptions.Limits.MaxRequestBodySize</code>, <code>FormOptions.MultipartBodyLengthLimit</code>; IIS <code>maxAllowedContentLength</code>),
+write chunks straight to storage.</li>
+<li><b>Chunked/resumable upload</b>: client splits into e.g. 8 MB chunks with index + checksum; server commits the block list at the end; retry only failed chunks.</li>
+<li><b>Processing</b>: Blob-created event (Event Grid) → queue → Azure Function / container job processes the file <b>as a stream, line by line</b>
+(never <code>ReadAllText</code>), in batches (e.g. 1,000 rows → <code>SqlBulkCopy</code>). For huge jobs use Durable Functions fan-out/fan-in or Azure Batch / Data Factory.</li>
+<li><b>Response codes</b>: <code>201 Created</code> (+ Location) when stored, <code>202 Accepted</code> when processing continues asynchronously, <code>413 Payload Too Large</code>,
+<code>415 Unsupported Media Type</code>, <code>500</code> only for unexpected errors.</li>
+<li><b>Transfer between locations</b>: AzCopy / Data Factory copy activity / server-side copy (<code>StartCopyFromUri</code>) — not through your app.</li>
+<li>Validate type/size, virus-scan, check integrity (MD5/SHA-256), and keep the file private (SAS with expiry, managed identity).</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Import lead-contacts from a CSV every morning (marketing admin → loan officers)">
+<h2>Import lead-contacts from a CSV every morning (marketing admin → loan officers)</h2>
+<p><i>Requirements from one company: admin imports a CSV that arrives every morning; contacts are assigned by employee id to loan officers;
+each loan officer sees only their own contacts and can take notes/change status.</i></p>
+<ul>
+<li><b>Ingestion</b>: file lands in Blob (SFTP-enabled storage or upload UI) → Event Grid/timer → <b>Function</b> parses with a streaming CSV
+reader (CsvHelper), validates each row (FluentValidation), collects bad rows into an error report, bulk-inserts good rows into a staging
+table, then a set-based <code>MERGE</code> into <code>LeadContacts</code> (upsert by email/phone to avoid duplicates). Idempotent: record the file hash so re-runs don't double-import.</li>
+<li><b>Assignment</b>: rule table (employeeId → loanOfficerId); assignment done in SQL set-based update, or round-robin if unassigned.</li>
+<li><b>Authorisation</b>: JWT with role claims; <b>row-level filtering</b> — every query filters <code>WHERE LoanOfficerId = @currentUserId</code>
+(EF Core global query filter or SQL Server Row-Level Security); admins see all.</li>
+<li><b>Notes/status</b>: <code>LeadNotes</code> table (LeadId, Note, CreatedBy, CreatedAt), status enum with history for audit.</li>
+<li><b>Notify</b> officers (email/Teams) after import; dashboard of import results.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Show millions of records on a grid / page is slow">
+<h2>Show millions of records on a grid / page is slow</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;millions of rows in DB and you want to show them on a grid&quot;, &quot;load 10000 records into UI&quot;, &quot;millions of records displayed and
+page performance is slow — steps as a full-stack developer&quot;, &quot;how would you handle millions of records coming from the DB?&quot;</i></div>
+<ul>
+<li><b>Never send everything</b>: server-side <b>pagination</b> (OFFSET/FETCH or keyset), filtering, sorting in SQL with proper <b>indexes</b>.</li>
+<li><b>Return only needed columns</b> (projection/DTO), <code>AsNoTracking</code>, compression (gzip/Brotli), caching of reference data.</li>
+<li><b>UI</b>: virtualised grid/infinite scroll (react-window, AG Grid server-side row model), debounce filters, show skeletons.</li>
+<li><b>Exports</b> of millions of rows: generate asynchronously in a background job, stream to a file in Blob, email/notify a download link (SAS).</li>
+<li><b>Streaming</b> from API: <code>IAsyncEnumerable&lt;T&gt;</code> to avoid holding everything in memory.</li>
+<li>Measure first: browser dev tools (network/payload size), App Insights dependency timings, SQL execution plan.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Rate limiting / &quot;handle only 1500 of 10,000 requests&quot; / sudden traffic spikes">
+<h2>Rate limiting / &quot;handle only 1500 of 10,000 requests&quot; / sudden traffic spikes</h2>
+<ul>
+<li><b>Rate limiter</b> at the gateway (APIM <code>rate-limit-by-key</code>) and in ASP.NET Core (<code>builder.Services.AddRateLimiter</code> — fixed window,
+sliding window, token bucket, concurrency limiters), returning <b>429 Too Many Requests</b> + <code>Retry-After</code>.</li>
+<li><b>Queue-based load levelling</b>: accept requests into a queue (202 Accepted) and process at the rate the backend can handle; scale
+consumers with the queue length (KEDA / Functions scale controller).</li>
+<li><b>Throttling</b> protects both security (brute force, DoS) and performance (fair use).</li>
+<li><b>Seasonal peaks</b>: autoscale rules (CPU/queue length/schedule-based scale-out before the sale), cache aggressively, pre-warm instances.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Long-running work and progress updates">
+<h2>Long-running work and progress updates</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;process takes 30 minutes — your approach?&quot;, &quot;long-running external APIs, update the user with progress&quot;,
+&quot;user starts a long process and moves to another page&quot;, &quot;notify users when report download is complete&quot;.</i></div>
+<ul>
+<li>Return <b>202 Accepted</b> with a <code>Location: /jobs/{id}</code> status URL immediately; do the work in a background worker
+(<code>BackgroundService</code> + <code>Channel</code>, Hangfire, Azure Function / Durable Function, container job) via a queue.</li>
+<li>Client polls the status endpoint, or receives push updates via <b>SignalR</b>/WebSockets, or an email/push notification with a link.</li>
+<li>Persist job state (Pending/Running/Completed/Failed + percent) so it survives restarts; make the job idempotent and resumable;
+support cancellation (<code>CancellationToken</code>).</li>
+<li>Durable Functions <b>async HTTP API pattern</b> gives you the status endpoint for free.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Records whose type maps to a file type → write to file, then mark processed">
+<h2>Records whose type maps to a file type → write to file, then mark processed</h2>
+<p><i>(Client round, &quot;keep finding loopholes&quot; style.)</i> Design:</p>
+<ul>
+<li>A <b>scheduler/worker</b> pulls unprocessed records in <b>batches</b> (<code>TOP (500) ... WITH (UPDLOCK, READPAST)</code> or a status column
+<code>Pending → InProgress</code> claimed atomically) so multiple workers don't take the same rows.</li>
+<li><b>Strategy per file type</b> (<code>IFileWriter</code> for CSV/JSON/XML/PDF) chosen by a factory — new types don't change the worker (OCP).</li>
+<li>Write to a <b>temp file then rename/commit</b> (atomic), then update status to <code>Processed</code> in the same unit of work as recording the
+output file path; if the write succeeds but the DB update fails, the retry must be <b>idempotent</b> (deterministic file name, overwrite or check existence).</li>
+<li>Failures: retry with backoff, after N attempts mark <code>Failed</code> + reason (poison/dead-letter), alert. Logging with record id.</li>
+<li>Scale: partition by type or id range; queue-based fan-out for high volume. Observability: counts per status on a dashboard.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Extract data from many uploaded documents (e.g. resumes)">
+<h2>Extract data from many uploaded documents (e.g. resumes)</h2>
+<p>Upload to Blob → event → queue → worker calls <b>Azure AI Document Intelligence</b> (prebuilt/custom models) or an <b>LLM with structured
+output</b> (JSON schema: name, address, experience, skills) → validate → store in SQL/Cosmos + search index (Azure AI Search) → notify.
+Parallelise per document, retry transient failures, keep the original file, human review for low-confidence fields, mask PII in logs.</p>
+</section>
+
+<section class="topic" data-title="E-commerce: product, inventory, payment services; caching/session across many servers">
+<h2>E-commerce: product, inventory, payment services; caching/session across many servers</h2>
+<ul>
+<li>Services: Catalog (read-heavy, cache + search index), Inventory (strong consistency for stock reservation), Orders, Payment
+(idempotent, provider adapters), Notification. Saga for checkout: reserve stock → charge payment → confirm order; compensate on failure.</li>
+<li><b>State across nodes</b> (asked: &quot;multiple servers — how to handle caching/session?&quot;): keep servers <b>stateless</b>; store session/cart in a
+<b>distributed cache</b> (Redis via <code>IDistributedCache</code>) or the DB; JWT for identity; <b>sticky sessions</b> (session affinity / ARR affinity)
+only as a last resort — it hurts load balancing and failover. Alternatives to Redis: SQL Server distributed cache, NCache, Memcached, cookies (small, signed data).</li>
+<li>Cache-aside for catalog with TTL + invalidation events on price change; CDN for images.</li>
+<li><i>&quot;What performance issue do we fetch if we use cache, session or Redis?&quot;</i> — stale data, cache stampede (many misses at once → lock or
+<code>GetOrCreate</code> with a semaphore / <code>HybridCache</code> in .NET 9), large session objects increase latency, network hop to Redis, memory
+pressure/eviction, serialisation cost, Redis as a single point of failure if not clustered.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Database design exercises">
+<h2>Database design exercises</h2>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;Author and Books tables&quot;, &quot;design DB for teacher, student, courses&quot;, &quot;schema for many-to-many&quot;, &quot;Student/Department/Subject report&quot;.</i>
+Full SQL with keys is in <a href="../04-SQL/04-database-design-nosql.html">04-SQL/04-database-design-nosql.md</a>. Short version:</div>
+<ul>
+<li>One-to-many: <code>Books.AuthorId → Authors.Id</code> (FK on the &quot;many&quot; side).</li>
+<li>Many-to-many: a <b>junction table</b> <code>Enrollments(StudentId, CourseId, PRIMARY KEY(StudentId, CourseId))</code> with FKs to both sides.</li>
+<li>One-to-one: FK that is also unique/PK on the dependent table.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Misc scenario one-liners">
+<h2>Misc scenario one-liners</h2>
+<table>
+<tr><th>Scenario</th><th>Answer</th></tr>
+<tr><td>Change domain from <code>xxx.com</code> to <code>y.x.com</code></td><td>DNS: add a CNAME/A record for the subdomain, bind the custom domain + TLS certificate on App Service/Front Door, 301-redirect the old host.</td></tr>
+<tr><td>Two systems: legacy expects XML, new expects JSON, one API</td><td>Content negotiation: client sends <code>Accept: application/xml</code> or <code>application/json</code>; add <code>AddXmlSerializerFormatters()</code>.</td></tr>
+<tr><td>API depends on another team's API that is down/not ready</td><td>Agree on the contract (OpenAPI), mock it (WireMock.Net, Postman mock server, a fake <code>IClient</code> implementation), feature flag, circuit breaker + fallback in prod.</td></tr>
+<tr><td>A user deleted from the backend while still logged in</td><td>Short-lived access tokens + refresh tokens that are revoked; check a &quot;user active/security stamp&quot; on refresh; for immediate effect keep a token deny-list or validate against the user store on sensitive operations.</td></tr>
+<tr><td>Secrets in code</td><td>Never; use Key Vault + managed identity, user-secrets locally, pipeline secret variables.</td></tr>
+<tr><td>Account balance low — exception or validation?</td><td>Validation/result object — it's an expected business outcome, not exceptional. Exceptions are for unexpected failures.</td></tr>
+<tr><td>Simultaneous withdrawals from the same account</td><td>Single atomic <code>UPDATE ... SET Balance = Balance - @amt WHERE Id=@id AND Balance &gt;= @amt</code> and check rows affected; or optimistic concurrency (rowversion); or <code>SERIALIZABLE</code>/<code>UPDLOCK</code> in a transaction.</td></tr>
+<tr><td>Update API while a delete API runs on the same record</td><td>Optimistic concurrency with a <code>rowversion</code>/ETag: <code>If-Match</code> header → 412 Precondition Failed if changed; PUT on a deleted record → 404 (or 409).</td></tr>
+</table>
+</section>
+
+<div class="footer-nav"><a href="06-architecture-microservices.html">&larr; Architecture, Microservices and Distributed-System Patterns</a><a href="../index.html">All sections &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

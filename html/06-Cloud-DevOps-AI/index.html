@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud, DevOps and AI - Study Home</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<div class="topbar"><a href="../index.html">&larr; All sections</a><button class="done-btn" onclick="toggleTheme()">&#127769; Light/Dark</button></div>
+<div class="hero">
+  <h1>&#9729;&#65039; Cloud, DevOps and AI</h1>
+  <p>Interactive study guide for section 6. Each page has stories, diagrams, 30-second answers and click-to-reveal quizzes. Mark topics done as you go and track your progress here.</p>
+</div>
+<div class="pages">
+  <a class="card" href="01-azure-services.html" data-page="06-azure"><span class="emoji">&#9729;&#65039;</span><h4>01 Azure Services</h4>Compute, Functions, messaging, storage, Key Vault, APIM, networking, monitoring, migration, design.<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="02-aws-services.html" data-page="06-aws"><span class="emoji">&#128230;</span><h4>02 AWS Services</h4>Translation table, Lambda, S3, SQS/SNS, IAM, CloudWatch, CDK.<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="03-docker-kubernetes.html" data-page="06-docker-k8s"><span class="emoji">&#128051;</span><h4>03 Docker and Kubernetes</h4>Images, Dockerfile, pods, probes, Helm, scaling.<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="04-cicd-git-devops.html" data-page="06-cicd"><span class="emoji">&#128295;</span><h4>04 CI/CD, Git, DevOps</h4>Pipelines, Sonar, Git, deployment strategies, IaC, release management.<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="05-messaging-brokers.html" data-page="06-brokers"><span class="emoji">&#128236;</span><h4>05 Messaging Brokers</h4>Broker concepts, RabbitMQ, Kafka, comparison.<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+  <a class="card" href="06-ai-genai-tools.html" data-page="06-ai"><span class="emoji">&#129302;</span><h4>06 AI, GenAI and Tools</h4>LLM, RAG, agents, AI in .NET, prompting.<div class="progress"><i></i></div><small class="pl">Not started</small></a>
+</div>
+</main>
+<script src="../assets/app.js"></script>
+<script>
+document.querySelectorAll('.pages a[data-page]').forEach(function (a) {
+  var p = JSON.parse(localStorage.getItem('prog:' + a.dataset.page) || 'null');
+  if (!p) return;
+  var pct = Math.round(p.done / p.total * 100);
+  a.querySelector('.progress > i').style.width = pct + '%';
+  a.querySelector('.pl').textContent = p.done + ' / ' + p.total + ' topics done';
+});
+</script>
+</body>
+</html>

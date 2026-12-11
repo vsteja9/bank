@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collections and LINQ Concepts - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-03-collections-linq">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#128218; Collections and LINQ Concepts</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128218; Collections and LINQ Concepts</h1>
+  <p>.NET and C#: page 3 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">6 topics</span><span class="chip">5 code samples</span><span class="chip">2 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>LINQ <i>coding</i> problems are in <a href="../05-ProblemSolving-Design/03-coding-linq.html">../05-ProblemSolving-Design/03-coding-linq.md</a>.
+This file covers the theory questions.</p>
+</div>
+
+<section class="topic" data-title="Collection types and when to use them">
+<h2>Collection types and when to use them</h2>
+<table>
+<tr><th>Collection</th><th>Ordered</th><th>Duplicates</th><th>Lookup</th><th>Notes / when</th></tr>
+<tr><td><code>T[]</code> array</td><td>Yes</td><td>Yes</td><td>Index O(1)</td><td>Fixed size, fastest, contiguous memory</td></tr>
+<tr><td><code>List&lt;T&gt;</code></td><td>Yes</td><td>Yes</td><td>Index O(1), <code>Contains</code> O(n)</td><td>Default choice; dynamic array that doubles capacity</td></tr>
+<tr><td><code>LinkedList&lt;T&gt;</code></td><td>Yes</td><td>Yes</td><td>O(n)</td><td>O(1) insert/remove at a known node; rarely needed</td></tr>
+<tr><td><code>Dictionary&lt;K,V&gt;</code></td><td>No guarantee</td><td>Unique keys</td><td>O(1) avg by key</td><td>Key→value lookups</td></tr>
+<tr><td><code>SortedDictionary&lt;K,V&gt;</code></td><td>By key</td><td>Unique keys</td><td>O(log n)</td><td>Red-black tree; sorted iteration</td></tr>
+<tr><td><code>HashSet&lt;T&gt;</code></td><td>No</td><td><b>No</b></td><td>O(1) avg</td><td>Uniqueness, set operations</td></tr>
+<tr><td><code>SortedSet&lt;T&gt;</code></td><td>Sorted</td><td>No</td><td>O(log n)</td><td></td></tr>
+<tr><td><code>Queue&lt;T&gt;</code> / <code>Stack&lt;T&gt;</code></td><td>FIFO / LIFO</td><td>Yes</td><td>Ends O(1)</td><td>Processing order, undo, DFS/BFS</td></tr>
+<tr><td><code>PriorityQueue&lt;T,P&gt;</code></td><td>By priority</td><td>Yes</td><td>Dequeue min O(log n)</td><td>Scheduling, top-K, Dijkstra (.NET 6+)</td></tr>
+<tr><td><code>ConcurrentDictionary</code>, <code>ConcurrentQueue</code>, <code>ConcurrentBag</code>, <code>BlockingCollection</code>, <code>Channel&lt;T&gt;</code></td><td>—</td><td>—</td><td>—</td><td>Thread-safe collections</td></tr>
+<tr><td><code>ImmutableList&lt;T&gt;</code>, <code>ImmutableDictionary</code>, <code>FrozenDictionary</code> (.NET 8)</td><td>—</td><td>—</td><td>—</td><td>Thread-safe by immutability; Frozen = read-optimised after creation</td></tr>
+<tr><td><code>ArrayList</code>, <code>Hashtable</code></td><td>—</td><td>—</td><td>—</td><td><b>Legacy non-generic</b> (store <code>object</code>, boxing, casts) — don't use</td></tr>
+</table>
+<div class="qa"><div class="q">&quot;How will you decide which collection to store a large dataset?&quot;</div><div class="a">Access pattern decides: lookups by key → Dictionary; uniqueness →
+HashSet; ordered iteration/index → List; FIFO processing → Queue/Channel; huge data → don't load it all — stream/page it.</div></div>
+<p><b>Non-generic vs generic collections:</b> <code>ArrayList</code>/<code>Hashtable</code> (System.Collections) store <code>object</code> → boxing, casts, runtime errors.
+<code>List&lt;T&gt;</code>/<code>Dictionary&lt;K,V&gt;</code> (System.Collections.Generic) are type-safe and faster. Use non-generic only for legacy interop.</p>
+<p><b>Dictionary vs Hashtable:</b> Dictionary is generic (type-safe, no boxing), throws <code>KeyNotFoundException</code> for missing keys with the
+indexer; Hashtable is non-generic, returns <code>null</code> for a missing key, and is thread-safe for multiple readers + one writer. Prefer Dictionary
+(or ConcurrentDictionary for concurrency). <i>&quot;Which collection is fastest?&quot;</i> — for key lookup Dictionary/HashSet (O(1)); for index access array/List.</p>
+<p><b>How <code>List&lt;T&gt;</code> grows</b> (asked: &quot;how does List work internally&quot;): backed by an array; when <code>Count == Capacity</code> it allocates a new array of
+<b>double</b> the size and copies — so <code>Add</code> is amortised O(1). Set <code>Capacity</code> up front if you know the size.</p>
+<p><b>How <code>Dictionary</code> works internally:</b> an array of buckets + an array of entries. <code>key.GetHashCode()</code> → bucket index (mod size); collisions
+are chained inside the entries array; <code>Equals</code> confirms the key. When it fills up it resizes to a larger prime and <b>rehashes</b> everything.
+Lookups O(1) average, O(n) worst (all keys collide — bad <code>GetHashCode</code>). It is <b>not</b> implemented with a linked list of nodes like Java's,
+but chaining via <code>next</code> indices in the entries array.</p>
+<p><b>HashSet internals</b>: same hashing as Dictionary but stores only keys.</p>
+<div class="qa"><div class="q">ConcurrentDictionary vs Dictionary — why not use ConcurrentDictionary everywhere?</div><div class="a">It costs more memory and is slower in single-threaded
+code (fine-grained locks, <code>Count</code> locks all buckets), and its <code>GetOrAdd(key, factory)</code> may run the factory more than once under contention.
+Use it only when multiple threads write.</div></div>
+</section>
+
+<section class="topic" data-title="IEnumerable vs ICollection vs IList vs IQueryable (asked in nearly every round)">
+<h2><code>IEnumerable</code> vs <code>ICollection</code> vs <code>IList</code> vs <code>IQueryable</code> (asked in nearly every round)</h2>
+<pre data-lang="output"><code>IEnumerable&lt;T&gt;            -&gt; iterate forward only (foreach), LINQ to Objects, deferred
+   └ ICollection&lt;T&gt;       -&gt; + Count, Add, Remove, Contains, Clear
+        └ IList&lt;T&gt;        -&gt; + index access [i], Insert, RemoveAt, IndexOf
+IQueryable&lt;T&gt; : IEnumerable&lt;T&gt; -&gt; + Expression tree + Provider (EF Core translates to SQL)</code></pre>
+<p><i>&quot;Can we access items by index in List, ICollection, IEnumerable?&quot;</i> — <code>List</code>/<code>IList</code>: yes; <code>ICollection</code>/<code>IEnumerable</code>: no indexer
+(<code>ElementAt(i)</code> works but walks the sequence). <i>&quot;Issue in passing IEnumerable to a function?&quot;</i> — it may be enumerated <b>multiple times</b>,
+re-running the query (DB round trips) each time; materialise once with <code>ToList()</code> if you need it several times. <i>&quot;List vs IList&quot;</i> — accept
+the interface in signatures (<code>IReadOnlyList&lt;T&gt;</code> when callers shouldn't modify), return concrete or read-only types.</p>
+<h3>IEnumerable vs IQueryable</h3>
+<table>
+<tr><th></th><th><code>IEnumerable&lt;T&gt;</code></th><th><code>IQueryable&lt;T&gt;</code></th></tr>
+<tr><td>Namespace</td><td><code>System.Collections.Generic</code></td><td><code>System.Linq</code></td></tr>
+<tr><td>Where the query runs</td><td><b>In memory</b> (LINQ to Objects)</td><td><b>At the data source</b> — the provider translates the expression tree to SQL</td></tr>
+<tr><td>Lambdas are</td><td>Compiled delegates <code>Func&lt;T,bool&gt;</code></td><td>Expression trees <code>Expression&lt;Func&lt;T,bool&gt;&gt;</code></td></tr>
+<tr><td>Filtering a DB table</td><td>Loads rows then filters in C#</td><td><code>WHERE</code> in SQL, only matching rows return</td></tr>
+<tr><td>Use</td><td>In-memory collections, after data is loaded</td><td>Building queries against EF Core / remote sources</td></tr>
+</table>
+<pre data-lang="csharp"><code class="language-csharp">// no-run (EF Core)
+IQueryable&lt;Order&gt; q = db.Orders.Where(o =&gt; o.Total &gt; 100);        // nothing executed yet
+var top = q.OrderByDescending(o =&gt; o.Total).Take(10).ToList();     // ONE SQL: SELECT TOP(10) ... WHERE Total &gt; 100 ORDER BY ...
+
+IEnumerable&lt;Order&gt; e = db.Orders;                                  // treated as IEnumerable
+var bad = e.Where(o =&gt; o.Total &gt; 100).ToList();                     // SELECT * FROM Orders, then filters in memory!</code></pre>
+<p><b>Convert IQueryable → IEnumerable:</b> <code>AsEnumerable()</code> (rest of the query runs in memory). IEnumerable → IQueryable: <code>AsQueryable()</code>.
+<b>IAsyncEnumerable&lt;T&gt;</b>: async streaming of items (<code>await foreach</code>); EF Core <code>AsAsyncEnumerable()</code>, streaming API responses. Real example:
+stream 1M rows to a CSV export without loading them all.</p>
+</section>
+
+<section class="topic" data-title="Deferred vs immediate execution">
+<h2>Deferred vs immediate execution</h2>
+<ul>
+<li><b>Deferred</b>: <code>Where</code>, <code>Select</code>, <code>OrderBy</code>, <code>Skip</code>, <code>Take</code>, <code>GroupBy</code>… build a query; it runs when enumerated, and <b>re-runs every time</b>.</li>
+<li><b>Immediate</b>: <code>ToList</code>, <code>ToArray</code>, <code>ToDictionary</code>, <code>Count</code>, <code>Sum</code>, <code>First</code>, <code>Single</code>, <code>Any</code>, <code>Max</code>… execute now.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">var numbers = new List&lt;int&gt; { 1, 2, 3 };
+var query = numbers.Where(n =&gt; n &gt; 1);        // deferred
+numbers.Add(4);
+Console.WriteLine(string.Join(&quot;,&quot;, query));   // 2,3,4  &lt;- sees the item added AFTER the query was defined
+
+var snapshot = numbers.Where(n =&gt; n &gt; 1).ToList();   // immediate
+numbers.Add(5);
+Console.WriteLine(string.Join(&quot;,&quot;, snapshot)); // 2,3,4
+
+// Classic trick question: side effects inside Select run only when enumerated
+int count = 0;
+var transformed = numbers.Select(n =&gt; { count++; return n * 2; });
+Console.WriteLine(count);                     // 0  - &quot;why is there no increment happening in Select?&quot;
+_ = transformed.ToList();
+Console.WriteLine(count);                     // 5
+_ = transformed.ToList();
+Console.WriteLine(count);                     // 10 - enumerated twice, executed twice</code></pre>
+</section>
+
+<section class="topic" data-title="First vs FirstOrDefault vs Single vs SingleOrDefault">
+<h2><code>First</code> vs <code>FirstOrDefault</code> vs <code>Single</code> vs <code>SingleOrDefault</code></h2>
+<table>
+<tr><th>Method</th><th>0 matches</th><th>1 match</th><th>2+ matches</th></tr>
+<tr><td><code>First()</code></td><td>throws <code>InvalidOperationException</code></td><td>returns it</td><td>returns the first</td></tr>
+<tr><td><code>FirstOrDefault()</code></td><td><code>default</code> (<code>null</code>/0)</td><td>returns it</td><td>returns the first</td></tr>
+<tr><td><code>Single()</code></td><td>throws</td><td>returns it</td><td><b>throws</b></td></tr>
+<tr><td><code>SingleOrDefault()</code></td><td><code>default</code></td><td>returns it</td><td><b>throws</b></td></tr>
+</table>
+<p><i>&quot;Why use Single if both return one row?&quot;</i> — <code>Single</code> <b>asserts uniqueness</b> (e.g. lookup by a unique email); a duplicate is a data bug you
+want to see. Cost: in SQL, <code>First</code> → <code>TOP(1)</code>, <code>Single</code> → <code>TOP(2)</code> (it must check for a second row). <code>Find(id)</code> in EF Core checks the
+change tracker first (no DB hit if already tracked) — see <a href="../03-ORM/01-entity-framework-core.html">../03-ORM/01-entity-framework-core.md</a>.
+<i>&quot;What is the type if the condition is not matched in <code>FirstOrDefault(e =&gt; e.Id == 100)</code>?&quot;</i> — the result is <code>null</code> (for a class);
+the declared type stays <code>Employee</code> (<code>Employee?</code>). .NET 6+ allows a custom default: <code>FirstOrDefault(predicate, defaultValue)</code>.</p>
+<pre data-lang="csharp"><code class="language-csharp">var list = new List&lt;int&gt; { 5, 7, 7 };
+Console.WriteLine(list.First(x =&gt; x == 7));                  // 7
+Console.WriteLine(list.FirstOrDefault(x =&gt; x == 9));         // 0
+try { list.Single(x =&gt; x == 7); } catch (InvalidOperationException e) { Console.WriteLine(e.Message); }  // Sequence contains more than one matching element
+try { list.First(x =&gt; x == 9); } catch (InvalidOperationException e) { Console.WriteLine(e.Message); }   // Sequence contains no matching element</code></pre>
+</section>
+
+<section class="topic" data-title="Other LINQ operators they ask about">
+<h2>Other LINQ operators they ask about</h2>
+<ul>
+<li><b><code>Count</code> property vs <code>Count()</code> method</b>: <code>List&lt;T&gt;.Count</code>/array <code>Length</code> are O(1) properties. <code>Count()</code> is a LINQ extension — O(1) when the
+source implements <code>ICollection&lt;T&gt;</code>, otherwise it enumerates everything (and for a DB query issues <code>SELECT COUNT(*)</code>). Use <code>Any()</code> to check existence, not <code>Count() &gt; 0</code>.</li>
+<li><b><code>Select</code> vs <code>SelectMany</code></b>: <code>Select</code> maps 1→1 (a list of lists stays nested); <code>SelectMany</code> flattens 1→many.</li>
+<li><b>Projection functions</b>: <code>Select</code>, <code>SelectMany</code> (shape the output, anonymous types/DTOs).</li>
+<li><b>Aggregation</b>: <code>Count</code>, <code>Sum</code>, <code>Min</code>, <code>Max</code>, <code>Average</code>, <code>Aggregate</code>, <code>MinBy</code>/<code>MaxBy</code> (.NET 6).</li>
+<li><b>Set</b>: <code>Distinct</code>, <code>DistinctBy</code>, <code>Union</code>, <code>Intersect</code>, <code>Except</code>.</li>
+<li><b>Partitioning</b>: <code>Skip</code>, <code>Take</code>, <code>SkipWhile</code>, <code>TakeWhile</code>, <code>Chunk</code> (.NET 6).</li>
+<li><b>Null handling in LINQ</b> (asked as &quot;coalesce method in LINQ&quot;): <code>x.Name ?? &quot;N/A&quot;</code>, <code>DefaultIfEmpty()</code> for outer joins, <code>OfType&lt;T&gt;()</code> to drop nulls/other types, <code>Where(x =&gt; x != null)</code>.</li>
+<li><b>Delete/select from a collection with multiple IDs</b>: <code>var ids = new HashSet&lt;int&gt;{1,5,9}; list.RemoveAll(x =&gt; ids.Contains(x.Id)); var picked = list.Where(x =&gt; ids.Contains(x.Id));</code> (HashSet → O(1) per check; in EF Core <code>ids.Contains(e.Id)</code> becomes <code>WHERE Id IN (...)</code>).</li>
+<li><b>Query syntax vs method syntax / lambda expression vs query expression</b>: same result; query syntax compiles to method calls. For
+<code>IQueryable</code> the lambdas become <b>expression trees</b> (data describing the code) so providers can translate them; for <code>IEnumerable</code> they're compiled delegates.</li>
+<li><b>How LINQ works with different data sources</b>: the <code>IQueryable</code> provider pattern — LINQ to Objects, LINQ to SQL/EF, LINQ to XML, Cosmos, MongoDB providers translate the same operators.</li>
+<li><b>Optimising LINQ queries</b>: filter early, project only needed columns, avoid multiple enumeration, use <code>Any()</code> not <code>Count()&gt;0</code>, HashSet for
+lookups in loops instead of <code>List.Contains</code>, <code>AsNoTracking</code> for EF read queries, avoid client-side evaluation, check the generated SQL (<code>ToQueryString()</code>).</li>
+<li><b>LINQ query with multiple joins is slow — root cause?</b> Log/inspect the SQL (<code>ToQueryString</code>, EF logging, SQL Profiler/Query Store), look
+at the execution plan for scans/missing indexes, check for cartesian explosion (use <code>AsSplitQuery</code>), N+1, client evaluation, and over-fetching.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Thread-safe collections and other multithreading collection questions">
+<h2>Thread-safe collections and other multithreading collection questions</h2>
+<ul>
+<li><code>ConcurrentDictionary</code>, <code>ConcurrentQueue</code>, <code>ConcurrentStack</code>, <code>ConcurrentBag</code> — lock-free/fine-grained locking.</li>
+<li><code>BlockingCollection&lt;T&gt;</code> — producer/consumer with blocking <code>Take</code>; modern alternative: <code>System.Threading.Channels</code>.</li>
+<li><code>ImmutableList&lt;T&gt;</code> etc. — every &quot;modification&quot; returns a new collection; safe to share across threads.</li>
+<li>Plain <code>List&lt;T&gt;</code>/<code>Dictionary</code> are <b>not</b> thread-safe for concurrent writes — corrupt state or exceptions.</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">using System.Collections.Concurrent;
+
+var counts = new ConcurrentDictionary&lt;string, int&gt;();
+Parallel.ForEach(new[] { &quot;a&quot;, &quot;b&quot;, &quot;a&quot;, &quot;a&quot;, &quot;b&quot; }, word =&gt; counts.AddOrUpdate(word, 1, (_, c) =&gt; c + 1));
+Console.WriteLine($&quot;a={counts[&quot;a&quot;]} b={counts[&quot;b&quot;]}&quot;);   // a=3 b=2</code></pre>
+</section>
+
+<div class="footer-nav"><a href="02-oops.html">&larr; OOP in C#</a><a href="04-memory-gc-clr.html">Next: CLR, Compilation, Memory Management and Garbage Collection &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

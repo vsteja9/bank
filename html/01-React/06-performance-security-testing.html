@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Performance, Calling .NET APIs, Authentication, Security, Testing, Build Tools - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="01-06-performance-security-testing">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; React and Frontend home</a>
+  <h1>&#128737;&#65039; React Performance, Calling .NET APIs, Authentication, Security, Testing, Build Tools</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128737;&#65039; React Performance, Calling .NET APIs, Authentication, Security, Testing, Build Tools</h1>
+  <p>React and Frontend: page 6 of 7. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">9 topics</span><span class="chip">2 code samples</span><span class="chip">1 click-to-reveal Q&amp;A</span></div>
+</div>
+
+<section class="topic" data-title="Performance optimisation techniques (asked: &quot;slow React app — how to debug and fix?&quot;)">
+<h2>Performance optimisation techniques (asked: &quot;slow React app — how to debug and fix?&quot;)</h2>
+<p><b>Measure first:</b> React DevTools <b>Profiler</b> (which components render, how long, why), Chrome DevTools Performance/Lighthouse (LCP, INP, CLS,
+bundle size), Network tab (payload sizes, waterfalls), <code>why-did-you-render</code>.</p>
+<p><b>Fixes:</b></p>
+<ol>
+<li><b>Avoid unnecessary re-renders</b>: keep state as local as possible, split components, <code>React.memo</code>, <code>useCallback</code>/<code>useMemo</code> for props
+passed to memoised children, stable <code>key</code>s, avoid creating objects/functions inline for memoised children, split Contexts.</li>
+<li><b>Large lists</b> (10,000 records): <b>virtualisation/windowing</b> (<code>react-window</code>, <code>react-virtuoso</code>, TanStack Virtual) renders only visible rows;
+<b>server-side pagination</b> or infinite scroll; never put 10k rows in the DOM.</li>
+<li><b>Code splitting / lazy loading</b>: <code>React.lazy(() =&gt; import(&quot;./AdminPage&quot;))</code> + <code>&lt;Suspense fallback={&lt;Spinner/&gt;}&gt;</code>, route-based splitting.</li>
+<li><b>Bundle size</b>: tree-shaking, import only what you need (<code>lodash-es</code>/per-function imports), analyse with <code>vite-bundle-visualizer</code>/<code>webpack-bundle-analyzer</code>, remove moment.js-style heavy libs.</li>
+<li><b>Expensive work</b>: <code>useMemo</code>, Web Workers for CPU-heavy tasks, <code>useTransition</code>/<code>useDeferredValue</code> to keep typing responsive.</li>
+<li><b>Network</b>: debounce search inputs, cache with React Query, compress responses (gzip/Brotli), HTTP caching/CDN for assets, prefetch.</li>
+<li><b>Images</b>: lazy-load (<code>loading=&quot;lazy&quot;</code>), responsive sizes, modern formats (WebP/AVIF).</li>
+<li><b>SPA getting slower over time</b> → memory leaks: un-cleaned listeners/timers/subscriptions in effects, growing global caches; check with the DevTools Memory tab (heap snapshots).</li>
+</ol>
+<p><b>End-to-end performance (SQL → API → front end), asked as one question:</b> DB indexes/query tuning → API async + caching + pagination +
+compression → front-end lazy loading, virtualisation, memoisation, CDN. Measure each layer (App Insights for API/SQL, Lighthouse for UI).</p>
+</section>
+
+<section class="topic" data-title="Calling a .NET Core Web API from React">
+<h2>Calling a .NET Core Web API from React</h2>
+<pre data-lang="jsx"><code class="language-jsx">// no-run  (npm i axios)
+// src/api/client.js
+import axios from &quot;axios&quot;;
+
+export const api = axios.create({ baseURL: import.meta.env.VITE_API_URL });   // per-environment URL from .env
+
+api.interceptors.request.use(config =&gt; {                       // add the token to EVERY request
+  const token = getAccessToken();                              // from memory/auth library (MSAL, Auth0...)
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+api.interceptors.response.use(
+  res =&gt; res,
+  async error =&gt; {
+    if (error.response?.status === 401) {                      // expired token -&gt; refresh once, else go to login
+      const refreshed = await tryRefreshToken();
+      if (refreshed) return api(error.config);
+      window.location.assign(&quot;/login&quot;);
+    }
+    return Promise.reject(error);
+  });
+
+// usage in a component / hook
+const { data } = await api.get(&quot;/api/products&quot;, { params: { category: &quot;jewelery&quot;, page: 1 } });</code></pre>
+<p><b>fetch vs axios:</b> <code>fetch</code> is built in (no dependency) but doesn't throw on HTTP errors and has no interceptors; axios has interceptors,
+automatic JSON, timeouts, cancellation, better errors. <b>Coordinating with the back-end team on API integration</b> (asked): agree on the OpenAPI
+contract (generate a TypeScript client), error format (ProblemDetails), auth flow, CORS origins, pagination conventions, versioning, mock servers until the API is ready.</p>
+<div class="qa"><div class="q">&quot;How does API work in React?&quot;</div><div class="a">React itself has no HTTP layer — you call <code>fetch</code>/axios inside effects, event handlers, React Query, or
+framework loaders (Next.js/React Router), store the result in state and render it.</div></div>
+<p><b>Different types of authentication between UI and API:</b> OAuth2/OIDC with an identity provider (Entra ID via <b>MSAL React</b>, Auth0, Okta) using
+<b>Authorization Code + PKCE</b> → JWT access token in the <code>Authorization</code> header; or cookie-based auth with a <b>BFF</b>; API keys are not suitable
+for browser apps (they'd be exposed).</p>
+</section>
+
+<section class="topic" data-title="CORS from the front-end's point of view">
+<h2>CORS from the front-end's point of view</h2>
+<p>The browser blocks the React app (<code>https://app.contoso.com</code>) from reading responses of the API (<code>https://api.contoso.com</code>) unless the API returns
+<code>Access-Control-Allow-Origin</code>. Fix on the <b>server</b> (ASP.NET Core <code>AddCors</code> with the SPA's origin — see
+<a href="../02-DotNet/09-security-authentication.html">../02-DotNet/09-security-authentication.md</a>); in local development use the Vite dev-server proxy.
+You can't fix CORS from React code. Typical console error: <i>&quot;blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present&quot;</i>.</p>
+</section>
+
+<section class="topic" data-title="Front-end security">
+<h2>Front-end security</h2>
+<ul>
+<li><b>XSS</b>: React escapes values in JSX by default; avoid <code>dangerouslySetInnerHTML</code> (sanitise with DOMPurify if you must), validate URLs (<code>javascript:</code>),
+set a <b>Content-Security-Policy</b>.</li>
+<li><b>Token storage</b>: prefer HttpOnly secure cookies via a BFF or in-memory tokens; avoid long-lived tokens in localStorage.</li>
+<li><b>CSRF</b>: relevant when using cookies — SameSite cookies + anti-forgery tokens.</li>
+<li><b>Never put secrets in front-end code/env</b> (<code>VITE_*</code> variables are public in the bundle).</li>
+<li><b>Authorisation</b>: hide UI by role for UX, but the <b>API must enforce</b> permissions.</li>
+<li>Dependency scanning (<code>npm audit</code>, Dependabot), HTTPS only, avoid exposing stack traces/PII.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Testing React apps">
+<h2>Testing React apps</h2>
+<ul>
+<li><b>Jest</b> or <b>Vitest</b> (test runner, assertions, mocks) + <b>React Testing Library</b> (render components and interact like a user — query by role/label text, not implementation details).</li>
+<li><b>MSW (Mock Service Worker)</b> to mock API calls at the network level.</li>
+<li><b>E2E</b>: Playwright / Cypress.</li>
+</ul>
+<pre data-lang="jsx"><code class="language-jsx">// no-run  (Vitest/Jest + @testing-library/react + @testing-library/user-event)
+import { render, screen } from &quot;@testing-library/react&quot;;
+import userEvent from &quot;@testing-library/user-event&quot;;
+import Counter from &quot;./Counter&quot;;
+
+test(&quot;increments and decrements&quot;, async () =&gt; {
+  render(&lt;Counter /&gt;);
+  await userEvent.click(screen.getByRole(&quot;button&quot;, { name: &quot;+&quot; }));
+  await userEvent.click(screen.getByRole(&quot;button&quot;, { name: &quot;+&quot; }));
+  await userEvent.click(screen.getByRole(&quot;button&quot;, { name: &quot;-&quot; }));
+  expect(screen.getByText(&quot;1&quot;)).toBeInTheDocument();
+});</code></pre>
+<p><i>&quot;Data binding issue in the UI — how to debug?&quot;</i> React DevTools (inspect props/state), console/<code>debugger</code>, check that state is updated immutably,
+check the network response shape, check effect dependencies.</p>
+</section>
+
+<section class="topic" data-title="Build tools: Webpack, Babel, Vite, bundling, minification">
+<h2>Build tools: Webpack, Babel, Vite, bundling, minification</h2>
+<ul>
+<li><b>Bundling</b>: combining many modules into a few files the browser can load efficiently (with code splitting into chunks).</li>
+<li><b>Minification</b>: removing whitespace/comments and shortening names to shrink files; <b>tree-shaking</b> removes unused exports.</li>
+<li><b>Babel</b>: transpiles modern JS/JSX/TS into JS that target browsers understand.</li>
+<li><b>Webpack</b>: configurable bundler (loaders, plugins, dev server) — used by Create React App (now deprecated).</li>
+<li><b>Vite</b>: modern dev server using native ES modules (instant start, fast HMR) and Rollup/Rolldown-based production builds — the default for new React SPAs.</li>
+<li><b>Next.js</b>: React framework with routing, SSR/SSG, server components, API routes.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Micro-frontends, Module Federation, BFF">
+<h2>Micro-frontends, Module Federation, BFF</h2>
+<ul>
+<li><b>Micro-frontends (MFE)</b>: split a large front end into independently developed/deployed apps owned by different teams (shell + remotes),
+composed at runtime. Integration: <b>Module Federation</b> (Webpack 5 / Vite plugin — load components/modules from another deployed bundle at runtime and share
+dependencies like React), iframes, Web Components, server-side composition. Costs: complexity, consistent UX, shared dependency versions.</li>
+<li><b>BFF (Backend for Frontend)</b>: a backend tailored to one front end — aggregates multiple APIs, shapes payloads for the UI, and can keep tokens server-side
+(cookie session to the browser) for better security.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Web Workers vs Service Workers (asked with a link in the sheet)">
+<h2>Web Workers vs Service Workers (asked with a link in the sheet)</h2>
+<table>
+<tr><th></th><th>Web Worker</th><th>Service Worker</th></tr>
+<tr><td>Purpose</td><td>Run CPU-heavy JS off the main thread</td><td>Network proxy: offline cache, push notifications, background sync (PWA)</td></tr>
+<tr><td>Lifetime</td><td>While the page that created it is open</td><td>Independent of pages, event-driven, installed per origin</td></tr>
+<tr><td>DOM access</td><td>No</td><td>No</td></tr>
+<tr><td>Communication</td><td><code>postMessage</code></td><td>Intercepts <code>fetch</code> events; <code>postMessage</code> with clients</td></tr>
+</table>
+</section>
+
+<section class="topic" data-title="Displaying large data / import spreadsheets / long requests (front-end side)">
+<h2>Displaying large data / import spreadsheets / long requests (front-end side)</h2>
+<ul>
+<li><b>Large records</b>: server pagination + virtualised table (AG Grid server-side row model, TanStack Table + virtualisation), filtering/sorting on the server.</li>
+<li><b>Import a spreadsheet/CSV (asked as high-level design):</b> upload component with drag-drop and client-side validation (type/size), parse a preview
+(SheetJS/PapaParse) to show errors early, upload the file (direct-to-Blob with a SAS URL for big files), backend processes asynchronously (queue +
+function), UI polls a job status endpoint or listens via SignalR, then shows a summary/error report download.</li>
+<li><b>Long-running API with progress</b>: 202 + status URL polling, or SignalR/Server-Sent Events push; show a progress bar; allow cancel (<code>AbortController</code>).</li>
+<li><b>Download button that blocks the UI during download</b> (asked): do the download asynchronously (fetch → Blob → object URL, or a direct link
+with <code>Content-Disposition</code>), show progress, keep the UI interactive (no synchronous loops on the main thread), use a Web Worker for heavy client-side processing.</li>
+</ul>
+</section>
+
+<div class="footer-nav"><a href="05-state-management-redux.html">&larr; State Management — Context, Redux / Redux Toolkit, alternatives</a><a href="07-react-coding-tasks.html">Next: React Coding Tasks From the Interviews &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agile, Scrum, Kanban, Estimation - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="07-03-agile-scrum">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Behavioral and Scenarios home</a>
+  <h1>&#128260; Agile, Scrum, Kanban, Estimation</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128260; Agile, Scrum, Kanban, Estimation</h1>
+  <p>Behavioral and Scenarios: page 3 of 4. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">6 topics</span><span class="chip">3 click-to-reveal Q&amp;A</span></div>
+</div>
+
+<section class="topic" data-title="Agile">
+<h2>Agile</h2>
+<p><b>Agile</b> = iterative, incremental delivery with frequent feedback, collaboration and adaptability (Agile Manifesto: individuals and interactions over
+processes and tools; working software over comprehensive documentation; customer collaboration over contract negotiation; responding to change over
+following a plan). 12 principles include early and continuous delivery, welcoming changing requirements, sustainable pace, technical excellence, self-organising teams.</p>
+<p><b>Agile vs Waterfall:</b> Waterfall = sequential phases (requirements → design → build → test → deploy), change is expensive, value arrives at the end;
+Agile = short iterations delivering working increments, change is expected, continuous feedback.
+<b>Negatives of Agile</b> (asked): can lack long-term predictability/documentation, scope creep if the PO isn't disciplined, needs engaged stakeholders and
+mature teams, meeting overhead, estimation misuse (&quot;velocity as a performance metric&quot;).</p>
+</section>
+
+<section class="topic" data-title="Scrum">
+<h2>Scrum</h2>
+<p><b>Roles:</b> <b>Product Owner</b> (owns and orders the product backlog, maximises value, accepts work), <b>Scrum Master</b> (servant leader — coaches the process,
+removes impediments, facilitates events), <b>Developers</b> (cross-functional team that builds the increment; includes QA). (The Scrum Guide 2020 says &quot;accountabilities&quot;.)</p>
+<p><b>Events (ceremonies):</b></p>
+<table>
+<tr><th>Event</th><th>Purpose</th><th>Typical length (2-week sprint)</th></tr>
+<tr><td><b>Sprint</b></td><td>Time-box (1–4 weeks, commonly 2) producing a usable increment</td><td>2 weeks</td></tr>
+<tr><td><b>Sprint Planning</b></td><td>Choose the sprint goal and backlog items, plan the work</td><td>up to 4 h</td></tr>
+<tr><td><b>Daily Scrum</b></td><td>15-minute sync: progress toward the goal, plan for the day, impediments</td><td>15 min</td></tr>
+<tr><td><b>Sprint Review</b></td><td>Demo the increment to stakeholders, gather feedback, adapt the backlog</td><td>up to 2 h</td></tr>
+<tr><td><b>Sprint Retrospective</b></td><td>Inspect the process and team; agree improvements</td><td>up to 1.5 h</td></tr>
+<tr><td><b>Backlog refinement</b> (ongoing activity)</td><td>Clarify, split and estimate upcoming items</td><td>~10% of capacity</td></tr>
+</table>
+<p><b>Artifacts:</b> <b>Product backlog</b> (all desired work for the product, ordered by the PO, with the Product Goal), <b>Sprint backlog</b> (items selected for this
+sprint + the plan, owned by the developers, with the Sprint Goal), <b>Increment</b> (done, usable work, with the Definition of Done).
+<i>Product backlog vs sprint backlog</i> → that difference.</p>
+<div class="qa"><div class="q">When does QA start in Scrum?</div><div class="a">From the beginning — QA participates in refinement (acceptance criteria, test scenarios), tests stories as soon as they're
+ready during the sprint (not at the end), automates regression; testing is part of the Definition of Done.</div></div>
+</section>
+
+<section class="topic" data-title="Definition of Done vs Definition of Ready vs Acceptance Criteria">
+<h2>Definition of Done vs Definition of Ready vs Acceptance Criteria</h2>
+<ul>
+<li><b>Definition of Ready (DoR)</b>: when a backlog item is ready to be pulled into a sprint — clear description, acceptance criteria, estimated, dependencies
+known, designs available, small enough.</li>
+<li><b>Definition of Done (DoD)</b>: team-wide quality checklist for <b>every</b> item — code reviewed and merged, unit/integration tests written and passing,
+coverage/quality gate met, acceptance criteria verified by QA/PO, documentation updated, deployed to the test environment, no critical bugs.</li>
+<li><b>Acceptance criteria</b>: conditions specific to <b>one</b> story (Given/When/Then) that must be met for the PO to accept it.</li>
+<li><b>&quot;Definition of done vs definition of completed&quot;</b> — &quot;completed&quot; is informal (developer finished coding); &quot;Done&quot; means it meets the full DoD and is potentially shippable.</li>
+<li><b>Story meets all AC, PO is fine, but QA disagrees</b> — check whether QA's concern is a missed AC, a DoD item, or a new requirement: if it's a defect
+against AC/DoD, fix it; if it's new scope, create a new story with the PO; discuss openly in the team rather than overriding QA.</li>
+<li><b>ACs are not clear in a story assigned to you</b> → raise it immediately with the PO/BA, propose concrete AC, don't start building on assumptions (or document assumptions and get sign-off), move it back to refinement if needed.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Estimation, story points, velocity">
+<h2>Estimation, story points, velocity</h2>
+<ul>
+<li><b>Story points</b> = relative measure of <b>effort + complexity + uncertainty</b> compared to a reference story, not hours. Fibonacci-like scale
+(1, 2, 3, 5, 8, 13, 20…) — gaps grow because uncertainty grows with size. <i>&quot;What does 1 story point mean?&quot;</i> — the smallest well-understood piece of
+work in your team's reference set (the meaning is team-relative).</li>
+<li><b>Planning poker</b>: everyone estimates privately, reveal together, discuss outliers, re-vote — avoids anchoring.</li>
+<li><b>Velocity</b> = story points completed per sprint (average of the last few) — used for <b>forecasting</b> capacity, not for comparing teams.</li>
+<li><b>Estimate something you know little about</b> → a <b>spike</b> (time-boxed research story) to reduce uncertainty, then estimate; or estimate a range and refine.</li>
+<li><b>How do you estimate your work?</b> Break down into tasks (API, DB, UI, tests, review, deployment), compare with similar past work, add buffer for unknowns/integration, re-estimate when learning changes.</li>
+<li><b>Spill-over</b>: unfinished items go back to the product backlog; the PO re-prioritises them for the next sprint (they're re-estimated for remaining work only
+if your team does that); the <b>velocity counts only completed points</b>; discuss the cause in the retrospective. It doesn't &quot;replace&quot; the new sprint's plan — it competes for capacity.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Kanban vs Scrum">
+<h2>Kanban vs Scrum</h2>
+<table>
+<tr><th></th><th>Scrum</th><th>Kanban</th></tr>
+<tr><td>Cadence</td><td>Fixed-length sprints</td><td>Continuous flow</td></tr>
+<tr><td>Roles</td><td>PO, SM, Developers</td><td>No prescribed roles</td></tr>
+<tr><td>Change during iteration</td><td>Sprint backlog stable (scope negotiable with the PO)</td><td>Anytime (pull system)</td></tr>
+<tr><td>Key metrics</td><td>Velocity, burndown</td><td><b>Lead time, cycle time, throughput</b>, WIP</td></tr>
+<tr><td>Limits</td><td>Sprint capacity</td><td><b>WIP limits</b> per column</td></tr>
+<tr><td>Best for</td><td>Product development with planned increments</td><td>Support/ops, continuous incoming work</td></tr>
+</table>
+<p><b>Pair programming</b> = two developers at one workstation (driver/navigator) — better quality, knowledge sharing. <b>Backlog</b> = ordered list of work.
+<b>Velocity</b> = completed points per sprint.</p>
+</section>
+
+<section class="topic" data-title="Sprint scenarios">
+<h2>Sprint scenarios</h2>
+<p><b>PO (or another PO) asks to add a new story mid-sprint</b> → understand urgency/value; if it's urgent, the PO can negotiate scope with the team: swap out
+work of similar size that hasn't started (sprint goal must remain achievable); if not urgent, add it to the product backlog for the next planning; an
+emergency that invalidates the sprint goal → PO may cancel the sprint (rare). Make the trade-off visible rather than silently overcommitting.</p>
+<p><b>Tight sprint and too much work — distribute the workload</b> → re-check priorities with the PO, focus on the sprint goal, split stories, swarm on the highest-priority
+items, remove blockers quickly, pair on complex parts, de-scope low-value items transparently.</p>
+<p><b>User story allocation/tracking to meet deadlines</b> → sprint board (Jira/Azure Boards), daily stand-up, burndown chart, WIP limits, early risk flagging.</p>
+<div class="qa"><div class="q">Technical vs business functionality — how to prioritise?</div><div class="a">Business value first, but make technical debt/infra work visible with its business impact
+(risk, speed, cost); reserve a capacity percentage for tech debt each sprint; negotiate with the PO using data.</div></div>
+<div class="qa"><div class="q">What activities do you do in Jira/Azure Boards?</div><div class="a">Create/refine stories and tasks, estimate, log work, update status, link commits/PRs, raise bugs, track
+sprints with boards/burndowns, dashboards/filters.</div></div>
+</section>
+
+<div class="footer-nav"><a href="02-production-support.html">&larr; Production Support and Troubleshooting Scenarios</a><a href="04-leadership-team.html">Next: Team Lead / Leadership Questions &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

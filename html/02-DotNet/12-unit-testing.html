@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit Testing, Mocking, TDD and Code Coverage - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="02-12-unit-testing">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; .NET and C# home</a>
+  <h1>&#9989; Unit Testing, Mocking, TDD and Code Coverage</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#9989; Unit Testing, Mocking, TDD and Code Coverage</h1>
+  <p>.NET and C#: page 12 of 14. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">7 topics</span><span class="chip">1 code samples</span><span class="chip">1 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>(You asked not to add test <i>projects</i> to this repo — this file is study material for the testing <b>questions</b> interviewers ask.
+The test code below is for reading; it needs an xUnit project with Moq to run.)</p>
+</div>
+
+<section class="topic" data-title="Concepts">
+<h2>Concepts</h2>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><b>Unit test</b></td><td>Tests one unit (method/class) in isolation; dependencies replaced by fakes; fast, no DB/network.</td></tr>
+<tr><td><b>Integration test</b></td><td>Tests components together with real infrastructure (DB, HTTP pipeline) — e.g. <code>WebApplicationFactory&lt;Program&gt;</code> + Testcontainers/SQL LocalDB.</td></tr>
+<tr><td><b>End-to-end (E2E)</b></td><td>Tests the whole system through the UI/API like a user (Playwright, Selenium, Cypress).</td></tr>
+<tr><td><b>Contract test</b></td><td>Verifies a consumer and provider agree on the API contract (Pact).</td></tr>
+<tr><td><b>Testing pyramid</b></td><td>Many fast unit tests at the bottom, fewer integration tests, very few slow E2E tests at the top.</td></tr>
+<tr><td><b>Regression / smoke / load / performance / security / UAT / mutation testing</b></td><td>Re-run existing tests after changes / quick sanity check after deploy / behaviour under load / speed / vulnerabilities / business acceptance / mutate the code and check that tests fail (Stryker.NET) to measure test quality.</td></tr>
+</table>
+<p><b>Unit vs integration (asked):</b> unit = isolated, mocked dependencies, milliseconds, pinpoints the failing logic; integration = real
+collaborators, slower, catches wiring/config/SQL problems. <i>&quot;In which test is it allowed to update database values?&quot;</i> — integration tests
+(against a test DB / container, reset between tests), never unit tests.</p>
+<p><b>AAA pattern:</b> <b>Arrange</b> (set up inputs/mocks) → <b>Act</b> (call the method once) → <b>Assert</b> (verify the outcome).
+<b>FIRST principles:</b> <b>F</b>ast, <b>I</b>ndependent/Isolated (no order dependency, no shared state), <b>R</b>epeatable (same result anywhere —
+no <code>DateTime.Now</code>/random without control), <b>S</b>elf-validating (pass/fail, no manual checking), <b>T</b>imely (written with/before the code).
+<i>&quot;Two unit tests for one feature that must run in sequence — is that good?&quot;</i> No — violates Independence; each test arranges its own state.</p>
+<p><b>Good unit tests:</b> one behaviour per test, descriptive names (<code>Withdraw_WhenBalanceTooLow_Throws</code>), no logic in tests, test public behaviour
+not implementation, cover edge cases (null, empty, boundaries, exceptions), deterministic (inject clock/random), readable assertions
+(FluentAssertions/Shouldly).</p>
+</section>
+
+<section class="topic" data-title="Frameworks">
+<h2>Frameworks</h2>
+<table>
+<tr><th></th><th>xUnit</th><th>NUnit</th><th>MSTest</th></tr>
+<tr><td>Test attribute</td><td><code>[Fact]</code>, <code>[Theory]</code> + <code>[InlineData]</code>/<code>[MemberData]</code></td><td><code>[Test]</code>, <code>[TestCase]</code></td><td><code>[TestMethod]</code>, <code>[DataRow]</code></td></tr>
+<tr><td>Setup/teardown</td><td><b>Constructor / <code>IDisposable</code></b> (new instance per test), <code>IClassFixture&lt;T&gt;</code> for shared context</td><td><code>[SetUp]</code>/<code>[TearDown]</code>, <code>[OneTimeSetUp]</code></td><td><code>[TestInitialize]</code>/<code>[TestCleanup]</code></td></tr>
+<tr><td>Assertions</td><td><code>Assert.Equal</code>, <code>Assert.Throws&lt;T&gt;</code></td><td><code>Assert.That(x, Is.EqualTo(y))</code> (constraint model), <code>Assert.AreEqual</code></td><td><code>Assert.AreEqual</code>, <code>Assert.ThrowsException</code></td></tr>
+<tr><td>Notes</td><td>Used by the .NET team &amp; ASP.NET Core; isolation by design; parallel by default</td><td>Very feature-rich, older, popular</td><td>Microsoft's, built into VS</td></tr>
+</table>
+<p><i>&quot;xUnit vs NUnit — which is better?&quot;</i> Both are fine; xUnit enforces isolation (fresh instance per test, no <code>[SetUp]</code>), is the default in
+<code>dotnet new</code> templates and in Microsoft's own repos; NUnit has more attributes and the fluent constraint model. Teams pick one and standardise.
+<b>NUnit Assert methods (asked):</b> <code>Assert.That</code>, <code>Is.EqualTo</code>, <code>Is.Null</code>, <code>Is.True</code>, <code>Has.Count.EqualTo(3)</code>, <code>Does.Contain</code>, <code>Throws.TypeOf&lt;T&gt;()</code>,
+<code>Assert.Throws&lt;T&gt;()</code>, <code>Assert.Multiple(() =&gt; ...)</code>.</p>
+<p><b>Mocking frameworks:</b> <b>Moq</b> (most common), <b>NSubstitute</b>, FakeItEasy. HTTP: <code>MockHttpMessageHandler</code>, WireMock.Net. EF Core: SQLite in-memory
+or Testcontainers (the EF InMemory provider is not a relational DB — avoid it for query behaviour).</p>
+</section>
+
+<section class="topic" data-title="Mocks vs stubs vs fakes">
+<h2>Mocks vs stubs vs fakes</h2>
+<ul>
+<li><b>Stub</b>: returns canned answers so the test can run (<code>repo.Get(1)</code> returns a fixed order). You assert on the SUT's <b>output/state</b>.</li>
+<li><b>Mock</b>: also records calls so you <b>verify interactions</b> (<code>emailSender.Verify(x =&gt; x.Send(...), Times.Once)</code>).</li>
+<li><b>Fake</b>: a working lightweight implementation (in-memory repository).</li>
+<li><b>Spy / dummy</b>: spy records calls on a real object; dummy is just passed to satisfy a signature.
+(In Moq, <code>new Mock&lt;T&gt;()</code> can act as either a stub or a mock depending on whether you <code>Verify</code>.)</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Example: testing a service with Moq (xUnit)">
+<h2>Example: testing a service with Moq (xUnit)</h2>
+<pre data-lang="csharp"><code class="language-csharp">// no-run (xUnit + Moq)
+public class OrderServiceTests
+{
+    private readonly Mock&lt;IOrderRepository&gt; _repo = new();
+    private readonly Mock&lt;IEmailSender&gt; _email = new();
+    private readonly OrderService _sut;                       // system under test
+
+    public OrderServiceTests() =&gt; _sut = new OrderService(_repo.Object, _email.Object);   // fresh per test (xUnit)
+
+    [Fact]
+    public async Task PlaceOrder_ValidOrder_SavesAndSendsEmail()
+    {
+        // Arrange
+        var order = new Order(1, customerEmail: &quot;a@x.com&quot;, total: 100m);
+        _repo.Setup(r =&gt; r.SaveAsync(order)).ReturnsAsync(true);
+
+        // Act
+        var result = await _sut.PlaceOrderAsync(order);
+
+        // Assert
+        Assert.True(result.Success);
+        _repo.Verify(r =&gt; r.SaveAsync(order), Times.Once);
+        _email.Verify(e =&gt; e.SendAsync(&quot;a@x.com&quot;, It.Is&lt;string&gt;(s =&gt; s.Contains(&quot;confirmed&quot;))), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    public async Task PlaceOrder_InvalidTotal_Throws(decimal total)
+    {
+        var order = new Order(2, &quot;a@x.com&quot;, total);
+        await Assert.ThrowsAsync&lt;ArgumentOutOfRangeException&gt;(() =&gt; _sut.PlaceOrderAsync(order));
+        _repo.Verify(r =&gt; r.SaveAsync(It.IsAny&lt;Order&gt;()), Times.Never);   // nothing saved
+    }
+
+    [Fact]
+    public async Task PlaceOrder_RepositoryFails_DoesNotSendEmail()
+    {
+        _repo.Setup(r =&gt; r.SaveAsync(It.IsAny&lt;Order&gt;())).ThrowsAsync(new TimeoutException());
+        await Assert.ThrowsAsync&lt;TimeoutException&gt;(() =&gt; _sut.PlaceOrderAsync(new Order(3, &quot;a@x.com&quot;, 10m)));
+        _email.VerifyNoOtherCalls();
+    }
+}</code></pre>
+<div class="qa"><div class="q">Testing the &quot;UserService with <code>new BirthDetailsService()</code> and <code>DateTime.Now</code>&quot; (asked: &quot;how will you create a mock for this line?&quot;)</div><div class="a">you can't mock <code>new</code> or <code>DateTime.Now</code> directly; refactor: inject <code>IBirthDetailsService</code>/<code>IEducationDetailsService</code> interfaces and a clock
+(<code>TimeProvider</code> in .NET 8 — <code>FakeTimeProvider</code> in tests). See the DIP refactor in
+<a href="../05-ProblemSolving-Design/04-solid-principles.html">../05-ProblemSolving-Design/04-solid-principles.md</a>.</div></div>
+<p><b>How do you unit test…</b></p>
+<ul>
+<li><b>A method that calls the DB?</b> Unit test: mock the repository interface; don't hit the DB. Also write integration tests for the repository itself against a real DB (container/LocalDB).</li>
+<li><b>A private method?</b> Through the public method that uses it. If it's complex enough to need its own tests, extract it into a separate class (SRP). Avoid reflection/<code>InternalsVisibleTo</code> hacks except for <code>internal</code> members.</li>
+<li><b>Static classes / singletons?</b> Wrap them behind an interface (adapter) and inject; static pure functions can be tested directly.</li>
+<li><b>A service in another project of the same solution?</b> Reference the project and mock its interface; mock only what you own.</li>
+<li><b>Async code?</b> <code>async Task</code> test methods, <code>await Assert.ThrowsAsync</code>, <code>ReturnsAsync</code> in Moq; never <code>.Result</code>.</li>
+<li><b>An API endpoint?</b> Integration test with <code>WebApplicationFactory&lt;Program&gt;</code> + <code>HttpClient</code>; replace external services in <code>ConfigureTestServices</code>.</li>
+<li><b>The anagram program (asked: &quot;what scenarios will you cover?&quot;)</b> — anagram, not anagram, different lengths, same letters different counts, case/space handling, empty, null.</li>
+<li><b>Exceptions of multiple types?</b> <code>[Theory]</code> with input → expected exception type (<code>Assert.Throws(expectedType, ...)</code>).</li>
+<li><b>Mocking a third-party API that isn't ready?</b> Agree on the contract; mock via an interface (<code>IPaymentGateway</code>) or WireMock.Net/Postman mock server for integration tests.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="TDD and BDD">
+<h2>TDD and BDD</h2>
+<ul>
+<li><b>TDD</b> (Test-Driven Development): <b>Red</b> (write a failing test) → <b>Green</b> (minimum code to pass) → <b>Refactor</b>. Benefits: design pressure toward small,
+decoupled, testable units; living documentation; safety net. <i>&quot;Is it useful or does it kill development speed?&quot;</i> Slower at first, faster
+overall due to fewer regressions; apply pragmatically (core business logic, bug fixes — write the failing test first).</li>
+<li><b>BDD</b> (Behaviour-Driven Development): specifications in business language — <code>Given/When/Then</code> (Gherkin) — tooling SpecFlow/Reqnroll; focuses on behaviour and collaboration with BAs/QA.</li>
+<li><b>DI in TDD</b>: constructor injection makes every dependency replaceable by a test double — the main enabler of TDD in .NET.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Code coverage">
+<h2>Code coverage</h2>
+<ul>
+<li>Measured with <b>coverlet</b> (<code>dotnet test --collect:&quot;XPlat Code Coverage&quot;</code>) + <b>ReportGenerator</b> for HTML; Visual Studio Enterprise / dotCover; uploaded to <b>SonarQube</b>/Azure DevOps.</li>
+<li>Types: line, branch, method coverage.</li>
+<li><i>&quot;What coverage is good?&quot;</i> 70–80% on business logic is a common target; 100% is rarely worth it. Coverage shows what is <b>executed</b>, not what is
+<b>asserted</b> — high coverage with weak assertions is useless (mutation testing reveals that).</li>
+<li><i>&quot;How to stop a developer merging code without coverage?&quot;</i> — branch policies/PR checks: CI runs tests with coverage, <b>quality gate</b> in SonarQube
+(&quot;coverage on new code ≥ 80%&quot;) as a required status check; PR review checklist.</li>
+<li><i>&quot;Write test cases for a legacy application with zero tests — how do you estimate/approach it?&quot;</i> — start with <b>characterisation tests</b> around
+the most critical/changing areas (capture current behaviour), add tests for every bug fix and new change (boy-scout rule), introduce seams
+(interfaces) gradually, integration tests at the API boundary first; estimate per module by complexity/risk rather than &quot;the whole app&quot;.</li>
+<li><b>Cognitive complexity below 10 for all methods</b> (one company's requirement) — refactor into smaller methods, guard clauses, polymorphism;
+Sonar measures it; unit tests become simpler as complexity drops.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="What does a developer do beyond relying on QA (asked)">
+<h2>What does a developer do beyond relying on QA (asked)</h2>
+<p>Unit + integration tests in CI, test locally with Postman/Swagger/<code>.http</code> files, contract tests, static analysis (Sonar), code review, test
+data builders, run the app against realistic data, check logs/telemetry after deploy (smoke tests), add automated regression tests for every bug.</p>
+</section>
+
+<div class="footer-nav"><a href="11-performance-troubleshooting.html">&larr; Performance and Production Troubleshooting</a><a href="13-legacy-mvc-migration.html">Next: ASP.NET MVC, Web Forms (legacy) and Migrating to Modern .NET &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

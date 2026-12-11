@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Message Queues and Brokers - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="06-brokers">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Cloud / DevOps / AI home</a>
+  <h1>&#128236; Message Brokers</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128236; Message Queues and Brokers</h1>
+  <p>Concepts, RabbitMQ, Kafka and how they compare with Azure Service Bus.</p>
+  <div class="chips"><span class="chip">4 topics</span><span class="chip">Comparison table</span><span class="chip">30-second answers</span></div>
+</div>
+
+<section class="topic" data-title="Why a broker? Core concepts">
+<h2>What is message queuing and why use a broker?</h2>
+<div class="box story"><b>&#128238; Story</b>Calling a friend directly (HTTP) only works if they answer. Dropping a letter in their mailbox (broker) works even if they're out. They read it when they're back, and you can keep sending letters faster than they read.</div>
+<p>A <b>message queue</b> stores messages from a <b>producer</b> until a <b>consumer</b> processes them: asynchronous, decoupled communication.</p>
+<h3>Why a broker instead of direct HTTP?</h3>
+<div class="grid">
+<div class="card"><span class="emoji">&#9986;&#65039;</span><h4>Decoupling</h4>In time and space. The producer needn't know or wait for the consumer.</div>
+<div class="card"><span class="emoji">&#127754;</span><h4>Load levelling</h4>Absorb spikes; consumers work at their own pace.</div>
+<div class="card"><span class="emoji">&#128737;&#65039;</span><h4>Reliability</h4>Persisted messages, retries, dead-lettering.</div>
+<div class="card"><span class="emoji">&#128200;</span><h4>Scalability</h4>Add consumers (competing consumers).</div>
+<div class="card"><span class="emoji">&#128227;</span><h4>Fan-out</h4>One event, many independent subscribers.</div>
+<div class="card"><span class="emoji">&#9203;</span><h4>Long-running work</h4>Off the request path (return 202 immediately).</div>
+</div>
+<h3>Core components</h3>
+<p>Producer/publisher &rarr; <b>broker</b> (server) &rarr; <b>queue</b> (point-to-point) or <b>topic/exchange</b> (pub-sub routing) &rarr; <b>subscription/binding</b> &rarr; consumer. Also: <b>acknowledgement</b> (ack/complete), <b>dead-letter queue</b>, and the message itself (body + headers/properties + id + correlation id + TTL).</p>
+<h3>Principles to mention</h3>
+<ul>
+<li>At-least-once delivery means <b>idempotent consumers</b>.</li>
+<li>Ordering only where needed (sessions/partitions).</li>
+<li>Poison-message handling.</li>
+<li>Small messages: store large payloads in Blob and send a reference (<b>claim-check pattern</b>).</li>
+<li>Correlation IDs for tracing; schema/versioning of message contracts.</li>
+</ul>
+<h3>Delivery guarantees</h3>
+<table>
+<tr><th>Guarantee</th><th>Meaning</th></tr>
+<tr><td>At-most-once</td><td>May lose messages</td></tr>
+<tr><td><b>At-least-once</b></td><td>May duplicate. The common default.</td></tr>
+<tr><td>Exactly-once</td><td>Expensive; approximated with idempotency/deduplication or transactional outbox + inbox</td></tr>
+</table>
+<div class="box tip"><b>Handling failures in delivery</b>Retries with backoff (broker redelivery), DLQ after max attempts, alerts on DLQ depth, tools to inspect and resubmit, idempotent handlers, and an <b>outbox</b> on the sender so messages aren't lost if the broker was unreachable during the DB commit.</div>
+<h3>Point-to-point vs pub-sub (asked as two scenarios)</h3>
+<table>
+<tr><th>Scenario</th><th>Pattern</th></tr>
+<tr><td>One publisher, multiple components each get the same message copy</td><td><b>Pub/sub</b> (topic + subscriptions / fan-out exchange / Kafka consumer groups)</td></tr>
+<tr><td>One publisher, multiple consumers, but only one consumes each message</td><td><b>Queue with competing consumers</b></td></tr>
+</table>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Brokers</h3>
+<div class="qa"><div class="q">Why use a broker between services instead of HTTP?</div><div class="a">"It decouples services in time and space, levels load, persists messages with retries and dead-lettering, scales with competing consumers, supports fan-out, and moves long work off the request path."</div></div>
+<div class="qa"><div class="q">At-least-once vs exactly-once?</div><div class="a">"At-least-once can deliver duplicates, so consumers must be idempotent. Exactly-once is expensive; I approximate it with idempotency, deduplication, and outbox/inbox patterns."</div></div>
+<div class="qa"><div class="q">How do you handle message failures?</div><div class="a">"Retries with backoff, a DLQ after max attempts with alerts on its depth, a tool to inspect and resubmit, idempotent handlers, and an outbox on the sender."</div></div>
+<div class="qa"><div class="q">Large payloads?</div><div class="a">"Claim-check: store the payload in Blob/S3 and send a reference."</div></div>
+</div>
+</section>
+
+<section class="topic" data-title="RabbitMQ">
+<h2>RabbitMQ: the smart sorting office</h2>
+<p>Open-source broker implementing <b>AMQP 0-9-1</b>. Producers publish to an <b>exchange</b>; exchanges route to <b>queues</b> through <b>bindings</b>; consumers read queues.</p>
+<div class="flow"><span class="n alt">Producer</span><span class="ar">&rarr;</span><span class="n">Exchange</span><span class="ar">&rarr; binding &rarr;</span><span class="n">Queue</span><span class="ar">&rarr;</span><span class="n alt">Consumer</span></div>
+<h3>Exchange types</h3>
+<table>
+<tr><th>Type</th><th>Routing</th></tr>
+<tr><td><b>direct</b></td><td>Exact routing-key match</td></tr>
+<tr><td><b>topic</b></td><td>Pattern match, e.g. <code>order.*.created</code></td></tr>
+<tr><td><b>fanout</b></td><td>Broadcast to all bound queues</td></tr>
+<tr><td><b>headers</b></td><td>Match on message headers</td></tr>
+</table>
+<ul>
+<li>Features: manual ack/nack/requeue, prefetch (QoS), durable queues + persistent messages, <b>dead-letter exchanges</b>, TTL, priority queues, quorum queues for HA, streams (log-like).</li>
+<li><b>.NET:</b> <code>RabbitMQ.Client</code> or abstractions <b>MassTransit</b> / NServiceBus / EasyNetQ (retries, outbox, sagas built in).</li>
+<li><b>Microservices with RabbitMQ:</b> each service publishes domain events to a topic exchange; interested services bind their own queues.</li>
+<li><b>Challenges faced:</b> duplicate deliveries (idempotency), ordering, poison messages, schema changes between versions, monitoring queue depth, connection/channel management.</li>
+</ul>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: RabbitMQ</h3>
+<div class="qa"><div class="q">How does RabbitMQ route messages?</div><div class="a">"Producers publish to an exchange; bindings route to queues. Direct matches the routing key exactly, topic matches patterns, fanout broadcasts, headers match header values."</div></div>
+<div class="qa"><div class="q">How do you use it in .NET?</div><div class="a">"RabbitMQ.Client directly, or MassTransit for retries, outbox and sagas. Each service publishes domain events to a topic exchange and consumers bind their own queues."</div></div>
+</div>
+</section>
+
+<section class="topic" data-title="Apache Kafka">
+<h2>Kafka: the never-ending recorded river</h2>
+<div class="box story"><b>&#128188; Story</b>RabbitMQ and Service Bus are like mailboxes: once read, the letter is gone. Kafka is a security-camera tape: everything is recorded in order, kept for a retention period, and any consumer can rewind and replay.</div>
+<ul>
+<li>Distributed <b>commit log / event streaming platform</b>. <b>Topics</b> split into <b>partitions</b> (ordered, append-only); messages have <b>offsets</b>; data is <b>retained</b> (by time/size) so consumers can <b>replay</b>.</li>
+<li><b>Consumer groups:</b> each partition is read by one consumer in a group, so parallelism = number of partitions; different groups each get all messages.</li>
+<li>Ordering guaranteed <b>within a partition</b> (use a key like OrderId to keep related events together).</li>
+<li>Very high throughput, horizontal scaling, durability via replication. Ecosystem: Kafka Connect, Kafka Streams, Schema Registry.</li>
+<li>Managed: Confluent Cloud, AWS MSK, <b>Azure Event Hubs</b> (Kafka-compatible endpoint). .NET: <code>Confluent.Kafka</code>.</li>
+</ul>
+<div class="mermaid">
+flowchart LR
+  P[Producer key=OrderId] --> T0[Partition 0]
+  P --> T1[Partition 1]
+  P --> T2[Partition 2]
+  T0 --> C1[Group A: consumer 1]
+  T1 --> C2[Group A: consumer 2]
+  T2 --> C2
+  T0 --> G[Group B: all messages again]
+  T1 --> G
+  T2 --> G
+</div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Kafka</h3>
+<div class="qa"><div class="q">How is Kafka different from a queue?</div><div class="a">"Kafka is a retained, partitioned log. Messages aren't deleted on consumption, so consumers can replay and multiple consumer groups each read the full stream. Ordering is per partition."</div></div>
+<div class="qa"><div class="q">How do consumer groups scale?</div><div class="a">"Each partition goes to one consumer in a group, so parallelism equals the partition count. Different groups each receive all messages."</div></div>
+<div class="qa"><div class="q">How do you keep related events in order?</div><div class="a">"Use a key such as OrderId so they land in the same partition."</div></div>
+</div>
+</section>
+
+<section class="topic" data-title="Comparison: Service Bus vs RabbitMQ vs Kafka">
+<h2>Comparison: which one when?</h2>
+<table>
+<tr><th></th><th>Azure Service Bus</th><th>RabbitMQ</th><th>Kafka</th></tr>
+<tr><td>Type</td><td>Managed enterprise broker</td><td>Broker (self-hosted or managed)</td><td>Distributed log / streaming</td></tr>
+<tr><td>Model</td><td>Queues + topics/subscriptions</td><td>Exchanges &rarr; queues</td><td>Topics &rarr; partitions, consumer groups</td></tr>
+<tr><td>After consumption</td><td>Deleted on complete</td><td>Deleted on ack</td><td><b>Retained</b> (replay possible)</td></tr>
+<tr><td>Ordering</td><td>Sessions (FIFO per session)</td><td>Per queue (single consumer)</td><td>Per partition</td></tr>
+<tr><td>Throughput</td><td>High</td><td>High</td><td><b>Very high</b> (millions/sec)</td></tr>
+<tr><td>Features</td><td>DLQ, duplicate detection, scheduled msgs, transactions, filters</td><td>Flexible routing, DLX, priorities, plugins</td><td>Retention, replay, stream processing, compaction</td></tr>
+<tr><td>Best for</td><td>Business commands/events in Azure, reliable workflows</td><td>Flexible routing, on-prem/cloud-agnostic microservices</td><td>Event streaming, analytics, event sourcing, logs/telemetry</td></tr>
+</table>
+<ul>
+<li><b>Topic vs queue:</b> queue = each message to one consumer; topic = each subscriber gets a copy.</li>
+<li><b>FIFO in topics?</b> Service Bus: yes with <b>sessions</b> on subscriptions; Kafka: per partition; SNS FIFO topics &rarr; SQS FIFO queues.</li>
+<li><b>Alternatives to Service Bus:</b> Storage Queues (simple/cheap), Event Grid (event routing), Event Hubs (streaming), RabbitMQ, Kafka, AWS SQS/SNS, ActiveMQ.</li>
+<li><b>Choreography via events:</b> see the microservices architecture notes (05-ProblemSolving-Design/06).</li>
+</ul>
+<div class="box tip"><b>Cheat code</b>Business commands in Azure: Service Bus. Flexible routing / cloud-agnostic: RabbitMQ. Streaming, analytics, replay: Kafka (or Event Hubs).</div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Choosing</h3>
+<div class="qa"><div class="q">Service Bus, RabbitMQ or Kafka?</div><div class="a">"Service Bus for reliable business messaging in Azure with DLQ, sessions and duplicate detection. RabbitMQ for flexible routing and cloud-agnostic microservices. Kafka for very high-throughput streaming where retention and replay matter."</div></div>
+<div class="qa"><div class="q">Can topics be FIFO?</div><div class="a">"Yes: Service Bus sessions on subscriptions, Kafka per partition, SNS FIFO topics into SQS FIFO queues."</div></div>
+</div>
+<h3 class="quiz-title">&#127919; Quick quiz</h3>
+<div class="qa"><div class="q">You need to replay last week's events to rebuild a read model. Which broker?</div><div class="a">Kafka (or Event Hubs): data is retained and consumers can rewind offsets. Service Bus/RabbitMQ delete messages after processing.</div></div>
+<div class="qa"><div class="q">A message can be delivered twice. What must the consumer be?</div><div class="a">Idempotent.</div></div>
+</section>
+
+<div class="footer-nav"><a href="04-cicd-git-devops.html">&larr; CI/CD</a><a href="06-ai-genai-tools.html">Next: AI / GenAI &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

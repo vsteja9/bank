@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State Management — Context, Redux / Redux Toolkit, alternatives - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="01-05-state-management-redux">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; React and Frontend home</a>
+  <h1>&#128260; State Management — Context, Redux / Redux Toolkit, alternatives</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128260; State Management — Context, Redux / Redux Toolkit, alternatives</h1>
+  <p>React and Frontend: page 5 of 7. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">5 topics</span><span class="chip">4 code samples</span></div>
+</div>
+
+<section class="topic" data-title="Why a state library when we have useState? (asked)">
+<h2>Why a state library when we have useState? (asked)</h2>
+<p><code>useState</code> is <b>local</b> to one component. When many distant components need the <b>same, frequently changing</b> data (cart, logged-in user,
+notifications, filters), passing it down causes prop drilling and lifting it to the root makes huge parts re-render. A store gives:
+a <b>single source of truth</b>, predictable updates (actions → reducers), selective subscriptions (components re-render only for the slice they
+select), devtools/time-travel debugging, middleware (logging, async), easier testing.</p>
+<p><b>Options:</b> Context + useReducer (small apps), <b>Redux Toolkit</b> (large apps, teams, complex flows), <b>Zustand</b>/Jotai (minimal global state),
+<b>React Query / RTK Query</b> for <b>server state</b> (caching, refetching, deduplication — most &quot;global state&quot; is really cached API data), URL state.
+<i>&quot;Apart from useContext, how else can you manage state globally?&quot;</i> → those.</p>
+</section>
+
+<section class="topic" data-title="How Redux works">
+<h2>How Redux works</h2>
+<pre data-lang="output"><code>UI event ──dispatch(action)──► store ──► reducer(state, action) =&gt; newState ──► subscribers (useSelector) re-render
+                 ▲                                    (pure, immutable)
+          middleware (thunks, logging, API calls) sit between dispatch and the reducer</code></pre>
+<ul>
+<li><b>Store</b>: one object tree holding app state.</li>
+<li><b>Action</b>: a plain object <code>{ type: &quot;cart/added&quot;, payload: item }</code> describing <i>what happened</i>.</li>
+<li><b>Reducer</b>: a <b>pure function</b> <code>(state, action) =&gt; newState</code> — no side effects, never mutates (Redux Toolkit lets you &quot;mutate&quot; thanks to Immer, which produces an immutable copy).</li>
+<li><b>Dispatch</b>: send an action. <b>Selector</b>: read a slice (<code>useSelector(state =&gt; state.cart.items)</code>).</li>
+<li><b>Middleware</b>: intercepts actions for async work (<b>thunks</b>: <code>createAsyncThunk</code>), logging, analytics. (Redux-Saga/Observable for complex flows.)</li>
+<li><b>Redux Toolkit (RTK)</b> is the official, recommended way: <code>configureStore</code>, <b><code>createSlice</code></b> (actions + reducer in one), <code>createAsyncThunk</code>, <b>RTK Query</b>.</li>
+</ul>
+<p><b><code>createSlice</code> (asked &quot;what is createSlice&quot;)</b> — generates action creators and the reducer for one feature from an object of case reducers.</p>
+<pre data-lang="jsx"><code class="language-jsx">// no-run  (npm i @reduxjs/toolkit react-redux)
+import { useEffect } from &quot;react&quot;;
+import { configureStore, createSlice, createAsyncThunk } from &quot;@reduxjs/toolkit&quot;;
+import { Provider, useDispatch, useSelector } from &quot;react-redux&quot;;
+
+export const fetchProducts = createAsyncThunk(&quot;products/fetch&quot;, async () =&gt; {
+  const res = await fetch(&quot;https://fakestoreapi.com/products?limit=5&quot;);
+  return res.json();
+});
+
+const cartSlice = createSlice({
+  name: &quot;cart&quot;,
+  initialState: { items: [], products: [], status: &quot;idle&quot; },
+  reducers: {
+    added(state, action) { state.items.push(action.payload); },                       // Immer: safe &quot;mutation&quot;
+    removed(state, action) { state.items = state.items.filter(i =&gt; i.id !== action.payload); },
+  },
+  extraReducers: builder =&gt; {
+    builder
+      .addCase(fetchProducts.pending, state =&gt; { state.status = &quot;loading&quot;; })
+      .addCase(fetchProducts.fulfilled, (state, action) =&gt; { state.status = &quot;done&quot;; state.products = action.payload; })
+      .addCase(fetchProducts.rejected, state =&gt; { state.status = &quot;failed&quot;; });
+  },
+});
+export const { added, removed } = cartSlice.actions;
+
+const store = configureStore({ reducer: { cart: cartSlice.reducer } });
+
+function Cart() {
+  const items = useSelector(s =&gt; s.cart.items);
+  const { products, status } = useSelector(s =&gt; s.cart);
+  const dispatch = useDispatch();
+  useEffect(() =&gt; { dispatch(fetchProducts()); }, [dispatch]);
+  if (status === &quot;loading&quot;) return &lt;p&gt;Loading...&lt;/p&gt;;
+  return (
+    &lt;&gt;
+      &lt;p&gt;{items.length} in cart&lt;/p&gt;
+      &lt;ul&gt;{products.map(p =&gt; &lt;li key={p.id}&gt;{p.title} &lt;button onClick={() =&gt; dispatch(added(p))}&gt;Add&lt;/button&gt;&lt;/li&gt;)}&lt;/ul&gt;
+    &lt;/&gt;
+  );
+}
+
+export default function App() {
+  return &lt;Provider store={store}&gt;&lt;Cart /&gt;&lt;/Provider&gt;;
+}</code></pre>
+<p><b>Redux vs useReducer:</b> same reducer idea; <code>useReducer</code> is local to a component tree (share via Context), Redux is a global store with
+middleware, devtools and fine-grained subscriptions.
+<b>Redux vs Context:</b> Context is a <b>dependency-injection</b> mechanism, not a state manager — every consumer re-renders on any value change; Redux
+lets components subscribe to slices. Use Context for rarely changing values (theme, auth user), Redux for complex/high-frequency shared state.
+<b>RTK (asked &quot;Do you know RTK?&quot;)</b> — Redux Toolkit; <b>RTK Query</b> adds API caching (<code>createApi</code>, auto-generated <code>useGetProductsQuery</code> hooks).</p>
+</section>
+
+<section class="topic" data-title="Zustand (minimal alternative)">
+<h2>Zustand (minimal alternative)</h2>
+<pre data-lang="jsx"><code class="language-jsx">// no-run  (npm i zustand)
+import { create } from &quot;zustand&quot;;
+const useCart = create(set =&gt; ({
+  items: [],
+  add: item =&gt; set(s =&gt; ({ items: [...s.items, item] })),
+  clear: () =&gt; set({ items: [] }),
+}));
+function CartBadge() { const count = useCart(s =&gt; s.items.length); return &lt;span&gt;{count}&lt;/span&gt;; }</code></pre>
+</section>
+
+<section class="topic" data-title="Server state with React Query (TanStack Query)">
+<h2>Server state with React Query (TanStack Query)</h2>
+<pre data-lang="jsx"><code class="language-jsx">// no-run  (npm i @tanstack/react-query)
+const { data, isLoading, error } = useQuery({
+  queryKey: [&quot;products&quot;, category],
+  queryFn: () =&gt; api.get(`/products?category=${category}`).then(r =&gt; r.data),
+  staleTime: 60_000,            // cached for 1 minute, deduplicated across components, refetched in background
+});</code></pre>
+<p>Avoids writing loading/error/caching logic in Redux for API data; Redux/Zustand then only hold true client state.</p>
+</section>
+
+<section class="topic" data-title="&quot;Optimise the same HTTP call made from different components&quot;">
+<h2>&quot;Optimise the same HTTP call made from different components&quot;</h2>
+<p>The same request fired by several components → <b>cache/deduplicate</b>: React Query/RTK Query (same <code>queryKey</code> → one request), lift the fetch to a
+common parent/store, or a shared promise cache in the API service. (The Angular version of this question is answered with <code>shareReplay</code>.)</p>
+</section>
+
+<div class="footer-nav"><a href="04-react-hooks.html">&larr; React Hooks</a><a href="06-performance-security-testing.html">Next: React Performance, Calling .NET APIs, Authentication, Security, Testing, Build Tools &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

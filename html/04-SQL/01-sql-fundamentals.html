@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Fundamentals (SQL Server) - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="04-01-sql-fundamentals">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; SQL and Databases home</a>
+  <h1>&#128221; SQL Fundamentals (SQL Server)</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128221; SQL Fundamentals (SQL Server)</h1>
+  <p>SQL and Databases: page 1 of 5. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">15 topics</span><span class="chip">13 code samples</span></div>
+</div>
+<div class="intro">
+<p>Query practice problems are in <a href="05-sql-query-problems.html">05-sql-query-problems.md</a>. Every runnable block here is self-contained
+(uses its own temp tables) — paste into dbfiddle.uk (SQL Server) or SSMS.</p>
+</div>
+
+<section class="topic" data-title="Keys and constraints">
+<h2>Keys and constraints</h2>
+<table>
+<tr><th>Key</th><th>Meaning</th></tr>
+<tr><td><b>Primary key</b></td><td>Uniquely identifies a row; <b>NOT NULL</b>, <b>one per table</b>, can be composite; creates a <b>clustered index by default</b> (unless one exists).</td></tr>
+<tr><td><b>Unique key</b></td><td>Values must be unique; <b>allows NULL</b> — in SQL Server only <b>one NULL</b> per unique column (it treats NULLs as equal for uniqueness; use a filtered unique index <code>WHERE col IS NOT NULL</code> to allow many). Many per table; creates a non-clustered index by default.</td></tr>
+<tr><td><b>Foreign key</b></td><td>References a PK/unique key in another (or the same) table → <b>referential integrity</b>; <code>ON DELETE CASCADE / SET NULL / NO ACTION</code>.</td></tr>
+<tr><td><b>Composite key</b></td><td>A key made of 2+ columns (<code>PRIMARY KEY (OrderId, LineNo)</code>).</td></tr>
+<tr><td><b>Candidate key</b></td><td>Any column set that could be the PK (minimal + unique); one is chosen as PK, the others are <b>alternate keys</b>.</td></tr>
+<tr><td><b>Super key</b></td><td>Any set of columns that uniquely identifies a row (candidate key + extra columns).</td></tr>
+<tr><td><b>Surrogate vs natural key</b></td><td>Surrogate = system-generated (IDENTITY, GUID) with no business meaning; natural = real-world value (email, PAN).</td></tr>
+</table>
+<p><b>Constraints:</b> <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>UNIQUE</code>, <code>NOT NULL</code>, <code>CHECK</code> (<code>CHECK (Gender IN ('M','F','O'))</code>), <code>DEFAULT</code>.
+<i>&quot;Can we create a constraint / primary key on a combination of columns?&quot;</i> Yes — composite PK/UNIQUE/CHECK.
+<i>&quot;Can we have multiple NULLs in a unique column?&quot;</i> Not with a plain UNIQUE constraint in SQL Server (only one) — use a filtered unique index.</p>
+<pre data-lang="sql"><code class="language-sql">CREATE TABLE #Users (
+    UserId   INT IDENTITY(1,1) CONSTRAINT PK_Users PRIMARY KEY,
+    Email    VARCHAR(100) NOT NULL CONSTRAINT UQ_Users_Email UNIQUE,
+    Phone    VARCHAR(20) NULL,
+    Age      INT CONSTRAINT CK_Users_Age CHECK (Age &gt;= 18),
+    Created  DATETIME2 NOT NULL CONSTRAINT DF_Users_Created DEFAULT SYSUTCDATETIME());
+CREATE UNIQUE INDEX UX_Users_Phone ON #Users(Phone) WHERE Phone IS NOT NULL;   -- unique, but many NULLs allowed (filtered indexes need SET QUOTED_IDENTIFIER ON - the default in SSMS)
+
+INSERT INTO #Users (Email, Phone, Age) VALUES ('a@x.com', NULL, 30), ('b@x.com', NULL, 40);   -- two NULL phones: OK
+BEGIN TRY INSERT INTO #Users (Email, Age) VALUES ('a@x.com', 25); END TRY
+BEGIN CATCH SELECT ERROR_NUMBER() AS ErrNo; END CATCH;                                        -- 2627 duplicate key (UNIQUE)
+SELECT COUNT(*) AS Users FROM #Users;                                                          -- 2
+DROP TABLE #Users;</code></pre>
+</section>
+
+<section class="topic" data-title="Joins">
+<h2>Joins</h2>
+<table>
+<tr><th>Join</th><th>Returns</th></tr>
+<tr><td><code>INNER JOIN</code></td><td>Only matching rows from both tables</td></tr>
+<tr><td><code>LEFT [OUTER] JOIN</code></td><td>All rows from the left + matches (NULLs where no match)</td></tr>
+<tr><td><code>RIGHT [OUTER] JOIN</code></td><td>All rows from the right + matches</td></tr>
+<tr><td><code>FULL [OUTER] JOIN</code></td><td>All rows from both, matched where possible</td></tr>
+<tr><td><code>CROSS JOIN</code></td><td>Cartesian product (rows A × rows B)</td></tr>
+<tr><td><b>Self join</b></td><td>A table joined to itself (employee → manager)</td></tr>
+<tr><td><code>CROSS APPLY</code> / <code>OUTER APPLY</code></td><td>Like inner/left join to a table-valued function or correlated subquery (e.g. &quot;top 3 orders per customer&quot;)</td></tr>
+</table>
+<p>Row-count puzzles and examples are in <a href="05-sql-query-problems.html">05-sql-query-problems.md §13</a>. Remember: <b>NULL never matches NULL</b> in a join.</p>
+</section>
+
+<section class="topic" data-title="WHERE vs HAVING, ORDER of execution">
+<h2>WHERE vs HAVING, ORDER of execution</h2>
+<ul>
+<li><code>WHERE</code> filters <b>rows</b> before grouping (can't use aggregates); <code>HAVING</code> filters <b>groups</b> after <code>GROUP BY</code> (uses aggregates).</li>
+<li><b>Logical processing order:</b> <code>FROM/JOIN</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> → <code>SELECT</code> → <code>DISTINCT</code> → <code>ORDER BY</code> → <code>TOP/OFFSET</code>.
+That's why a column alias from <code>SELECT</code> can be used in <code>ORDER BY</code> but not in <code>WHERE</code>.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="DELETE vs TRUNCATE vs DROP">
+<h2>DELETE vs TRUNCATE vs DROP</h2>
+<table>
+<tr><th></th><th><code>DELETE</code></th><th><code>TRUNCATE</code></th><th><code>DROP</code></th></tr>
+<tr><td>Type</td><td>DML</td><td>DDL</td><td>DDL</td></tr>
+<tr><td>Removes</td><td>Rows (all or filtered with <code>WHERE</code>)</td><td><b>All</b> rows</td><td>The <b>table</b> itself (structure + data + indexes + permissions)</td></tr>
+<tr><td>WHERE</td><td>Yes</td><td>No</td><td>—</td></tr>
+<tr><td>Logging</td><td>Each row logged</td><td>Only page deallocations logged (minimal) → much faster</td><td>—</td></tr>
+<tr><td>Triggers</td><td>Fires <code>DELETE</code> triggers</td><td>Doesn't fire</td><td>—</td></tr>
+<tr><td>IDENTITY</td><td>Keeps the current value</td><td><b>Resets</b> to the seed</td><td>—</td></tr>
+<tr><td>Rollback</td><td>Yes (inside a transaction)</td><td><b>Yes</b> inside an explicit transaction in SQL Server</td><td>Yes inside a transaction</td></tr>
+<tr><td>FK-referenced table</td><td>Allowed</td><td><b>Not allowed</b></td><td>Not allowed while referenced</td></tr>
+<tr><td>Locks</td><td>Row/page locks</td><td>Table/schema lock</td><td>Schema lock</td></tr>
+</table>
+<pre data-lang="sql"><code class="language-sql">CREATE TABLE #T (Id INT IDENTITY, V CHAR(1));
+INSERT INTO #T (V) VALUES ('a'),('b'),('c');
+DELETE FROM #T;                    -- identity continues
+INSERT INTO #T (V) VALUES ('d');
+SELECT Id AS AfterDelete FROM #T;  -- 4
+TRUNCATE TABLE #T;                 -- identity resets
+INSERT INTO #T (V) VALUES ('e');
+SELECT Id AS AfterTruncate FROM #T;-- 1
+BEGIN TRAN; TRUNCATE TABLE #T; ROLLBACK;
+SELECT COUNT(*) AS RowsAfterRolledBackTruncate FROM #T;   -- 1  (TRUNCATE can be rolled back)
+DROP TABLE #T;</code></pre>
+</section>
+
+<section class="topic" data-title="Data types and NULL handling">
+<h2>Data types and NULL handling</h2>
+<ul>
+<li><code>CHAR(n)</code> fixed length, padded (codes like <code>'M'</code>, country codes). <code>VARCHAR(n)</code> variable length, non-Unicode (1 byte/char for ASCII).
+<code>NVARCHAR(n)</code> variable length <b>Unicode</b> (2 bytes/char in UCS-2/UTF-16) — names, any multilingual text. <code>VARCHAR(MAX)</code>/<code>NVARCHAR(MAX)</code> up to 2 GB.
+Mismatching <code>VARCHAR</code> column vs <code>NVARCHAR</code> parameter can cause implicit conversions and index scans.</li>
+<li><code>DATETIME2</code> (precise) over <code>DATETIME</code>; <code>DATE</code>, <code>TIME</code>, <code>DATETIMEOFFSET</code> (with time zone). <code>DECIMAL(p,s)</code> for money (not <code>FLOAT</code>).</li>
+<li><b><code>ISNULL(a, b)</code></b> — SQL Server-specific, 2 arguments, result type = type of the first argument (can truncate!).
+<b><code>COALESCE(a, b, c, ...)</code></b> — ANSI standard, many arguments, returns the first non-NULL, result type by precedence.</li>
+<li><b><code>COUNT(*)</code> vs <code>COUNT(1)</code> vs <code>COUNT(column)</code></b>: <code>COUNT(*)</code> and <code>COUNT(1)</code> both count <b>all rows</b> and perform the same (the optimiser
+treats them identically); <code>COUNT(column)</code> counts only <b>non-NULL</b> values of that column; <code>COUNT(DISTINCT col)</code> counts distinct non-NULL values.</li>
+<li>NULL comparisons: use <code>IS NULL</code> / <code>IS NOT NULL</code>, never <code>= NULL</code>.</li>
+</ul>
+<pre data-lang="sql"><code class="language-sql">CREATE TABLE #N (Id INT, Bonus INT NULL, ShortCode VARCHAR(2));
+INSERT INTO #N VALUES (1, 100, 'ab'), (2, NULL, NULL), (3, NULL, 'cd');
+SELECT COUNT(*) AS AllRows, COUNT(1) AS AlsoAll, COUNT(Bonus) AS NonNullBonus FROM #N;   -- 3 | 3 | 1
+SELECT Id, ISNULL(ShortCode, 'none') AS IsNullResult,        -- 'no'  (truncated to VARCHAR(2)!)
+           COALESCE(ShortCode, 'none') AS CoalesceResult      -- 'none'
+FROM #N WHERE Id = 2;
+DROP TABLE #N;</code></pre>
+</section>
+
+<section class="topic" data-title="UNION vs UNION ALL, INTERSECT, EXCEPT, IN vs EXISTS">
+<h2>UNION vs UNION ALL, INTERSECT, EXCEPT, IN vs EXISTS</h2>
+<ul>
+<li><code>UNION</code> combines result sets and <b>removes duplicates</b> (needs a sort/hash — slower). <code>UNION ALL</code> keeps duplicates (faster). Columns must match in number and compatible types.</li>
+<li><code>INTERSECT</code> — rows in both; <code>EXCEPT</code> — rows in the first but not the second.</li>
+<li><b><code>IN</code> vs <code>EXISTS</code></b>: <code>IN (subquery)</code> compares a value with a list; <code>EXISTS</code> checks whether the correlated subquery returns any row and
+stops at the first match. Modern optimisers often produce the same plan; <b><code>NOT IN</code> with a NULL in the subquery returns nothing</b> — use <code>NOT EXISTS</code>.</li>
+</ul>
+<pre data-lang="sql"><code class="language-sql">SELECT 1 AS x UNION SELECT 1 UNION SELECT 2;            -- 1, 2
+SELECT 1 AS x UNION ALL SELECT 1 UNION ALL SELECT 2;    -- 1, 1, 2
+SELECT x FROM (VALUES (1),(2),(3)) a(x) WHERE x NOT IN (SELECT y FROM (VALUES (1),(NULL)) b(y));   -- no rows!
+SELECT x FROM (VALUES (1),(2),(3)) a(x) WHERE NOT EXISTS (SELECT 1 FROM (VALUES (1),(NULL)) b(y) WHERE b.y = a.x);   -- 2, 3</code></pre>
+</section>
+
+<section class="topic" data-title="Normalization">
+<h2>Normalization</h2>
+<p>Goal: remove redundancy and update anomalies (insert/update/delete anomalies) by splitting data into related tables.</p>
+<table>
+<tr><th>Form</th><th>Rule</th><th>Example fix</th></tr>
+<tr><td><b>1NF</b></td><td>Atomic values, no repeating groups, each row unique (has a key)</td><td><code>Phones = '123, 456'</code> → separate <code>CustomerPhones</code> rows</td></tr>
+<tr><td><b>2NF</b></td><td>1NF + no <b>partial dependency</b> (non-key columns depend on the <b>whole</b> composite key)</td><td>In <code>OrderLines(OrderId, ProductId, ProductName)</code>, <code>ProductName</code> depends only on <code>ProductId</code> → move to <code>Products</code></td></tr>
+<tr><td><b>3NF</b></td><td>2NF + no <b>transitive dependency</b> (non-key → non-key)</td><td><code>Employees(DeptId, DeptName)</code> → <code>DeptName</code> depends on <code>DeptId</code> → move to <code>Departments</code></td></tr>
+<tr><td><b>BCNF</b></td><td>Every determinant is a candidate key (stricter 3NF)</td><td></td></tr>
+</table>
+<p><b>Denormalization</b> — intentionally adding redundancy (pre-computed totals, flattened reporting tables, read models) to speed up reads at
+the cost of extra writes/consistency work. Common in reporting/data warehouses (star schema) and NoSQL.
+<i>&quot;Why do we need normalization in DB design?&quot;</i> — data integrity, no duplicates to keep in sync, smaller storage, easier updates. OLTP systems
+are usually designed to 3NF.</p>
+</section>
+
+<section class="topic" data-title="Views">
+<h2>Views</h2>
+<p>A <b>view</b> is a stored <code>SELECT</code> (virtual table). Uses: simplify complex joins, <b>security</b> (expose only some columns/rows — grant SELECT on the
+view, not the tables), abstraction/backward compatibility when tables change, reusable reporting logic.</p>
+<ul>
+<li>Updatable if it references one base table without aggregates/DISTINCT (or with <code>INSTEAD OF</code> triggers).</li>
+<li><code>WITH SCHEMABINDING</code> prevents changing underlying tables in a way that breaks the view; <code>WITH CHECK OPTION</code> ensures inserts/updates through the view still satisfy its WHERE.</li>
+<li><b>Can a view have an index?</b> Yes — an <b>indexed view</b> (materialized view in SQL Server): <code>WITH SCHEMABINDING</code> + a <b>unique clustered index</b>;
+results are stored and maintained on every write (fast reads, slower writes). Other DBs call it a <b>materialized view</b>.</li>
+<li><b>Table vs view:</b> a table stores data; a (non-indexed) view stores only the query. <b>Stored procedure vs view:</b> a view is a reusable
+SELECT usable in other queries (no parameters, no DML logic); a procedure can take parameters, contain logic, DML, transactions, and return multiple result sets but can't be used in a <code>FROM</code>.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Stored procedures vs functions">
+<h2>Stored procedures vs functions</h2>
+<table>
+<tr><th></th><th>Stored procedure</th><th>Function (UDF)</th></tr>
+<tr><td>Returns</td><td>0..n result sets, output parameters, return code (int)</td><td><b>Must</b> return a value: scalar or table</td></tr>
+<tr><td>Use in SELECT/WHERE/JOIN</td><td><b>No</b> (only <code>EXEC</code>)</td><td><b>Yes</b></td></tr>
+<tr><td>DML (INSERT/UPDATE/DELETE) on tables</td><td>Yes</td><td><b>No</b> (only on table variables inside)</td></tr>
+<tr><td>Transactions, TRY/CATCH</td><td>Yes</td><td>No transactions; no TRY/CATCH</td></tr>
+<tr><td>Call the other</td><td>SP can call functions</td><td>Function can't call SPs</td></tr>
+<tr><td>Dynamic SQL, temp tables</td><td>Yes</td><td>No</td></tr>
+<tr><td>Types</td><td>—</td><td>Scalar, inline table-valued (fast, like a parameterised view), multi-statement table-valued</td></tr>
+</table>
+<p><b>Pros of stored procedures:</b> security (EXECUTE permission only, prevents ad-hoc access), fewer network round trips for multi-step logic,
+<b>plan caching and reuse</b>, central place for data logic that DBAs can tune, parameterisation prevents injection.
+<b>Cons:</b> business logic split between app and DB, harder to unit test/version/debug, vendor lock-in, scaling the DB is harder than scaling app servers.
+<i>&quot;Why is an SP faster?&quot;</i> (interviewer wanted &quot;precompiled&quot;) — accurate answer: SPs are <b>not precompiled</b> at creation; they're compiled on first
+execution and the <b>plan is cached and reused</b>; parameterised ad-hoc queries also get cached plans. SPs also reduce network traffic.
+<i>&quot;Why choose SPs over C# services?&quot;</i> — heavy set-based data processing close to the data; otherwise keep business rules in the application layer.
+<i>&quot;Where should complicated business logic live — backend or DB?&quot;</i> — in the backend (testable, scalable, versioned); the DB does set-based data
+operations and integrity constraints.</p>
+<p><b>Scalar UDF performance:</b> scalar functions in a <code>SELECT</code> used to run <b>row by row</b> (SQL Server 2019 adds scalar UDF inlining); prefer inline TVFs.</p>
+<pre data-lang="sql"><code class="language-sql">CREATE FUNCTION dbo.fn_FullName (@First VARCHAR(50), @Last VARCHAR(50)) RETURNS VARCHAR(101)
+AS BEGIN RETURN CONCAT(@First, ' ', @Last); END;</code></pre>
+<pre data-lang="sql"><code class="language-sql">SELECT dbo.fn_FullName('Ada', 'Lovelace') AS FullName;   -- Ada Lovelace  (usable inside SELECT)
+DROP FUNCTION dbo.fn_FullName;</code></pre>
+</section>
+
+<section class="topic" data-title="Triggers and magic tables">
+<h2>Triggers and magic tables</h2>
+<p>A <b>trigger</b> is code that runs automatically on an event.</p>
+<ul>
+<li><b>DML triggers</b>: <code>AFTER</code> (FOR) <code>INSERT/UPDATE/DELETE</code> — after the statement, inside the same transaction; <code>INSTEAD OF</code> — replaces the statement (often on views).</li>
+<li><b>DDL triggers</b>: on <code>CREATE/ALTER/DROP</code> (auditing schema changes). <b>Logon triggers</b>.</li>
+<li><b>Magic tables</b> = the virtual <b><code>inserted</code></b> and <b><code>deleted</code></b> tables available inside DML triggers: INSERT → <code>inserted</code>; DELETE → <code>deleted</code>;
+UPDATE → <code>deleted</code> = old values, <code>inserted</code> = new values. (They're also used by the <code>OUTPUT</code> clause.)</li>
+<li><b>Use cases</b>: audit trails, enforcing complex rules, maintaining derived data. <b>Cons</b>: hidden logic, performance cost (run per statement
+for every row affected — write them set-based!), harder debugging, recursion/nesting issues.</li>
+<li><b>Alternatives to triggers</b> (asked): application-level logic/domain events, <code>OUTPUT</code> clause, CHECK/FK constraints, <b>temporal tables</b>
+(automatic history), Change Data Capture / Change Tracking, EF Core <code>SaveChanges</code> interceptors for auditing.</li>
+</ul>
+<pre data-lang="sql"><code class="language-sql">CREATE TABLE dbo.Accounts (Id INT PRIMARY KEY, Balance DECIMAL(10,2));
+CREATE TABLE dbo.AccountAudit (AccountId INT, OldBalance DECIMAL(10,2), NewBalance DECIMAL(10,2), ChangedAt DATETIME2 DEFAULT SYSUTCDATETIME());</code></pre>
+<pre data-lang="sql"><code class="language-sql">CREATE TRIGGER dbo.trg_Accounts_Audit ON dbo.Accounts
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO dbo.AccountAudit (AccountId, OldBalance, NewBalance)
+    SELECT d.Id, d.Balance, i.Balance                          -- deleted = before, inserted = after
+    FROM inserted i JOIN deleted d ON d.Id = i.Id              -- set-based: works for multi-row updates
+    WHERE i.Balance &lt;&gt; d.Balance;
+END;</code></pre>
+<pre data-lang="sql"><code class="language-sql">INSERT INTO dbo.Accounts VALUES (1, 100), (2, 50);
+UPDATE dbo.Accounts SET Balance = Balance + 10;               -- one statement, two rows -&gt; two audit rows
+SELECT AccountId, OldBalance, NewBalance FROM dbo.AccountAudit ORDER BY AccountId;   -- 1 100-&gt;110 | 2 50-&gt;60
+DROP TABLE dbo.AccountAudit; DROP TABLE dbo.Accounts;</code></pre>
+<p><b>Audit tables</b> (asked): store who/when/what changed (old and new values) — via triggers, temporal tables (<code>SYSTEM_VERSIONING = ON</code>), CDC, or app-level auditing.</p>
+</section>
+
+<section class="topic" data-title="CTE vs temp table vs table variable vs subquery">
+<h2>CTE vs temp table vs table variable vs subquery</h2>
+<table>
+<tr><th></th><th>CTE</th><th>Temp table <code>#T</code></th><th>Table variable <code>@T</code></th><th>Derived table / subquery</th></tr>
+<tr><td>Scope</td><td><b>Single statement</b> right after it</td><td>Session / procedure (global <code>##T</code>: all sessions until the creator disconnects)</td><td>Batch/procedure</td><td>Single statement</td></tr>
+<tr><td>Stored</td><td>Not materialised (inlined into the query)</td><td>In <b>tempdb</b>, real table</td><td>In <b>tempdb</b> too (not &quot;memory only&quot; — a myth)</td><td>Inline</td></tr>
+<tr><td>Statistics / indexes</td><td>—</td><td><b>Yes</b>: statistics, any indexes</td><td>Limited (PK/unique, inline indexes), poor cardinality estimates (better in 2019 with deferred compilation)</td><td>—</td></tr>
+<tr><td>Transactions</td><td>—</td><td>Participate in rollback</td><td><b>Not affected by ROLLBACK</b></td><td>—</td></tr>
+<tr><td>Recursion</td><td><b>Yes</b> (recursive CTE)</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Best for</td><td>Readability, recursion, de-duplication with ROW_NUMBER</td><td>Large intermediate results reused many times, needs indexes</td><td>Small sets (&lt; ~100 rows), TVPs</td><td>Simple one-off filters</td></tr>
+</table>
+<ul>
+<li><i>&quot;CTE vs subquery performance?&quot;</i> — usually <b>the same plan</b> (a non-recursive CTE is just a named subquery); CTEs win on readability and can
+be referenced multiple times in the same statement (but are re-evaluated each time). For heavy reuse, materialise into a temp table.</li>
+<li><i>&quot;Can we define nested CTEs?&quot;</i> — you can define <b>multiple CTEs</b> in one <code>WITH</code>, separated by commas, and later ones can reference earlier ones;
+you can't put a <code>WITH</code> <i>inside</i> another CTE definition.</li>
+<li><i>&quot;Which do you prefer: JOINs, CTE or temp tables?&quot;</i> — joins/CTEs for most queries; temp tables to break a complex query into steps with indexes/statistics when the optimiser struggles.</li>
+<li><b>Local <code>#temp</code> vs global <code>##temp</code></b>: local is visible to the creating session only and dropped when it ends; global is visible to all sessions
+and dropped when the creating session ends and no one uses it. Use global rarely (cross-session staging).</li>
+</ul>
+<pre data-lang="sql"><code class="language-sql">DECLARE @tv TABLE (Id INT);
+CREATE TABLE #tt (Id INT);
+BEGIN TRAN;
+    INSERT INTO @tv VALUES (1);
+    INSERT INTO #tt VALUES (1);
+ROLLBACK;
+SELECT (SELECT COUNT(*) FROM @tv) AS TableVariableRows,   -- 1 : table variables ignore ROLLBACK
+       (SELECT COUNT(*) FROM #tt) AS TempTableRows;       -- 0
+DROP TABLE #tt;</code></pre>
+<pre data-lang="sql"><code class="language-sql">-- Multiple CTEs chained in one WITH
+WITH Sales AS (SELECT * FROM (VALUES ('A',100),('B',300),('A',50)) v(Rep, Amount)),
+     Totals AS (SELECT Rep, SUM(Amount) AS Total FROM Sales GROUP BY Rep)
+SELECT Rep, Total FROM Totals WHERE Total &gt; 120 ORDER BY Rep;   -- A 150 | B 300</code></pre>
+</section>
+
+<section class="topic" data-title="Cursors">
+<h2>Cursors</h2>
+<p>A cursor processes a result set <b>row by row</b> (<code>DECLARE CURSOR</code> → <code>OPEN</code> → <code>FETCH NEXT</code> loop → <code>CLOSE</code> → <code>DEALLOCATE</code>).
+<b>Disadvantages:</b> slow (RBAR — row by agonising row), locks held longer, more tempdb/memory, verbose. <b>Alternatives:</b> set-based
+<code>UPDATE ... FROM</code>/<code>MERGE</code>, window functions, <code>WHILE</code> loops over a key (still row-wise), or do it in the app. Use cursors only for genuinely
+procedural tasks (e.g. calling an SP per row for admin scripts).</p>
+<pre data-lang="sql"><code class="language-sql">DECLARE @name SYSNAME, @n INT = 0;
+DECLARE c CURSOR LOCAL FAST_FORWARD FOR SELECT TOP 3 name FROM sys.objects ORDER BY name;
+OPEN c;
+FETCH NEXT FROM c INTO @name;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SET @n += 1;
+    FETCH NEXT FROM c INTO @name;
+END
+CLOSE c; DEALLOCATE c;
+SELECT @n AS RowsProcessed;    -- 3</code></pre>
+</section>
+
+<section class="topic" data-title="MERGE (upsert)">
+<h2>MERGE (upsert)</h2>
+<p><code>MERGE</code> performs INSERT/UPDATE/DELETE in one statement by comparing a source to a target. <i>&quot;MERGE vs INSERT?&quot;</i> — MERGE synchronises (upsert);
+INSERT only adds. Be careful: MERGE has had concurrency edge cases — use <code>HOLDLOCK</code> or separate <code>UPDATE</code> + <code>INSERT ... WHERE NOT EXISTS</code> under a transaction.</p>
+<pre data-lang="sql"><code class="language-sql">CREATE TABLE #Target (Id INT PRIMARY KEY, Price DECIMAL(10,2));
+INSERT INTO #Target VALUES (1, 10), (2, 20), (3, 30);
+MERGE #Target WITH (HOLDLOCK) AS t
+USING (VALUES (2, 25.0), (4, 40.0)) AS s (Id, Price)
+   ON t.Id = s.Id
+WHEN MATCHED THEN UPDATE SET Price = s.Price
+WHEN NOT MATCHED BY TARGET THEN INSERT (Id, Price) VALUES (s.Id, s.Price)
+WHEN NOT MATCHED BY SOURCE AND t.Id = 3 THEN DELETE
+OUTPUT $action AS Action, inserted.Id AS NewId, deleted.Id AS OldId;   -- UPDATE 2 | INSERT 4 | DELETE 3 (row order may vary)
+SELECT Id, Price FROM #Target ORDER BY Id;                               -- 1 10 | 2 25 | 4 40
+DROP TABLE #Target;</code></pre>
+</section>
+
+<section class="topic" data-title="Subqueries and correlated subqueries">
+<h2>Subqueries and correlated subqueries</h2>
+<ul>
+<li><b>Subquery</b>: a query inside another (<code>WHERE DeptId IN (SELECT ...)</code>), evaluated once.</li>
+<li><b>Correlated subquery</b>: references columns of the outer query, conceptually evaluated <b>per outer row</b> (<code>WHERE Salary &gt; (SELECT AVG(Salary) FROM Employees e2 WHERE e2.DeptId = e1.DeptId)</code>).
+Often rewritten as a join/window function for performance.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Other objects and features they ask about">
+<h2>Other objects and features they ask about</h2>
+<ul>
+<li><b>Computed columns</b>: <code>Total AS (Quantity * UnitPrice)</code>; <code>PERSISTED</code> stores the value and allows indexing.</li>
+<li><b>IDENTITY vs SEQUENCE</b>: identity is per table; a <code>SEQUENCE</code> is a standalone object usable across tables (<code>NEXT VALUE FOR</code>), cacheable — good for
+&quot;generate policy IDs sequentially without concurrency problems&quot;.</li>
+<li><b><code>SCOPE_IDENTITY()</code></b> (last identity in the current scope — use this) vs <code>@@IDENTITY</code> (any scope, e.g. a trigger's insert) vs <code>IDENT_CURRENT('table')</code> (any session).</li>
+<li><b>SQL Server Agent jobs</b> (asked &quot;jobs in SQL Server&quot;): scheduled tasks (backups, index maintenance, ETL). Azure SQL Database has no Agent → Elastic Jobs, Azure Automation, Functions/Logic Apps, Data Factory.</li>
+<li><b>Linked servers</b>: query another server (<code>SELECT * FROM [Server].[Db].[dbo].[Table]</code> / <code>OPENQUERY</code>) via OLE DB/ODBC; distributed queries are slow and need MSDTC for transactions.</li>
+<li><b>Exporting DB data to a file</b>: <code>bcp</code>, SSIS/Data Factory, <code>sqlcmd -o</code>, SSMS export wizard, app code streaming to CSV.</li>
+<li><b>Partitioning a table</b>: split a large table into partitions by a key (e.g. <code>OrderDate</code> per month) via a partition function + scheme → partition elimination, fast archiving with <code>SWITCH</code>.</li>
+<li><b>Isolated table / temporal tables</b>: <code>SYSTEM_VERSIONING</code> keeps full row history automatically.</li>
+<li><b>Date queries</b>: <code>GETDATE()</code>, <code>SYSUTCDATETIME()</code>, <code>DATEADD</code>, <code>DATEDIFF</code>, <code>EOMONTH</code>, <code>FORMAT</code> (slow), <code>CAST(x AS DATE)</code>.</li>
+<li><b>String functions</b>: <code>CONCAT</code>, <code>STRING_AGG</code> (2017+), <code>STRING_SPLIT</code>, <code>TRIM</code>, <code>SUBSTRING</code>, <code>CHARINDEX</code>, <code>REPLACE</code>.</li>
+<li><b>&quot;Collapse&quot; in SQL</b> (asked) — not a T-SQL keyword; usually means grouping rows (<code>GROUP BY</code> + <code>STRING_AGG</code>) or the SSMS outline. Clarify what they mean.</li>
+<li><b>SSRS</b> (one company): report types (tabular, matrix, chart, drill-down, <b>drill-through</b>, sub-reports, parameterised, linked); drill-through parameters are
+passed via <i>Action → Go to report</i> with parameter mappings; cascading parameters = parameter B's dataset filtered by parameter A; large exports
+→ use paging, avoid Excel for millions of rows (Excel's limit is 1,048,576 rows) — export CSV or split, and push heavy aggregation into SQL.</li>
+</ul>
+</section>
+
+<div class="footer-nav"><a href="index.html">&larr; Section home</a><a href="02-indexes-performance.html">Next: Indexes, Execution Plans and SQL Performance Tuning &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

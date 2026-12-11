@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI, GenAI and AI Tools - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="06-ai">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Cloud / DevOps / AI home</a>
+  <h1>&#129302; AI, GenAI, Agents</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#129302; AI, Generative AI, Agents and AI Coding Tools</h1>
+  <p>Recent interviews (2025-2026) ask: "Do you use AI tools? What impact? How do you write prompts? What is RAG / Agentic AI?" Be ready.</p>
+  <div class="chips"><span class="chip">3 topics</span><span class="chip">Glossary</span><span class="chip">Prompt template</span><span class="chip">30-second answers</span></div>
+</div>
+
+<section class="topic" data-title="Core concepts (AI, LLM, RAG, Agents)">
+<h2>Core concepts: the AI glossary</h2>
+<div class="box story"><b>&#127891; Story</b>An LLM is a brilliant intern who has read most of the internet but has never seen <i>your</i> company's documents and sometimes confidently makes things up. RAG hands the intern the right documents before they answer. An agent gives the intern a phone, a database login and permission to act, with a manager watching.</div>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><b>AI</b></td><td>Systems performing tasks that normally need human intelligence</td></tr>
+<tr><td><b>Machine Learning</b></td><td>Models learn patterns from data instead of explicit rules (classification, regression, recommendations)</td></tr>
+<tr><td><b>Deep learning</b></td><td>ML with multi-layer neural networks (vision, speech, language)</td></tr>
+<tr><td><b>NLP</b></td><td>Understanding/generating human language (sentiment, translation, entity extraction)</td></tr>
+<tr><td><b>Generative AI</b></td><td>Models that <b>generate new content</b> (text, code, images, audio) from a prompt</td></tr>
+<tr><td><b>LLM</b></td><td>A transformer neural network trained on huge text corpora to <b>predict the next token</b>; follows instructions, summarises, reasons, writes code (GPT, Claude, Gemini, Llama)</td></tr>
+<tr><td><b>Token</b></td><td>Unit of text the model processes (~3/4 of an English word); context windows and pricing are in tokens</td></tr>
+<tr><td><b>Context window</b></td><td>How much text (prompt + documents + conversation) the model can consider at once</td></tr>
+<tr><td><b>Prompt / system prompt</b></td><td>Input instructions; the system prompt sets behaviour/role</td></tr>
+<tr><td><b>Embedding</b></td><td>A vector representing the meaning of text; similar meanings are nearby (semantic search)</td></tr>
+<tr><td><b>RAG</b></td><td>Retrieve relevant documents (vector/hybrid search) and put them in the prompt so the LLM answers from <b>your data</b> with citations. Reduces hallucination, no retraining</td></tr>
+<tr><td><b>Fine-tuning</b></td><td>Further training on your examples to change style/format/domain behaviour</td></tr>
+<tr><td><b>Hallucination</b></td><td>Confident but wrong output. Mitigate: grounding (RAG), citations, validation, lower temperature, human review</td></tr>
+<tr><td><b>Agent / Agentic AI</b></td><td>An LLM that <b>plans and acts</b> in a loop: chooses tools (APIs, DB queries, code execution, search), observes results, iterates until done</td></tr>
+<tr><td><b>Tool / function calling</b></td><td>The model outputs a structured call (<code>get_order_status(orderId)</code>) that your code executes and returns to the model</td></tr>
+<tr><td><b>MCP</b></td><td>Model Context Protocol: an open protocol connecting AI assistants/agents to tools and data via standard "servers"</td></tr>
+<tr><td><b>Multi-agent</b></td><td>Several specialised agents (planner, coder, reviewer) collaborating</td></tr>
+</table>
+<h3>GenAI vs Agentic AI</h3>
+<div class="grid">
+<div class="card"><span class="emoji">&#9997;&#65039;</span><h4>GenAI</h4>Produces content in response to a prompt (one-shot or chat).</div>
+<div class="card"><span class="emoji">&#129470;</span><h4>Agentic AI</h4>Pursues a goal autonomously: plans steps, calls tools, reads results, acts (book a meeting, fix a failing test, triage a ticket), usually with guardrails and human approval for risky actions.</div>
+</div>
+<p><b>Where does the LLM fit?</b> It's the "brain": generates text in GenAI; in agents it reasons about the next step and chooses tools.</p>
+<div class="flow"><span class="n alt">Goal</span><span class="ar">&rarr;</span><span class="n">LLM plans</span><span class="ar">&rarr;</span><span class="n">Calls tool</span><span class="ar">&rarr;</span><span class="n">Observes result</span><span class="ar">&rarr;</span><span class="n">Loop until done</span><span class="ar">&rarr;</span><span class="n good">Answer / action</span></div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: Concepts</h3>
+<div class="qa"><div class="q">What is an LLM?</div><div class="a">"A transformer trained on huge text corpora to predict the next token. It follows instructions, summarises, reasons and writes code, within a limited context window measured in tokens."</div></div>
+<div class="qa"><div class="q">What is RAG and why use it?</div><div class="a">"Retrieval-Augmented Generation: I search my own documents with vector or hybrid search and put the relevant chunks in the prompt, so the model answers from my data with citations. It reduces hallucination without retraining."</div></div>
+<div class="qa"><div class="q">GenAI vs agentic AI?</div><div class="a">"GenAI produces content from a prompt. Agentic AI pursues a goal in a loop: it plans, calls tools, observes results and acts, with guardrails and human approval for risky actions."</div></div>
+<div class="qa"><div class="q">RAG vs fine-tuning?</div><div class="a">"RAG injects fresh, private knowledge at query time and cites sources. Fine-tuning changes the model's style, format or domain behaviour. For company knowledge I start with RAG."</div></div>
+<div class="qa"><div class="q">How do you reduce hallucinations?</div><div class="a">"Ground with RAG and citations, validate outputs, lower temperature, constrain with structured output, and keep human review for important decisions."</div></div>
+<div class="qa"><div class="q">What is MCP?</div><div class="a">"Model Context Protocol, an open standard that lets AI assistants connect to tools and data sources through standard servers."</div></div>
+</div>
+<h3 class="quiz-title">&#127919; Quick quiz</h3>
+<div class="qa"><div class="q">A chatbot must answer from your 5,000 internal PDFs and cite pages. Fine-tune or RAG?</div><div class="a">RAG: chunk, embed, store in a vector index, retrieve top chunks per question, prompt the LLM with them, return citations.</div></div>
+</section>
+
+<section class="topic" data-title="Building AI features in .NET">
+<h2>Building AI features in a .NET application</h2>
+<ul>
+<li><b>Providers:</b> Azure OpenAI / Azure AI Foundry, OpenAI, Anthropic (Claude), or open models, via official SDKs or abstractions.</li>
+<li><b>.NET libraries:</b> <b>Microsoft.Extensions.AI</b> (<code>IChatClient</code>), <b>Semantic Kernel</b> (plugins/functions, planners, memory, agents), Azure AI Search for RAG vectors.</li>
+</ul>
+<h3>RAG architecture</h3>
+<div class="mermaid">
+flowchart LR
+  D[Documents] --> C[Chunk]
+  C --> E[Create embeddings]
+  E --> V[(Vector index: Azure AI Search / Cosmos / pgvector / Qdrant)]
+  Q[User question] --> QE[Embed query]
+  QE --> R[Retrieve top chunks: hybrid + rerank]
+  V --> R
+  R --> L[LLM with chunks in prompt]
+  L --> A[Answer with citations]
+</div>
+<h3>Production concerns</h3>
+<div class="grid">
+<div class="card"><span class="emoji">&#128737;&#65039;</span><h4>Security</h4>Prompt injection: treat retrieved/user content as data, restrict tools, validate outputs.</div>
+<div class="card"><span class="emoji">&#128274;</span><h4>Privacy</h4>PII and data residency, content filtering.</div>
+<div class="card"><span class="emoji">&#128176;</span><h4>Cost and speed</h4>Tokens and latency: streaming, caching, smaller models for simple tasks.</div>
+<div class="card"><span class="emoji">&#128202;</span><h4>Quality</h4>Evaluation: test sets, groundedness metrics.</div>
+<div class="card"><span class="emoji">&#128065;&#65039;</span><h4>Observability</h4>Log prompts/responses safely, OpenTelemetry GenAI conventions, rate limits/retries.</div>
+<div class="card"><span class="emoji">&#129489;</span><h4>Human-in-the-loop</h4>For actions with real consequences.</div>
+</div>
+<h3>Project examples to mention</h3>
+<ul>
+<li>Document data extraction (resumes/invoices to structured JSON)</li>
+<li>Support-ticket summarisation and routing</li>
+<li>Natural-language search over internal docs (RAG)</li>
+<li>Code review assistant in CI</li>
+<li>Chatbot over a product catalogue with function calling to the Orders API</li>
+</ul>
+<div class="box trap"><b>&#129704; Bot Framework (older stack, asked by one company)</b>Azure Bot Service + Bot Framework SDK: <b>dialogs</b> (waterfall/component for multi-turn), turn context, state (user/conversation), channels (Teams, web chat), and <b>LUIS</b> (intents and entities), now retired in favour of <b>CLU</b> in Azure AI Language and increasingly LLM-based bots.</div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: AI in .NET</h3>
+<div class="qa"><div class="q">How would you add a chatbot over company docs in .NET?</div><div class="a">"RAG: ingest, chunk, embed and index documents in Azure AI Search. At question time embed the query, retrieve top chunks with hybrid search, call the LLM through Microsoft.Extensions.AI or Semantic Kernel with the chunks in the prompt, and return citations. Add prompt-injection protection, PII handling, evaluation and observability."</div></div>
+<div class="qa"><div class="q">What are the production risks of LLM features?</div><div class="a">"Prompt injection, PII leakage, cost and latency, hallucinations, and lack of evaluation. I mitigate with input/output validation, content filters, caching and smaller models, test sets, telemetry and human approval for actions."</div></div>
+<div class="qa"><div class="q">Semantic Kernel vs Microsoft.Extensions.AI?</div><div class="a">"Microsoft.Extensions.AI gives the IChatClient abstraction over providers. Semantic Kernel adds plugins, planners, memory and agents on top."</div></div>
+</div>
+</section>
+
+<section class="topic" data-title="AI coding tools + prompting">
+<h2>AI coding tools: how to talk about your usage</h2>
+<p><b>Tools:</b> GitHub Copilot (inline completions, chat, <b>agent mode</b>, code review, coding agent assigned to issues), Claude Code (terminal/IDE agent), Cursor, ChatGPT/Claude chat, Amazon Q Developer, Gemini Code Assist.</p>
+<h3>What interviewers want: concrete use + judgement</h3>
+<div class="grid">
+<div class="card"><span class="emoji">&#9989;</span><h4>Where it helps</h4>Boilerplate (DTOs, mappings, EF configs), unit tests and edge cases, regex/LINQ/SQL drafts, explaining legacy code, migration suggestions (.NET Framework to .NET 8), docs and PR descriptions, debugging from stack traces, scaffolding React components.</div>
+<div class="card"><span class="emoji">&#128208;</span><h4>You stay accountable</h4>Review every line, run tests, check security (no secrets in prompts, licensing), verify APIs actually exist (models hallucinate methods), keep changes small.</div>
+<div class="card"><span class="emoji">&#128200;</span><h4>Impact example</h4>"~20-30% faster on boilerplate and tests; no change in review standards."</div>
+<div class="card"><span class="emoji">&#129309;</span><h4>Team practice</h4>Shared instructions (<code>.github/copilot-instructions.md</code>, <code>CLAUDE.md</code>) and agreed rules on what may be shared with AI tools.</div>
+</div>
+
+<h3>Prompting well: the 5-part formula</h3>
+<div class="flow"><span class="n">1 Context</span><span class="ar">&rarr;</span><span class="n">2 Task</span><span class="ar">&rarr;</span><span class="n">3 Constraints</span><span class="ar">&rarr;</span><span class="n">4 Acceptance criteria</span><span class="ar">&rarr;</span><span class="n good">5 Process (plan first)</span></div>
+<table>
+<tr><th>Part</th><th>What to include</th></tr>
+<tr><td>Context</td><td>Stack and versions (.NET 8, EF Core, minimal APIs/controllers), project structure, patterns to follow ("follow <code>OrdersController</code> and <code>IOrderService</code>")</td></tr>
+<tr><td>Task</td><td>Route, verb, request/response DTOs, validation rules, status codes, authorization policy</td></tr>
+<tr><td>Constraints</td><td>Coding standards, no new packages, async + CancellationToken, logging conventions, ProblemDetails error format</td></tr>
+<tr><td>Acceptance criteria</td><td>xUnit/Moq tests for success, validation failure, not-found; build and tests must pass</td></tr>
+<tr><td>Process</td><td>Ask for a <b>plan first</b>, implement in small steps, review the diff, iterate with specific feedback</td></tr>
+</table>
+<pre data-lang="Example agent-mode prompt"><code>In src/Orders.Api add GET /api/orders/{id}/invoice returning InvoiceDto (see Contracts/).
+Follow the pattern in OrdersController. Use IInvoiceService (create it in Application with an
+EF Core implementation in Infrastructure). Require policy CanReadOrders. Return 404 if the
+order doesn't exist, ProblemDetails for errors. Add xUnit tests for 200/404.
+Don't add NuGet packages. Show me the plan before writing code.</code></pre>
+<div class="box warn"><b>&#10060; Vague prompt: "Plan a workshop with my team followed by dinner"</b>Missing context and constraints: team size, date/time, location, budget, workshop goal/agenda, duration, dietary needs, expected output format (agenda? email? checklist?). A good prompt states role, goal, context, constraints, and desired output format; or asks the model to ask clarifying questions first.</div>
+<div class="box story"><b>&#129520; Claude Code skills (asked)</b>Reusable, packaged instructions (a <code>SKILL.md</code> with optional scripts/resources) that Claude loads when a task matches, e.g. "our deployment checklist" or "how we write migrations", so the agent follows team workflows consistently. Related: <code>CLAUDE.md</code> project memory, slash commands, hooks (scripts on events), MCP servers for tools.</div>
+<div class="box tip"><b>Your perspective on AI tools</b>Positive but disciplined: they accelerate learning and routine work. Risks: over-reliance, subtle bugs, security/licensing leaks. Mitigate with reviews, tests, policies and strong fundamentals (which is why interviews still test them).</div>
+<div class="box s30"><h3>&#9201;&#65039; 30-second answers: AI tools</h3>
+<div class="qa"><div class="q">Do you use AI tools? What's the impact?</div><div class="a">"Yes: Copilot and chat assistants for boilerplate, tests, explaining legacy code, regex/SQL drafts and PR descriptions. Roughly 20 to 30% faster on boilerplate and tests, but I review every line, run tests, check security and verify APIs exist. I'm accountable for the code."</div></div>
+<div class="qa"><div class="q">How do you write a good prompt in agent mode?</div><div class="a">"Context (stack, patterns to follow), a precise task, constraints (standards, no new packages), acceptance criteria (tests that must pass), and ask for a plan first. Then I review the diff and iterate."</div></div>
+<div class="qa"><div class="q">What are the risks of AI coding tools?</div><div class="a">"Hallucinated APIs, subtle bugs, leaking secrets or code, licensing, and over-reliance. I use reviews, tests, team policies and keep my fundamentals strong."</div></div>
+<div class="qa"><div class="q">What are Claude Code skills?</div><div class="a">"Packaged instructions in a SKILL.md, with optional scripts, that the agent loads when a task matches, so it follows team-specific workflows like deployments or migrations consistently."</div></div>
+</div>
+<h3 class="quiz-title">&#127919; Quick quiz</h3>
+<div class="qa"><div class="q">Rewrite "make an endpoint for invoices" as a good prompt.</div><div class="a">Add context (stack, patterns), the exact route/verb/DTOs/status codes/auth, constraints (no new packages, ProblemDetails), acceptance criteria (xUnit tests for 200/404), and "show me the plan first". See the example above.</div></div>
+</section>
+
+<div class="footer-nav"><a href="05-messaging-brokers.html">&larr; Brokers</a><a href="index.html">Back to home &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

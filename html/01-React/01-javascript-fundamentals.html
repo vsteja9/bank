@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript Fundamentals (for React interviews) - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="01-01-javascript-fundamentals">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; React and Frontend home</a>
+  <h1>&#128312; JavaScript Fundamentals (for React interviews)</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128312; JavaScript Fundamentals (for React interviews)</h1>
+  <p>React and Frontend: page 1 of 7. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">13 topics</span><span class="chip">12 code samples</span></div>
+</div>
+<div class="intro">
+<p>Every <code>javascript</code> block runs as-is in the browser console, Node.js, or an online JS playground (jsfiddle, playcode, programiz).</p>
+</div>
+
+<section class="topic" data-title="var vs let vs const, hoisting">
+<h2><code>var</code> vs <code>let</code> vs <code>const</code>, hoisting</h2>
+<table>
+<tr><th></th><th><code>var</code></th><th><code>let</code></th><th><code>const</code></th></tr>
+<tr><td>Scope</td><td><b>Function</b></td><td><b>Block</b> <code>{}</code></td><td>Block</td></tr>
+<tr><td>Hoisted</td><td>Yes, initialised to <code>undefined</code></td><td>Yes, but in the <b>Temporal Dead Zone</b> until the declaration (ReferenceError)</td><td>Same as let</td></tr>
+<tr><td>Re-declare in same scope</td><td>Allowed</td><td>Error</td><td>Error</td></tr>
+<tr><td>Re-assign</td><td>Yes</td><td>Yes</td><td><b>No</b> (but object/array contents can still change)</td></tr>
+<tr><td>Global object property</td><td>Yes (<code>window.x</code>)</td><td>No</td><td>No</td></tr>
+</table>
+<p><b>Hoisting</b> = declarations are processed before code runs: <code>var</code> and function declarations are moved to the top of their scope (functions
+fully, <code>var</code> as <code>undefined</code>); <code>let/const/class</code> are hoisted but not initialised (TDZ).</p>
+<pre data-lang="javascript"><code class="language-javascript">console.log(a);          // undefined  (var hoisted)
+var a = 1;
+try { console.log(b); } catch (e) { console.log(e.name); }   // ReferenceError (TDZ)
+let b = 2;
+console.log(sayHi());    // hi  (function declarations are fully hoisted)
+function sayHi() { return &quot;hi&quot;; }
+
+const user = { name: &quot;Ann&quot; };
+user.name = &quot;Bob&quot;;        // allowed: the binding is constant, not the object
+console.log(user.name);  // Bob
+
+for (var i = 0; i &lt; 3; i++) setTimeout(() =&gt; console.log(&quot;var&quot;, i));   // var 3, var 3, var 3 (one shared i)
+for (let j = 0; j &lt; 3; j++) setTimeout(() =&gt; console.log(&quot;let&quot;, j));   // let 0, let 1, let 2 (new j per iteration)</code></pre>
+<p>TypeScript: same semantics — <code>var vs let in TypeScript</code> is the same answer (TS adds compile-time errors for using <code>let</code> before declaration).</p>
+</section>
+
+<section class="topic" data-title="== vs ===">
+<h2><code>==</code> vs <code>===</code></h2>
+<ul>
+<li><code>===</code> <b>strict equality</b>: no type conversion — types and values must match. <b>Use it by default.</b></li>
+<li><code>==</code> <b>loose equality</b>: converts types first (type coercion) → surprising results.</li>
+<li>Use <code>==</code> only for the idiom <code>x == null</code> (true for both <code>null</code> and <code>undefined</code>).</li>
+</ul>
+<pre data-lang="javascript"><code class="language-javascript">console.log(0 == &quot;0&quot;, 0 === &quot;0&quot;);          // true false
+console.log(null == undefined, null === undefined);   // true false
+console.log(&quot;&quot; == 0, [] == false);         // true true   (coercion surprises)
+console.log(NaN === NaN, Number.isNaN(NaN)); // false true</code></pre>
+</section>
+
+<section class="topic" data-title="Closures">
+<h2>Closures</h2>
+<p>A <b>closure</b> is a function that <b>remembers the variables of the scope where it was created</b>, even after that scope has finished.
+Uses: data privacy (module pattern), factories, memoisation, event handlers, React hooks (stale closure bugs!).</p>
+<pre data-lang="javascript"><code class="language-javascript">function outer() {
+  let count = 0;
+  return function inner() {
+    count++;
+    console.log(count);
+  };
+}
+const fn = outer();
+fn(); // 1
+fn(); // 2
+fn(); // 3   -&gt; count lives on inside the closure
+
+function makeCounter() {          // private state
+  let value = 0;
+  return { increment: () =&gt; ++value, get: () =&gt; value };
+}
+const c = makeCounter();
+c.increment(); c.increment();
+console.log(c.get(), c.value);    // 2 undefined (value is not reachable from outside)</code></pre>
+</section>
+
+<section class="topic" data-title="this, arrow functions vs normal functions, call/apply/bind">
+<h2><code>this</code>, arrow functions vs normal functions, call/apply/bind</h2>
+<ul>
+<li><b>Normal function</b>: <code>this</code> depends on <b>how it is called</b> (object before the dot, <code>new</code>, <code>call/apply/bind</code>; <code>undefined</code> in strict mode for a plain call).</li>
+<li><b>Arrow function</b>: has <b>no own <code>this</code></b> — it uses <code>this</code> from the surrounding (lexical) scope; also no <code>arguments</code>, can't be used with <code>new</code>.</li>
+<li><code>call(thisArg, a, b)</code>, <code>apply(thisArg, [a, b])</code> invoke immediately; <code>bind(thisArg)</code> returns a new function with <code>this</code> fixed.</li>
+</ul>
+<pre data-lang="javascript"><code class="language-javascript">const Person = {
+  name: &quot;&quot;,
+  age: &quot;&quot;,
+  setName: (name) =&gt; { this.name = name; },        // arrow: `this` is NOT Person
+  setAge: function (age) { this.age = age; }        // normal: `this` is Person
+};
+Person.setName(&quot;Rahul&quot;);
+Person.setAge(23);
+console.log(Person.name);   // &quot;&quot;   (empty string - the arrow function did not set it)
+console.log(Person.age);    // 23
+
+const user = {
+  name: &quot;Alice&quot;,
+  sayHi: function () { console.log(this.name); }
+};
+user.sayHi();                          // Alice
+const greet = user.sayHi;
+try { greet(); } catch (e) { console.log(&quot;TypeError&quot;); }   // detached call: sloppy mode -&gt; this = global object (prints undefined in Node, window.name in a browser); strict mode/ES modules -&gt; this = undefined -&gt; TypeError
+const bound = user.sayHi.bind(user);
+bound();                               // Alice
+
+function intro(greeting, punct) { return `${greeting}, I am ${this.name}${punct}`; }
+console.log(intro.call({ name: &quot;Bob&quot; }, &quot;Hi&quot;, &quot;!&quot;));      // Hi, I am Bob!
+console.log(intro.apply({ name: &quot;Cy&quot; }, [&quot;Hello&quot;, &quot;.&quot;])); // Hello, I am Cy.</code></pre>
+<p><b>Interview version note:</b> <code>const name = &quot;bob&quot;</code> at the top level and <code>greet()</code> detached: in a browser <b>non-module</b> script with sloppy
+mode <code>this</code> is <code>window</code> and <code>window.name</code> is the window's name (often <code>&quot;&quot;</code>) — <code>const</code> does <b>not</b> create a <code>window.name</code> property; in
+strict mode/modules it throws. So the answer is &quot;Alice, then <code>&quot;&quot;</code>/error depending on mode&quot;, and the fix is <code>bind</code> or an arrow wrapper.</p>
+</section>
+
+<section class="topic" data-title="Event loop, call stack, microtasks vs macrotasks">
+<h2>Event loop, call stack, microtasks vs macrotasks</h2>
+<p>JavaScript is <b>single-threaded</b>: one call stack. Async work (timers, network, DOM events) is handled by the environment (browser/Node), and
+callbacks are queued. The <b>event loop</b>: when the call stack is empty → run <b>all microtasks</b> (Promise <code>.then</code>, <code>queueMicrotask</code>, <code>await</code>
+continuations) → then <b>one macrotask</b> (setTimeout, setInterval, I/O, UI events) → repeat (rendering happens between macrotasks).
+<i>&quot;How is concurrency handled in JS?&quot;</i> — exactly this: non-blocking async I/O on one thread; real parallelism needs <b>Web Workers</b>.</p>
+<pre data-lang="javascript"><code class="language-javascript">console.log(&quot;Hello&quot;);
+setTimeout(() =&gt; { console.log(&quot;World&quot;); }, 0);           // macrotask
+Promise.resolve(&quot;Bye&quot;).then(data =&gt; console.log(data));   // microtask
+console.log(&quot;Sync end&quot;);
+// Hello
+// Sync end
+// Bye     &lt;- microtasks run before timers, even setTimeout(0)
+// World</code></pre>
+</section>
+
+<section class="topic" data-title="Promises, async/await">
+<h2>Promises, async/await</h2>
+<p>A <b>Promise</b> represents a future value: states <b>pending → fulfilled | rejected</b> (settled once). It resolves with <b>one</b> value
+(<i>&quot;how many values can a promise resolve?&quot;</i> → one; wrap several in an array/object). Methods: <code>then/catch/finally</code>, <code>Promise.all</code> (all succeed or
+first rejection), <code>Promise.allSettled</code> (all results), <code>Promise.race</code> (first settled), <code>Promise.any</code> (first fulfilled).
+<b>Observables vs Promises</b> (RxJS): Promise = one value, eager, not cancellable; Observable = 0..n values over time, lazy (runs on subscribe),
+cancellable (unsubscribe), operators (map, debounceTime, switchMap).</p>
+<pre data-lang="javascript"><code class="language-javascript">const test1 = value =&gt; value * 1;
+const test2 = value =&gt; value * 2;
+const value = 1;
+
+test(value)
+  .then(data =&gt; data + 5)
+  .then(data =&gt; console.log(data * 4))
+  .catch(err =&gt; console.log(err));
+
+function test(value) {
+  return new Promise((resolve, reject) =&gt; {
+    const a = test1(value);
+    const b = test2(value);
+    const c = a + b;
+    if (c === 3) resolve(c); else reject(&quot;Not applicable&quot;);
+    console.log(a);              // the executor keeps running after resolve()
+    console.log(b);
+  });
+}
+// 1
+// 2
+// 32    -&gt; (3 + 5) * 4, printed later because .then callbacks are microtasks</code></pre>
+<pre data-lang="javascript"><code class="language-javascript">async function getUser(id) {
+  const res = await fetch(`https://jsonplaceholder.typicode.com/users/${id}`);   // await pauses this function only
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+async function main() {
+  try {
+    const [u1, u2] = await Promise.all([getUser(1), getUser(2)]);   // parallel
+    console.log(u1.name, &quot;|&quot;, u2.name);
+  } catch (err) {
+    console.log(&quot;Failed:&quot;, err.message);
+  }
+}
+main();
+// Cancel a fetch: const ctrl = new AbortController(); fetch(url, { signal: ctrl.signal }); ctrl.abort();</code></pre>
+</section>
+
+<section class="topic" data-title="Primitive vs reference values, spread, destructuring">
+<h2>Primitive vs reference values, spread, destructuring</h2>
+<pre data-lang="javascript"><code class="language-javascript">let a = 1;
+let b = a;          // copy of the value
+a = 5;
+const obj1 = { greeting: &quot;hello&quot; };
+const obj2 = obj1;  // copy of the reference
+obj1[&quot;greeting&quot;] = &quot;Bye&quot;;
+console.log(a);     // 5
+console.log(b);     // 1
+console.log(obj1);  // { greeting: 'Bye' }
+console.log(obj2);  // { greeting: 'Bye' }  - same object
+
+const copy = { ...obj1, extra: true };               // spread: SHALLOW copy
+const nested = { user: { name: &quot;Ann&quot; } };
+const shallow = { ...nested };
+shallow.user.name = &quot;Changed&quot;;
+console.log(nested.user.name);                       // Changed (inner object shared)
+const deep = structuredClone(nested);                // deep copy (modern browsers / Node 17+)
+deep.user.name = &quot;Deep&quot;;
+console.log(nested.user.name, copy.extra);           // Changed true
+
+const { name, age = 30 } = { name: &quot;Ann&quot; };          // object destructuring with default
+const [first, , third, ...rest] = [1, 2, 3, 4, 5];  // array destructuring + rest
+console.log(name, age, first, third, rest);          // Ann 30 1 3 [ 4, 5 ]</code></pre>
+<p>Immutability matters in React: state updates must create <b>new</b> objects/arrays (<code>[...items, newItem]</code>, <code>{ ...user, name }</code>) so React detects the change.</p>
+</section>
+
+<section class="topic" data-title="Arrays: map, filter, find, reduce, higher-order functions">
+<h2>Arrays: map, filter, find, reduce, higher-order functions</h2>
+<p>A <b>higher-order function</b> takes and/or returns a function (<code>map</code>, <code>filter</code>, <code>reduce</code>, <code>setTimeout</code>, <code>debounce</code>).</p>
+<pre data-lang="javascript"><code class="language-javascript">const emp = [{ name: &quot;abc&quot;, id: 1 }, { name: &quot;abd&quot;, id: 2 }, { name: &quot;xyz&quot;, id: 3 }];
+
+console.log(emp.map(e =&gt; e.name));                   // [ 'abc', 'abd', 'xyz' ]  -&gt; transform every item (same length)
+console.log(emp.filter(e =&gt; e.name.startsWith(&quot;a&quot;)).map(e =&gt; e.name));   // [ 'abc', 'abd' ] -&gt; &quot;names starting with a&quot;
+console.log(emp.find(e =&gt; e.id === 2));              // { name: 'abd', id: 2 } -&gt; FIRST match or undefined
+console.log(emp.findIndex(e =&gt; e.id === 3));         // 2
+console.log(emp.some(e =&gt; e.id &gt; 2), emp.every(e =&gt; e.id &gt; 0));   // true true
+console.log([1, 2, 3, 4].reduce((sum, n) =&gt; sum + n, 0));          // 10 -&gt; fold to one value
+
+const byFirstLetter = emp.reduce((acc, e) =&gt; {       // group with reduce
+  (acc[e.name[0]] ??= []).push(e.name);
+  return acc;
+}, {});
+console.log(byFirstLetter);                          // { a: [ 'abc', 'abd' ], x: [ 'xyz' ] }</code></pre>
+<p><b><code>map</code> vs <code>find</code>:</b> <code>map</code> returns a <b>new array</b> of the same length (transformation); <code>find</code> returns the <b>first element</b> that matches (or <code>undefined</code>).
+<b><code>map</code> vs <code>forEach</code>:</b> <code>map</code> returns a new array; <code>forEach</code> returns <code>undefined</code> (side effects only).</p>
+</section>
+
+<section class="topic" data-title="Prototype and prototypal inheritance">
+<h2>Prototype and prototypal inheritance</h2>
+<p>Every object has an internal link <code>[[Prototype]]</code> (<code>__proto__</code>) to another object; property lookup walks up this <b>prototype chain</b>.
+<code>class</code> syntax is sugar over prototypes.</p>
+<pre data-lang="javascript"><code class="language-javascript">function Animal(name) { this.name = name; }
+Animal.prototype.speak = function () { return `${this.name} makes a sound`; };   // shared by all instances
+const dog = new Animal(&quot;Rex&quot;);
+console.log(dog.speak());                                    // Rex makes a sound
+console.log(Object.getPrototypeOf(dog) === Animal.prototype); // true
+
+class Cat extends Animal { speak() { return `${this.name} meows`; } }
+console.log(new Cat(&quot;Tom&quot;).speak());                         // Tom meows</code></pre>
+</section>
+
+<section class="topic" data-title="Debounce and throttle">
+<h2>Debounce and throttle</h2>
+<ul>
+<li><b>Debounce</b>: run the function only after the calls <b>stop</b> for N ms (search-as-you-type, resize end). <i>&quot;Call the server only when the user stops typing for 100 ms&quot;</i>.</li>
+<li><b>Throttle</b>: run at most <b>once every N ms</b> (scroll, mousemove, button spam). From a security/performance angle throttling also protects APIs.</li>
+</ul>
+<pre data-lang="javascript"><code class="language-javascript">function debounce(fn, delay) {
+  let timer;
+  return (...args) =&gt; {
+    clearTimeout(timer);                         // cancel the previous pending call
+    timer = setTimeout(() =&gt; fn(...args), delay);
+  };
+}
+function throttle(fn, interval) {
+  let last = 0;
+  return (...args) =&gt; {
+    const now = Date.now();
+    if (now - last &gt;= interval) { last = now; fn(...args); }
+  };
+}
+
+const search = debounce(term =&gt; console.log(&quot;searching:&quot;, term), 100);
+search(&quot;r&quot;); search(&quot;re&quot;); search(&quot;rea&quot;); search(&quot;react&quot;);      // only &quot;searching: react&quot; after 100 ms
+
+const log = throttle(n =&gt; console.log(&quot;throttled call&quot;, n), 1000);
+for (let i = 1; i &lt;= 5; i++) log(i);                             // only &quot;throttled call 1&quot;</code></pre>
+</section>
+
+<section class="topic" data-title="DOM, events, bubbling, delegation">
+<h2>DOM, events, bubbling, delegation</h2>
+<ul>
+<li><b>DOM</b> = the browser's tree of objects representing the HTML; JS reads/changes it (<code>document.querySelector</code>, <code>element.textContent</code>, <code>classList</code>).
+React manipulates it for you via the virtual DOM.</li>
+<li><b>Event bubbling</b>: an event fires on the target, then <b>bubbles up</b> through its ancestors. <b>Capturing</b> is the opposite phase (top → target).
+<i>&quot;<code>onclick</code> on a div and on a button inside it — which runs on button click?&quot;</i> → <b>both</b>: the button's handler first, then the div's (bubbling);
+stop it with <code>event.stopPropagation()</code>.</li>
+<li><b>Event delegation</b>: one listener on a parent handles events from many children via <code>event.target</code> (fewer listeners, works for dynamic items).</li>
+<li><code>preventDefault()</code> stops the browser's default action (form submit, link navigation).</li>
+</ul>
+<pre data-lang="javascript"><code class="language-javascript">// Browser only - paste in DevTools console on any page
+// document.body.innerHTML = '&lt;div id=&quot;outer&quot;&gt;&lt;button id=&quot;btn&quot;&gt;Click&lt;/button&gt;&lt;/div&gt;';
+// document.getElementById(&quot;outer&quot;).addEventListener(&quot;click&quot;, () =&gt; console.log(&quot;div handler&quot;));
+// document.getElementById(&quot;btn&quot;).addEventListener(&quot;click&quot;, e =&gt; { console.log(&quot;button handler&quot;); /* e.stopPropagation(); */ });
+// document.getElementById(&quot;btn&quot;).click();   // button handler, div handler
+console.log(&quot;see the commented browser example above&quot;);</code></pre>
+</section>
+
+<section class="topic" data-title="Storage: localStorage vs sessionStorage vs cookies">
+<h2>Storage: localStorage vs sessionStorage vs cookies</h2>
+<table>
+<tr><th></th><th>localStorage</th><th>sessionStorage</th><th>Cookies</th></tr>
+<tr><td>Capacity</td><td>~5–10 MB per origin</td><td>~5 MB</td><td>~4 KB per cookie</td></tr>
+<tr><td>Lifetime</td><td>Until cleared</td><td>Until the <b>tab</b> closes</td><td>Expiry date / session</td></tr>
+<tr><td>Sent to server</td><td>No</td><td>No</td><td><b>Yes, with every request</b> to that domain</td></tr>
+<tr><td>Accessible from JS</td><td>Yes</td><td>Yes</td><td>Yes unless <b>HttpOnly</b></td></tr>
+<tr><td>Use</td><td>Preferences, non-sensitive cache</td><td>Per-tab wizard state</td><td>Session/auth (HttpOnly + Secure + SameSite)</td></tr>
+</table>
+<p><b>Don't store JWTs in localStorage</b> if you can avoid it — any XSS can read it. Prefer HttpOnly cookies (with CSRF protection) or in-memory tokens + refresh via a BFF.
+<b>Can JS read a local file?</b> Only one the user selects (<code>&lt;input type=&quot;file&quot;&gt;</code> + <code>FileReader</code>/<code>file.text()</code>), or via the File System Access API with permission — never arbitrary disk paths.</p>
+</section>
+
+<section class="topic" data-title="Garbage collection, Web Workers vs Service Workers, == misc">
+<h2>Garbage collection, Web Workers vs Service Workers, <code>==</code> misc</h2>
+<ul>
+<li><b>GC in JavaScript</b>: automatic, <b>mark-and-sweep</b> from roots (global object, call stack); unreachable objects are freed. Leaks: forgotten timers/listeners, global variables, closures holding large data, detached DOM nodes.</li>
+<li><b>Web Worker</b>: runs JS on a <b>background thread</b> for CPU-heavy work (parsing, image processing) without freezing the UI; communicates via <code>postMessage</code>; no DOM access.</li>
+<li><b>Service Worker</b>: a proxy between the app and the network running in the background — <b>offline caching</b>, push notifications, background sync (PWAs).</li>
+<li><b>JavaScript vs C#</b>: JS is dynamically typed, prototype-based, single-threaded with an event loop, runs in browsers/Node; C# is statically typed,
+class-based, multi-threaded, compiled to IL. JS for UI/front-end (and Node back ends), C# for back-end services, desktop, games.</li>
+<li><b>Interpreted vs compiled languages</b>: compiled (C, C++) → machine code ahead of time; interpreted → executed by an interpreter line by line.
+Modern JS engines (V8) and .NET both <b>JIT-compile</b> — the line is blurred.</li>
+<li><b>jQuery vs JavaScript</b> (legacy question): jQuery is a library that simplified DOM selection/AJAX/events across old browsers (<code>$(&quot;input[type='text']&quot;)</code>);
+modern JS (<code>querySelectorAll</code>, <code>fetch</code>) and frameworks (React) replaced it. AJAX = asynchronous HTTP from the page (<code>XMLHttpRequest</code>, <code>fetch</code>, <code>$.ajax</code>).</li>
+<li><b>Accessibility (a11y)</b>: semantic HTML, <code>alt</code> text, labels for inputs, keyboard navigation/focus management, ARIA attributes only when needed, colour contrast.</li>
+<li><b>Can we hide <code>.js</code>/<code>.ts</code> files from the browser network tab?</b> No — anything the browser executes is downloadable. Minify/obfuscate, keep secrets
+and business rules on the <b>server</b>, never ship API keys in front-end code.</li>
+</ul>
+</section>
+
+<div class="footer-nav"><a href="index.html">&larr; Section home</a><a href="02-typescript-html-css.html">Next: TypeScript, HTML and CSS Essentials &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production Support and Troubleshooting Scenarios - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="07-02-production-support">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; Behavioral and Scenarios home</a>
+  <h1>&#128680; Production Support and Troubleshooting Scenarios</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#128680; Production Support and Troubleshooting Scenarios</h1>
+  <p>Behavioral and Scenarios: page 2 of 4. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">4 topics</span><span class="chip">2 click-to-reveal Q&amp;A</span></div>
+</div>
+<div class="intro">
+<p>Technical diagnosis details are in <a href="../02-DotNet/11-performance-troubleshooting.html">../02-DotNet/11-performance-troubleshooting.md</a>.
+This file covers the <b>process</b> answers interviewers expect.</p>
+</div>
+
+<section class="topic" data-title="&quot;How do you handle a production issue?&quot; — the answer framework">
+<h2>&quot;How do you handle a production issue?&quot; — the answer framework</h2>
+<ol>
+<li><b>Acknowledge and assess impact</b>: who/how many users, which feature, severity (P1 = outage/data loss/many users; P2 = major feature degraded;
+P3/P4 = minor/cosmetic), SLA timelines. Create/own the incident ticket.</li>
+<li><b>Communicate early</b>: inform the lead/manager/support and stakeholders with impact and next update time; status page if customer-facing.</li>
+<li><b>Stabilise first (mitigate)</b>: rollback the last deployment / swap slots back, feature-flag off, restart/scale out, fail over, apply a data fix — <b>restore
+service before finding the perfect root cause</b>.</li>
+<li><b>Investigate (RCA)</b>: logs and traces (App Insights by operation ID/user), metrics around the start time, recent changes (deployments, config, data,
+infrastructure, third-party status), reproduce in a lower environment with prod-like data, dumps/profiling if needed.</li>
+<li><b>Fix properly</b>: code/config fix with tests → hotfix branch → expedited review → deploy through the pipeline (never edit prod by hand) → verify.</li>
+<li><b>Close the loop</b>: confirm with users, update the ticket, <b>post-mortem/RCA document</b> (timeline, root cause, why monitoring didn't catch it, action
+items: tests, alerts, runbooks), blameless.</li>
+</ol>
+<p><b>ETA for P1/P2:</b> depends on the SLA — typically P1 acknowledged within 15–30 minutes with continuous work and frequent updates until mitigated;
+P2 within hours; give an honest ETA for the <i>next update</i>, not a guess for the fix.</p>
+<div class="qa"><div class="q">&quot;If you don't find the root cause of a P1 (no data or infra issue visible)?&quot;</div><div class="a">Keep the mitigation in place, add more targeted logging/telemetry and
+deploy it, widen the hypothesis list (time-based jobs, specific tenants/data, third parties, certificates, DNS, quotas), involve other teams (DBA, network,
+vendor), set up alerts to catch the next occurrence with more data, keep stakeholders informed, document what was ruled out.</div></div>
+</section>
+
+<section class="topic" data-title="Scenarios from the sheets">
+<h2>Scenarios from the sheets</h2>
+<p><b>Issue only in production, not in Dev/UAT</b> → compare configuration, data volume/quality, scale (multiple instances), network/permissions, dependency
+versions, concurrency (see the full checklist in the .NET troubleshooting file).</p>
+<p><b>Issue for only one user/one client</b> → data or permission specific to them: reproduce with their account/data (masked) in a test environment, check
+their roles/tenant settings, browser/cache (HAR file), logs filtered by their user ID.</p>
+<p><b>Page/API slow (e.g. Sunday morning the test page doesn't load)</b> → check health/availability first, recent deployments, dependency health, scheduled
+jobs/backups/index maintenance running at that time, resource limits, certificate/DNS expiry; then the performance method (measure → localise → fix).</p>
+<p><b>&quot;Files loaded but data missing&quot;</b> → check the ingestion logs per file/row, validation rejects, partial failures (were errors swallowed?), mapping
+changes, duplicates filtered by mistake, timing (job ran before the file was complete); fix data with a reviewed script; prevent with validation reports,
+row-count reconciliation, alerts and idempotent re-runs.</p>
+<p><b>Third-party/another team's API is down and your task depends on it</b> → mock it against the agreed contract and continue; raise the dependency in stand-up/
+to the lead; in production use timeouts, retries, circuit breaker, queue/fallback and a friendly message; agree on an SLA/escalation path with that team.</p>
+<p><b>Deployment day — the responsible engineer (SPOC 1) doesn't show up and is unreachable; SPOC 2 lacks access to one resource</b> →</p>
+<ul>
+<li><i>Immediately</i>: inform the lead/PM, decide go/no-go based on risk (don't deploy half the change); request emergency access through the proper process
+(privileged access management/break-glass with approval) — never borrow credentials; if access can't be granted safely, <b>postpone</b> with communication to stakeholders.</li>
+<li><i>Prevent</i>: deployment runbooks, at least two people with access, automated pipelines so deployment doesn't depend on one person, rota with backups, pre-deployment checklist the day before.</li>
+<li><i>Highlight in the team meeting?</i> Yes — blamelessly, as a process gap with action items.</li>
+</ul>
+<div class="qa"><div class="q">Bug found after release — fix and re-release or tell the customer?</div><div class="a">Assess impact: if users are affected, communicate transparently (what, impact,
+workaround, ETA); critical → hotfix immediately; minor → schedule in the next release. Never hide it.</div></div>
+<p><b>Performance drawback found just before a release</b> → quantify the impact; discuss with PO/lead: release with a known issue + mitigation/feature flag and a
+follow-up fix, or delay; decision depends on severity vs business value; document the risk.</p>
+<p><b>Database is down</b> → failover/read-only mode, circuit breakers, cached data, queue writes, communicate, RCA. <b>App/API stopped completely</b> → rollback/restart/
+scale/fail over first, then RCA.</p>
+<p><b>Long-running issue that returns every few days</b> → look for memory leaks, connection-pool exhaustion, scheduled jobs, data growth; add monitoring and alerts.</p>
+</section>
+
+<section class="topic" data-title="Observability and SLAs (asked: &quot;how do you manage observability/production issues/SLA in your project?&quot;)">
+<h2>Observability and SLAs (asked: &quot;how do you manage observability/production issues/SLA in your project?&quot;)</h2>
+<ul>
+<li><b>Observability</b>: structured logs, metrics, distributed traces (App Insights/OpenTelemetry), dashboards per service, alerts on error rate/latency/
+queue depth/DLQ, synthetic availability tests, health checks.</li>
+<li><b>SLA</b> (agreement with the customer, e.g. 99.9% uptime, P1 response in 30 min), <b>SLO</b> (internal target, e.g. p95 &lt; 300 ms), <b>SLI</b> (the measured indicator).</li>
+<li><b>SRE role</b> (asked): Site Reliability Engineering applies software engineering to operations — defines SLOs and <b>error budgets</b>, automates toil, owns
+monitoring/alerting, incident response and post-mortems, capacity planning, reliability improvements, release safety (canaries, rollbacks).</li>
+<li><b>Retention rate</b> (asked in a support context) — percentage of users/customers who keep using the product over a period; in log context, how long logs are kept.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Testing priority when QA has no bandwidth (asked)">
+<h2>Testing priority when QA has no bandwidth (asked)</h2>
+<p>Prioritise by <b>risk</b>: business-critical flows and money/security paths first, then stories with the most code changed or complex integrations, then
+low-risk UI tweaks. Developers help with testing (pair testing, automated tests, peer testing of each other's stories), agree with the PO what can move to the
+next sprint, and don't mark stories done without the DoD (tests passed).</p>
+</section>
+
+<div class="footer-nav"><a href="01-introduction-and-project.html">&larr; Self-Introduction, Project Explanation, Strengths/Weaknesses</a><a href="03-agile-scrum.html">Next: Agile, Scrum, Kanban, Estimation &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Design, Relationships and NoSQL (Cosmos DB, MongoDB, Redis, DynamoDB) - Interactive Study Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="04-04-database-design-nosql">
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776; Topics</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="back" href="index.html">&larr; SQL and Databases home</a>
+  <h1>&#127959;&#65039; Database Design, Relationships and NoSQL (Cosmos DB, MongoDB, Redis, DynamoDB)</h1>
+  <input type="search" id="search" placeholder="Search this page...">
+  <div class="toolbar">
+    <button id="expand">Show all answers</button><button id="collapse">Hide answers</button>
+    <button onclick="toggleTheme()">&#127769;</button>
+  </div>
+  <div class="progress"><i></i></div><div class="progress-label"></div>
+  <ul class="toc" id="toc"></ul>
+</aside>
+<main>
+<div class="hero">
+  <h1>&#127959;&#65039; Database Design, Relationships and NoSQL (Cosmos DB, MongoDB, Redis, DynamoDB)</h1>
+  <p>SQL and Databases: page 4 of 5. Read each topic, try the questions before revealing the answers, then mark the topic as done.</p>
+  <div class="chips"><span class="chip">7 topics</span><span class="chip">3 code samples</span><span class="chip">1 click-to-reveal Q&amp;A</span></div>
+</div>
+
+<section class="topic" data-title="Relationships and schema design exercises">
+<h2>Relationships and schema design exercises</h2>
+<ul>
+<li><b>One-to-one</b>: <code>Users</code> ↔ <code>UserProfiles</code> — FK in the dependent table that is also its PK (or UNIQUE).</li>
+<li><b>One-to-many</b>: <code>Authors</code> → <code>Books</code> — FK on the &quot;many&quot; side (<code>Books.AuthorId</code>).</li>
+<li><b>Many-to-many</b>: <code>Students</code> ↔ <code>Courses</code> — a <b>junction (bridge) table</b> <code>Enrollments(StudentId, CourseId)</code> with a composite PK and two FKs;
+extra columns (EnrolledOn, Grade) live there.</li>
+</ul>
+<div class="box story"><b>&#127908; How it was asked</b><i>&quot;create tables for Author and Books&quot;, &quot;design DB for teacher, student, courses&quot;, &quot;how will you design the SQL schema for many-to-many&quot;,
+&quot;how to create many-to-many relationship tables&quot;.</i></div>
+<pre data-lang="sql"><code class="language-sql">CREATE TABLE dbo.Authors (AuthorId INT IDENTITY PRIMARY KEY, Name NVARCHAR(100) NOT NULL);
+CREATE TABLE dbo.Books (
+    BookId INT IDENTITY PRIMARY KEY,
+    Title NVARCHAR(200) NOT NULL,
+    AuthorId INT NOT NULL CONSTRAINT FK_Books_Authors REFERENCES dbo.Authors(AuthorId),   -- one-to-many
+    PublishedOn DATE NULL);
+CREATE INDEX IX_Books_AuthorId ON dbo.Books(AuthorId);        -- always index foreign keys (joins + FK checks on delete)
+
+CREATE TABLE dbo.Teachers (TeacherId INT IDENTITY PRIMARY KEY, Name NVARCHAR(100) NOT NULL);
+CREATE TABLE dbo.Courses (
+    CourseId INT IDENTITY PRIMARY KEY, Title NVARCHAR(100) NOT NULL,
+    TeacherId INT NOT NULL REFERENCES dbo.Teachers(TeacherId));                           -- a course is taught by one teacher
+CREATE TABLE dbo.Students (StudentId INT IDENTITY PRIMARY KEY, Name NVARCHAR(100) NOT NULL);
+CREATE TABLE dbo.Enrollments (                                                             -- many-to-many junction
+    StudentId INT NOT NULL REFERENCES dbo.Students(StudentId),
+    CourseId  INT NOT NULL REFERENCES dbo.Courses(CourseId),
+    EnrolledOn DATE NOT NULL DEFAULT CAST(GETDATE() AS DATE),
+    Grade CHAR(2) NULL,
+    CONSTRAINT PK_Enrollments PRIMARY KEY (StudentId, CourseId));
+
+INSERT INTO dbo.Teachers (Name) VALUES (N'Dr. Rao');
+INSERT INTO dbo.Courses (Title, TeacherId) VALUES (N'Databases', 1), (N'Algorithms', 1);
+INSERT INTO dbo.Students (Name) VALUES (N'Asha'), (N'Ravi');
+INSERT INTO dbo.Enrollments (StudentId, CourseId) VALUES (1, 1), (1, 2), (2, 1);
+
+SELECT c.Title, COUNT(e.StudentId) AS Students, t.Name AS Teacher
+FROM dbo.Courses c JOIN dbo.Teachers t ON t.TeacherId = c.TeacherId
+LEFT JOIN dbo.Enrollments e ON e.CourseId = c.CourseId
+GROUP BY c.Title, t.Name ORDER BY c.Title;                    -- Algorithms 1 | Databases 2</code></pre>
+<p><b>Design checklist to talk through:</b> identify entities and relationships, keys (surrogate INT/BIGINT IDENTITY or sequential GUID), proper
+data types and lengths, NOT NULL/defaults/CHECKs, FKs with indexes, normalise to 3NF then denormalise deliberately for reads, audit columns
+(CreatedAt/By, ModifiedAt/By), soft delete flag if needed, rowversion for concurrency, naming conventions, expected volumes → indexes/partitioning.</p>
+<p><b>&quot;IMEI database with annual refresh (IMEI, manufacturer, model, year)&quot;</b> — load into a <b>staging table</b> with bulk insert, validate,
+then switch it in (partition switch / <code>sp_rename</code> / synonym swap) for near-zero downtime; clustered key on IMEI (CHAR(15)); reference tables for
+manufacturer/model; keep the previous year's table for rollback.</p>
+<p><b>&quot;Approach for a database change&quot; (asked &quot;how to make a database change&quot;):</b> script it (migration/DACPAC), review, make it
+<b>backward compatible</b> (expand → migrate → contract: add new column, dual-write, backfill, switch reads, drop old later), test on a copy of prod,
+deploy via pipeline with a backup and rollback script, monitor.</p>
+</section>
+
+<section class="topic" data-title="SQL vs NoSQL">
+<h2>SQL vs NoSQL</h2>
+<table>
+<tr><th></th><th>Relational (SQL Server, PostgreSQL, Azure SQL)</th><th>NoSQL</th></tr>
+<tr><td>Model</td><td>Tables, rows, fixed schema, joins</td><td>Document (Cosmos DB, MongoDB), key-value (Redis, DynamoDB), wide-column (Cassandra), graph (Neo4j, Gremlin)</td></tr>
+<tr><td>Schema</td><td>Schema-on-write, strict</td><td>Flexible / schema-on-read</td></tr>
+<tr><td>Transactions</td><td>Full ACID across tables</td><td>Usually per document/partition (multi-document transactions limited)</td></tr>
+<tr><td>Scaling</td><td>Mostly vertical (+ read replicas, sharding is manual)</td><td><b>Horizontal</b> by design (partitioning/sharding)</td></tr>
+<tr><td>Queries</td><td>Powerful SQL, joins, aggregations</td><td>Optimised for access patterns known up front; joins limited</td></tr>
+<tr><td>Consistency</td><td>Strong</td><td>Often tunable/eventual</td></tr>
+<tr><td>Use</td><td>Financial data, orders, complex relationships, reporting</td><td>High-scale, low-latency, flexible/nested data, IoT, catalogs, user profiles, caching, sessions</td></tr>
+</table>
+<div class="qa"><div class="q">Hierarchical/nested data — MongoDB vs SQL, which is faster to retrieve?</div><div class="a">If the hierarchy is read <b>as a whole</b> (an order with its lines, a
+product with attributes) a document DB returns it in <b>one read</b> without joins → faster. If you need to query across many documents/relations,
+aggregate, or update shared data, SQL wins. Choose by <b>access pattern</b>.
+<b>Elasticsearch vs MongoDB:</b> Elasticsearch = search engine (full-text, relevance scoring, log analytics); MongoDB = general-purpose document
+database (system of record). Often used together.
+<b>How to decide which DB for a microservice?</b> By its data shape and access patterns: relational for transactional consistency, document for
+aggregates read/written together, key-value for cache/session, search engine for text search, time-series for metrics (polyglot persistence).</div></div>
+</section>
+
+<section class="topic" data-title="Azure Cosmos DB">
+<h2>Azure Cosmos DB</h2>
+<ul>
+<li>Globally distributed, multi-model NoSQL service (APIs: <b>NoSQL (core/SQL)</b>, MongoDB, Cassandra, Gremlin, Table, PostgreSQL), single-digit-ms
+latency SLAs, automatic indexing, multi-region writes, 5 <b>consistency levels</b>: Strong, Bounded Staleness, <b>Session</b> (default), Consistent Prefix, Eventual.</li>
+<li><b>Structure:</b> Account → Database → <b>Container</b> (collection) → <b>Items</b> (JSON documents). Throughput in <b>RU/s</b> (Request Units) —
+provisioned (manual/autoscale) or serverless.</li>
+<li><b>Partition key</b> (asked a lot): a property (e.g. <code>/customerId</code>, <code>/tenantId</code>) whose value decides the <b>logical partition</b>; logical partitions
+are spread across physical partitions. A good key has <b>high cardinality</b>, spreads <b>storage and requests evenly</b> (no hot partition),
+and appears in most queries' filters so they are <b>single-partition</b> queries (cross-partition queries cost more RUs). Logical partition limit: 20 GB.
+The partition key <b>can't be changed</b> after container creation (you'd migrate the data).</li>
+<li><b><code>id</code> vs partition key:</b> <code>id</code> is unique <b>within a logical partition</b>; the pair <b>(partition key, id)</b> uniquely identifies an item and enables
+the cheapest operation — a <b>point read</b> (<code>ReadItemAsync(id, new PartitionKey(pk))</code>, ~1 RU for 1 KB).</li>
+<li><b>CRUD with the .NET SDK</b> (<code>Microsoft.Azure.Cosmos</code>):</li>
+</ul>
+<pre data-lang="csharp"><code class="language-csharp">// no-run (NuGet: Microsoft.Azure.Cosmos)
+var client = new CosmosClient(endpoint, new DefaultAzureCredential());        // managed identity, no keys
+Container orders = client.GetContainer(&quot;shop&quot;, &quot;orders&quot;);                     // partition key path: /customerId
+
+await orders.CreateItemAsync(order, new PartitionKey(order.CustomerId));                       // Create
+var read = await orders.ReadItemAsync&lt;Order&gt;(order.Id, new PartitionKey(order.CustomerId));     // Read (point read)
+order.Status = &quot;Shipped&quot;;
+await orders.ReplaceItemAsync(order, order.Id, new PartitionKey(order.CustomerId));             // Update (or UpsertItemAsync / PatchItemAsync)
+await orders.DeleteItemAsync&lt;Order&gt;(order.Id, new PartitionKey(order.CustomerId));              // Delete
+
+var query = new QueryDefinition(&quot;SELECT * FROM c WHERE c.customerId = @c AND c.total &gt; @t&quot;)
+    .WithParameter(&quot;@c&quot;, customerId).WithParameter(&quot;@t&quot;, 100);
+using var it = orders.GetItemQueryIterator&lt;Order&gt;(query, requestOptions: new QueryRequestOptions { PartitionKey = new PartitionKey(customerId) });
+while (it.HasMoreResults) foreach (var o in await it.ReadNextAsync()) Console.WriteLine(o.Id);</code></pre>
+<ul>
+<li>Other concepts: <b>change feed</b> (stream of changes → Azure Functions trigger, materialised views), TTL per item, stored procedures/triggers in
+JavaScript (single partition transactions), <b>transactional batch</b> (same partition key), optimistic concurrency with <code>_etag</code>, indexing policy.</li>
+<li><b>Cosmos DB vs Azure SQL:</b> Cosmos for global distribution, massive scale, flexible JSON, predictable low latency by key; Azure SQL for relational
+integrity, complex queries/joins, reporting, multi-table ACID transactions. <i>&quot;Why did you use Cosmos DB?&quot;</i> — e.g. product catalogue/user profiles
+with varied attributes, high read volume by key, multi-region users.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="MongoDB">
+<h2>MongoDB</h2>
+<p>Document database storing <b>BSON</b> documents in <b>collections</b>; flexible schema, secondary indexes, replica sets (HA), <b>sharding</b> (horizontal scale
+by shard key). <b>Aggregation pipeline</b> (asked): a sequence of stages that transform documents — <code>$match</code> (filter), <code>$group</code> (aggregate), <code>$project</code>
+(shape), <code>$sort</code>, <code>$lookup</code> (left join), <code>$unwind</code> (flatten arrays), <code>$limit</code> — like a SQL <code>SELECT … WHERE … GROUP BY … ORDER BY</code> written as a pipeline.</p>
+<pre data-lang="javascript"><code class="language-javascript">// no-run
+db.orders.aggregate([
+  { $match: { status: &quot;Completed&quot; } },
+  { $group: { _id: &quot;$customerId&quot;, total: { $sum: &quot;$amount&quot; }, orders: { $sum: 1 } } },
+  { $sort: { total: -1 } },
+  { $limit: 3 }
+])</code></pre>
+<p><b>&quot;Difference between MongoDB and SSMS&quot;</b> — SSMS is SQL Server's management <b>tool</b>, not a database; compare MongoDB with SQL Server
+(document vs relational, as in §2). MongoDB's GUI equivalent is MongoDB Compass.</p>
+</section>
+
+<section class="topic" data-title="Redis">
+<h2>Redis</h2>
+<p>In-memory key-value data store: strings, hashes, lists, sets, sorted sets, streams, pub/sub; optional persistence (RDB/AOF); TTL per key.
+Uses: <b>distributed cache</b> (<code>IDistributedCache</code> / <code>StackExchange.Redis</code>), session store, rate-limit counters, leaderboards (sorted sets),
+distributed locks (Redlock — carefully), pub/sub notifications, queues. <b>Azure Cache for Redis</b> (and its successor offering <b>Azure Managed Redis</b>).</p>
+<p><b>Issues with Redis caching (asked):</b> stale data/invalidation, cache stampede on expiry (lock or early refresh), big values slow the network,
+eviction under memory pressure (<code>maxmemory-policy</code>), it's a network hop (still ~1 ms), single-threaded command processing (avoid <code>KEYS *</code>),
+availability (use a clustered/zone-redundant tier), serialisation cost, security (TLS, access keys → Entra ID auth).</p>
+</section>
+
+<section class="topic" data-title="AWS DynamoDB (asked by two companies)">
+<h2>AWS DynamoDB (asked by two companies)</h2>
+<ul>
+<li>Fully managed <b>serverless</b> key-value/document DB: no servers to manage, automatic scaling, pay per request (on-demand) or provisioned capacity —
+that is what <i>&quot;serverless&quot;</i> means here.</li>
+<li>Primary key: <b>partition key</b> alone, or <b>partition key + sort key</b> (composite).</li>
+<li><b>LSI (Local Secondary Index):</b> same partition key, <b>different sort key</b>; must be defined <b>at table creation</b>; shares the partition's
+throughput; 10 GB limit per partition-key value (item collection); supports strongly consistent reads.</li>
+<li><b>GSI (Global Secondary Index):</b> <b>different partition key (and optional sort key)</b>; can be added <b>any time</b>; its own throughput;
+eventually consistent reads only. <b>Why GSI more often than LSI?</b> Flexibility to query by a completely different attribute, can be created later,
+no 10 GB item-collection limit.</li>
+<li><b>Why DynamoDB instead of SQL/MongoDB?</b> Predictable single-digit-ms latency at any scale, zero operations, native AWS integration (Lambda,
+Streams), pay-per-request — good for key-based access patterns (sessions, carts, IoT, user profiles); not for ad-hoc relational queries.</li>
+</ul>
+</section>
+
+<section class="topic" data-title="Other database questions">
+<h2>Other database questions</h2>
+<ul>
+<li><b>Types of Azure databases and when to use them:</b> Azure SQL Database (managed SQL Server, PaaS), Azure SQL Managed Instance (near 100% SQL Server
+compatibility for lift-and-shift — Agent, cross-DB queries), SQL Server on a VM (full control), Azure Database for PostgreSQL/MySQL, Cosmos DB
+(NoSQL, global), Azure Cache for Redis, Table Storage (cheap key-value), Azure Synapse/Fabric (analytics), Azure Data Explorer (logs/time series).</li>
+<li><b>Azure SQL vs Data Lake for storing data:</b> SQL for structured transactional data queried by apps; Data Lake (ADLS Gen2) for large volumes of
+raw/semi-structured files for analytics/ML (cheap storage, schema-on-read).</li>
+<li><b>IndexedDB</b> (asked in a front-end context): the browser's built-in transactional object store for large client-side data (offline apps) —
+not related to SQL indexes.</li>
+<li><b>Migrating on-prem SQL to Azure — verify everything moved (tables, SPs, views) and backups:</b> use <b>Azure Database Migration Service</b> /
+Azure Data Studio migration extension / DMA assessment; verify with schema compare (SSDT/<code>sqlpackage</code>), object counts from <code>sys.objects</code> by type on
+both sides, row counts per table, checksums (<code>CHECKSUM_AGG</code>) on key tables, run application smoke tests; take full backups (and log backups) before,
+keep the source read-only during cutover, and test restore.</li>
+<li><b>Oracle → SQL Server migration issues:</b> data type differences (NUMBER, DATE with time, VARCHAR2), sequences vs IDENTITY, PL/SQL → T-SQL rewrite
+(packages, cursors, exceptions), empty string = NULL in Oracle, case sensitivity/collation, <code>ROWNUM</code> → <code>TOP</code>/<code>ROW_NUMBER</code>, outer join <code>(+)</code> syntax;
+tool: <b>SSMA (SQL Server Migration Assistant) for Oracle</b>.</li>
+<li><b>PostgreSQL basics:</b> open-source relational DB; <code>SERIAL</code>/<code>IDENTITY</code>, rich types (JSONB, arrays), <code>LIMIT/OFFSET</code>, <code>ILIKE</code>, MVCC concurrency, extensions
+(PostGIS); in .NET use <b>Npgsql</b> (+ EF Core provider).</li>
+<li><b>Do's and don'ts with SQL Server for the team:</b> do — parameterise queries, index FKs, use proper types, keep transactions short, review execution
+plans, use migrations/source control for schema, least-privilege logins, backups tested; don't — <code>SELECT *</code>, <code>NOLOCK</code> everywhere, cursors for set
+operations, functions on indexed columns in WHERE, business logic in triggers, storing files/large blobs in tables, <code>sa</code> logins in apps.</li>
+</ul>
+</section>
+
+<div class="footer-nav"><a href="03-transactions-concurrency.html">&larr; Transactions, ACID, Isolation Levels, Locking and Deadlocks</a><a href="05-sql-query-problems.html">Next: SQL Query Problems (SQL Server / T-SQL) &rarr;</a></div>
+</main>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>
