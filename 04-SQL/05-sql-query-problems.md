@@ -55,6 +55,8 @@ CROSS APPLY (SELECT TOP (CASE f.FolderId WHEN 1 THEN 15 WHEN 2 THEN 12 WHEN 3 TH
 
 ## 1. N-th highest salary (2nd / 3rd / 5th) — the most asked SQL question
 
+**Difficulty:** Easy · **Asked:** 11 times in the question bank
+
 ```sql
 -- A) DENSE_RANK: handles ties correctly (two people on 9000 share rank 3)
 SELECT Name, Salary
@@ -102,6 +104,8 @@ FROM Employees;
 
 ## 2. Highest / N-th highest salary in EACH department
 
+**Difficulty:** Medium · **Asked:** 6 times in the question bank
+
 ```sql
 -- Top earner(s) per department
 SELECT d.DeptName, e.Name, e.Salary
@@ -131,6 +135,8 @@ ORDER BY d.DeptName;
 
 ## 3. Top N employees by salary
 
+**Difficulty:** Easy · **Asked:** 4 times in the question bank
+
 ```sql
 SELECT TOP (3) Name, Salary FROM Employees ORDER BY Salary DESC;                 -- Carol, John, then one of the 9000s
 SELECT TOP (3) WITH TIES Name, Salary FROM Employees ORDER BY Salary DESC;       -- Carol, John, Alice, Dave (ties included)
@@ -139,6 +145,8 @@ SELECT TOP (3) WITH TIES Name, Salary FROM Employees ORDER BY Salary DESC;      
 ---
 
 ## 4. Duplicates — find them, delete them, keep the first
+
+**Difficulty:** Medium · **Asked:** 5 times in the question bank
 
 ```sql
 -- Find duplicate emails
@@ -166,6 +174,8 @@ ROLLBACK;
 
 ## 5. Employee with manager name (self join) — exact format asked
 
+**Difficulty:** Medium · **Asked:** 4 times in the question bank
+
 *Asked as: "Table Employee_mst (Id, Name, ManagerId, DepartmentId, Salary) and Department_mst (Id, Name). Return
 ID, Name, ManagerName ('N/A' if null), DepartmentName, Salary."*
 
@@ -188,6 +198,8 @@ WHERE e.Salary > m.Salary;                         -- Carol (12000 > John 10000)
 
 ## 6. GROUP BY with HAVING
 
+**Difficulty:** Easy · **Asked:** 14 times in the question bank
+
 ```sql
 -- Department-wise employee count where the department has more than 3 employees
 SELECT d.DeptName, COUNT(*) AS EmpCount
@@ -209,6 +221,8 @@ ORDER BY d.DeptName;                               -- Finance 12000 | HR 6500 | 
 
 ## 7. Running total / window functions / LAG-LEAD
 
+**Difficulty:** Hard · **Asked:** 33 times in the question bank
+
 ```sql
 SELECT Name, HireDate, Salary,
        SUM(Salary) OVER (ORDER BY HireDate ROWS UNBOUNDED PRECEDING) AS RunningTotal,
@@ -224,6 +238,8 @@ ORDER BY HireDate;
 ---
 
 ## 8. Orders: totals, not dispatched, big spenders, top orders
+
+**Difficulty:** Medium · **Asked:** 8 times in the question bank
 
 ```sql
 -- Join two tables and get SUM(Quantity * UnitPrice) per order
@@ -275,6 +291,8 @@ SELECT * FROM dbo.vCustomerTotals ORDER BY CustomerId;   -- Acme 7000 | Globex 1
 
 ## 9. Projects with more than 2 active tasks; top folders with > 10 files
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 ```sql
 SELECT p.Id, p.Name, COUNT(*) AS ActiveTasks
 FROM Projects p JOIN Tasks t ON t.ProjectId = p.Id
@@ -295,6 +313,8 @@ ORDER BY FileCount DESC;                            -- Music 20 | Docs 15 | Imag
 
 ## 10. Students: topper per section, top scorer
 
+**Difficulty:** Medium · **Asked:** 4 times in the question bank
+
 ```sql
 -- Topper(s) in each section (ties included)
 SELECT Section, Name, Marks
@@ -310,6 +330,8 @@ SELECT Name, Marks FROM Students WHERE Marks = (SELECT MAX(Marks) FROM Students)
 ---
 
 ## 11. Dates: joined in the last 3 months, next 30 days
+
+**Difficulty:** Easy · **Asked:** 5 times in the question bank
 
 ```sql
 -- Relative to a fixed "today" so the result is reproducible; in real code use CAST(GETDATE() AS DATE)
@@ -330,6 +352,8 @@ SELECT d FROM Dates OPTION (MAXRECURSION 100);      -- 31 rows (today + 30 days)
 ---
 
 ## 12. Recursive CTE — manager hierarchy
+
+**Difficulty:** Hard · **Asked:** 3 times in the question bank
 
 *Asked as: "Employee table with EId, EName, ManagerId — get the hierarchy of managers", "recursive CTE".*
 
@@ -357,6 +381,8 @@ SELECT Name FROM Chain;                             -- Dave, Mark, John
 ---
 
 ## 13. Join row counts (asked as puzzles)
+
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
 
 *"Table A has 1,1,1,1,NULL,NULL and Table B has 1,1,9,10,NULL,NULL — how many rows for each join?"*
 
@@ -388,6 +414,8 @@ SELECT a.Id FROM @A a JOIN @B b ON a.Id = b.Id;                 -- 2,3,5,7
 
 ## 14. Writing a query without JOIN
 
+**Difficulty:** Easy · **Asked:** 1 time in the question bank
+
 ```sql
 -- Employees in the IT department without the JOIN keyword
 SELECT Name FROM Employees WHERE DeptId IN (SELECT DeptId FROM Departments WHERE DeptName = 'IT');
@@ -398,6 +426,8 @@ SELECT e.Name, d.DeptName FROM Employees e, Departments d WHERE e.DeptId = d.Dep
 ---
 
 ## 15. CTE that filters (ratings between 3 and 4)
+
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
 
 ```sql
 WITH Ratings AS (
@@ -410,6 +440,8 @@ SELECT Name, Rating FROM Ratings WHERE Rating > 3 AND Rating < 4;               
 
 ## 16. PIVOT
 
+**Difficulty:** Hard · **Asked:** 1 time in the question bank
+
 ```sql
 -- Headcount per department as columns
 SELECT *
@@ -421,6 +453,8 @@ Without PIVOT (more portable): `SUM(CASE WHEN DeptName = 'IT' THEN 1 ELSE 0 END)
 ---
 
 ## 17. Insert multiple rows in one transaction with error handling
+
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
 
 ```sql
 BEGIN TRY
@@ -439,6 +473,8 @@ SELECT COUNT(*) AS SalesRows FROM Departments WHERE DeptId IN (10, 11);   -- 0: 
 ---
 
 ## 18. Table-valued parameter (pass a whole table to a stored procedure)
+
+**Difficulty:** Hard · **Asked:** 2 times in the question bank
 
 ```sql
 CREATE TYPE dbo.IdList AS TABLE (Id INT PRIMARY KEY);
@@ -462,6 +498,8 @@ From C#: a `DataTable` parameter with `SqlDbType.Structured` and `TypeName = "db
 
 ## 19. CHECK constraint — validate gender before insert
 
+**Difficulty:** Easy · **Asked:** 1 time in the question bank
+
 ```sql
 ALTER TABLE Employees ADD Gender CHAR(1) NULL CONSTRAINT CK_Employees_Gender CHECK (Gender IN ('M','F','O'));
 ```
@@ -478,6 +516,8 @@ END CATCH;
 
 ## 20. Students ↔ points (join + order by)
 
+**Difficulty:** Easy · **Asked:** 1 time in the question bank
+
 *Asked as: "student(ID, Name, Address) and Point(ID, StudentID, Point) — need name, address and points in descending order".*
 
 ```sql
@@ -493,6 +533,8 @@ ORDER BY p.Point DESC;                               -- Asha 90 | Ravi 75 | Asha
 ---
 
 ## 21. Student / Department / Subject report with all possible combinations
+
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
 
 *Asked as: tables Std(Id, Name), Dep(Id, Name), Sub(Id, Name) — "fix the tables and give a report of all possible records".*
 Without relationships the only "all possible records" is a **CROSS JOIN** (every combination). The right fix is to add the relationships:

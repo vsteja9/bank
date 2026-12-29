@@ -16,6 +16,8 @@ the message is processed twice, the file is half-uploaded, the third-party API t
 
 ## 1. URL shortener (TinyURL)
 
+**Difficulty:** Hard · **Asked:** 2 times in the question bank
+
 - **Requirements**: create short URL for a long URL, redirect quickly, optional expiry/custom alias, analytics. Read-heavy (≈100 reads : 1 write).
 - **API**: `POST /urls {longUrl, expiresAt?}` → `201 {shortUrl}`; `GET /{code}` → `301/302 Location: longUrl` (302 if you need click analytics on every hit, 301 lets browsers cache).
 - **Key generation**: base62 (`[0-9a-zA-Z]`) of a unique ID → 7 chars = 62⁷ ≈ 3.5 trillion codes. Unique IDs from a DB sequence,
@@ -47,6 +49,8 @@ static class Base62
 
 ## 2. Bike rental system
 
+**Difficulty:** Hard · **Asked:** 1 time in the question bank
+
 - **Entities**: User, Station (location, capacity), Bike (status: Available/Rented/Maintenance, StationId), Rental (UserId, BikeId,
   StartStation, EndStation, StartTime, EndTime, Amount), Payment, PricingPlan.
 - **Flows**: find bikes near me (geo query — SQL `geography` + spatial index, or Cosmos/Redis GEO), reserve/unlock (must be atomic —
@@ -57,6 +61,8 @@ static class Base62
 ---
 
 ## 3. Upload and process very large files (1 GB, 2 GB, 5 GB, 10 GB)
+
+**Difficulty:** Hard · **Asked:** 7 times in the question bank
 
 *Asked as: "upload a 2GB/5GB file in .NET Core", "send a 10 GB file from one location to another", "process a 1 GB file using Azure services",
 "handle large files for users consuming", "how to stream a large file in a REST API".*
@@ -78,6 +84,8 @@ static class Base62
 
 ## 4. Import lead-contacts from a CSV every morning (marketing admin → loan officers)
 
+**Difficulty:** Hard · **Asked:** 7 times in the question bank
+
 *Requirements from one company: admin imports a CSV that arrives every morning; contacts are assigned by employee id to loan officers;
 each loan officer sees only their own contacts and can take notes/change status.*
 
@@ -94,6 +102,8 @@ each loan officer sees only their own contacts and can take notes/change status.
 
 ## 5. Show millions of records on a grid / page is slow
 
+**Difficulty:** Hard · **Asked:** 2 times in the question bank
+
 *Asked as: "millions of rows in DB and you want to show them on a grid", "load 10000 records into UI", "millions of records displayed and
 page performance is slow — steps as a full-stack developer", "how would you handle millions of records coming from the DB?"*
 
@@ -108,6 +118,8 @@ page performance is slow — steps as a full-stack developer", "how would you ha
 
 ## 6. Rate limiting / "handle only 1500 of 10,000 requests" / sudden traffic spikes
 
+**Difficulty:** Hard · **Asked:** 5 times in the question bank
+
 - **Rate limiter** at the gateway (APIM `rate-limit-by-key`) and in ASP.NET Core (`builder.Services.AddRateLimiter` — fixed window,
   sliding window, token bucket, concurrency limiters), returning **429 Too Many Requests** + `Retry-After`.
 - **Queue-based load levelling**: accept requests into a queue (202 Accepted) and process at the rate the backend can handle; scale
@@ -118,6 +130,8 @@ page performance is slow — steps as a full-stack developer", "how would you ha
 ---
 
 ## 7. Long-running work and progress updates
+
+**Difficulty:** Hard · **Asked:** 9 times in the question bank
 
 *Asked as: "process takes 30 minutes — your approach?", "long-running external APIs, update the user with progress",
 "user starts a long process and moves to another page", "notify users when report download is complete".*
@@ -133,6 +147,8 @@ page performance is slow — steps as a full-stack developer", "how would you ha
 
 ## 8. Records whose type maps to a file type → write to file, then mark processed
 
+**Difficulty:** Hard · **Asked:** 1 time in the question bank
+
 *(Client round, "keep finding loopholes" style.)* Design:
 - A **scheduler/worker** pulls unprocessed records in **batches** (`TOP (500) ... WITH (UPDLOCK, READPAST)` or a status column
   `Pending → InProgress` claimed atomically) so multiple workers don't take the same rows.
@@ -146,6 +162,8 @@ page performance is slow — steps as a full-stack developer", "how would you ha
 
 ## 9. Extract data from many uploaded documents (e.g. resumes)
 
+**Difficulty:** Hard · **Asked:** 6 times in the question bank
+
 Upload to Blob → event → queue → worker calls **Azure AI Document Intelligence** (prebuilt/custom models) or an **LLM with structured
 output** (JSON schema: name, address, experience, skills) → validate → store in SQL/Cosmos + search index (Azure AI Search) → notify.
 Parallelise per document, retry transient failures, keep the original file, human review for low-confidence fields, mask PII in logs.
@@ -153,6 +171,8 @@ Parallelise per document, retry transient failures, keep the original file, huma
 ---
 
 ## 10. E-commerce: product, inventory, payment services; caching/session across many servers
+
+**Difficulty:** Hard · **Asked:** 5 times in the question bank
 
 - Services: Catalog (read-heavy, cache + search index), Inventory (strong consistency for stock reservation), Orders, Payment
   (idempotent, provider adapters), Notification. Saga for checkout: reserve stock → charge payment → confirm order; compensate on failure.
@@ -168,6 +188,8 @@ Parallelise per document, retry transient failures, keep the original file, huma
 
 ## 11. Database design exercises
 
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
+
 *Asked as: "Author and Books tables", "design DB for teacher, student, courses", "schema for many-to-many", "Student/Department/Subject report".*
 Full SQL with keys is in [04-SQL/04-database-design-nosql.md](../04-SQL/04-database-design-nosql.md). Short version:
 - One-to-many: `Books.AuthorId → Authors.Id` (FK on the "many" side).
@@ -177,6 +199,8 @@ Full SQL with keys is in [04-SQL/04-database-design-nosql.md](../04-SQL/04-datab
 ---
 
 ## 12. Misc scenario one-liners
+
+**Difficulty:** Medium · **Asked:** 12 times in the question bank
 
 | Scenario | Answer |
 |---|---|

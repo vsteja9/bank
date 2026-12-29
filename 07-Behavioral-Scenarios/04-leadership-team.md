@@ -6,6 +6,8 @@ Several sheets were for **Development Team Lead / Engineering Team Lead / Lead S
 
 ## 1. People situations
 
+**Difficulty:** Hard · **Asked:** 17 times in the question bank
+
 **A team member hasn't been performing for a few weeks / always says "in progress" but delivers 10% at the end**
 1. Talk **privately and early** — understand the reason (personal issue, unclear requirements, skill gap, blockers, motivation).
 2. Make work visible: smaller tasks with clear done criteria, daily check-ins on specific outcomes rather than "in progress".
@@ -34,6 +36,8 @@ Explain the trade-off and propose an alternative; if business urgency wins, impl
 ---
 
 ## 2. Delivery, quality and process
+
+**Difficulty:** Hard · **Asked:** 24 times in the question bank
 
 **Ensure user stories are delivered on time (as tech lead)**
 Good refinement (DoR), realistic capacity-based planning, breaking stories small, visible board and daily risk checks, early escalation of blockers/dependencies,
@@ -64,6 +68,8 @@ individuals' hours, retros with action items, automation of repetitive work, gro
 
 ## 3. Stakeholders and communication
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 - **Non-technical stakeholders**: speak in outcomes/risks/dates; use demos; confirm in writing.
 - **Status reporting**: what's done, what's next, risks/blockers with mitigation, decisions needed.
 - **Bad news** (delay, incident): early, honest, with options and a recovery plan.
@@ -71,6 +77,8 @@ individuals' hours, retros with action items, automation of repetitive work, gro
 ---
 
 ## 4. Tech-lead technical responsibilities to mention
+
+**Difficulty:** Hard · **Asked:** 21 times in the question bank
 
 Architecture and design reviews, HLD/LLD documents, choosing patterns and libraries, NFRs (performance, security, scalability), estimation, CI/CD and
 environments, production support rota and incident leadership, onboarding docs, cross-team API contracts, and keeping hands-on in critical code.

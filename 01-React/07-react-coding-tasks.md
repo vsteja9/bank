@@ -6,6 +6,8 @@ Each task is a complete `App.jsx`. Open **codesandbox.io** or **stackblitz.com**
 
 ## 1. Counter with increment and decrement
 
+**Difficulty:** Easy · **Asked:** 1 time in the question bank
+
 *Asked as: "Create a sample React app with increment and decrement counter (coding in a React editor)".*
 
 ```jsx
@@ -29,6 +31,8 @@ Talking points: functional updates (`c => c + 1`) avoid stale state; disabling "
 ---
 
 ## 2. Display a table with dummy data (with sorting and filtering)
+
+**Difficulty:** Easy · **Asked:** 1 time in the question bank
 
 *Asked as: "Writing code to display a table with dummy data — React".*
 
@@ -80,6 +84,8 @@ export default function App() {
 ---
 
 ## 3. Horizontal menu that opens a dynamic vertical menu
+
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
 
 *Asked as: "Given an image of a horizontal menu and a vertical menu (on click of any option in the horizontal menu a dynamic vertical menu opens),
 develop that using React".*
@@ -133,6 +139,8 @@ In a real app the menu would come from an API and each item would be a `<NavLink
 
 ## 4. Fetch products from an API and show them as cards
 
+**Difficulty:** Medium · **Asked:** 4 times in the question bank
+
 *Asked as: "Make an HTTP GET to `https://fakestoreapi.com/products?limit={limit}`, parse the response and return it to the UI",
 "I want to display a list of cards — which HTML tag?".*
 
@@ -181,6 +189,8 @@ export default function App() {
 
 ## 5. Debounced search box (call the server only after the user stops typing)
 
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
+
 *Asked as: "if the user types in an input field and stops for 100 ms, only then send a database call".*
 
 ```jsx
@@ -226,6 +236,8 @@ export default function App() {
 
 ## 6. Parent ↔ child and unrelated components communication
 
+**Difficulty:** Medium · **Asked:** 4 times in the question bank
+
 *Asked as: "How to pass data between independent components?", "communication between parent and child component", "write the syntax".*
 
 ```jsx
@@ -265,6 +277,8 @@ export default function App() {
 ---
 
 ## 7. Todo list (add / toggle / delete) — the most common "build something small" task
+
+**Difficulty:** Easy · **Asked:** 2 times in the question bank
 
 ```jsx
 import { useState } from "react";

@@ -24,6 +24,8 @@ from React functions — React identifies each hook by its **call order**. The `
 
 ## 1. useState
 
+**Difficulty:** Easy · **Asked:** 13 times in the question bank
+
 ```jsx
 // no-run
 function Counter() {
@@ -47,6 +49,8 @@ function Counter() {
 ---
 
 ## 2. useEffect
+
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
 
 ```jsx
 // no-run
@@ -78,6 +82,8 @@ useEffect(() => {
 
 ## 3. useRef
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 - Returns `{ current }` that **persists across renders** and changing it **does not re-render**.
 - Uses: DOM access (`inputRef.current.focus()`), storing timers/interval ids, previous values, latest callback, instance-like variables.
 
@@ -102,6 +108,8 @@ function SearchBox() {
 ---
 
 ## 4. useMemo vs useCallback vs React.memo
+
+**Difficulty:** Medium · **Asked:** 5 times in the question bank
 
 - **`useMemo(() => compute(a, b), [a, b])`** → caches the **result** of an expensive calculation; recomputes only when deps change.
 - **`useCallback(fn, deps)`** → caches the **function itself** (same reference between renders) — equivalent to `useMemo(() => fn, deps)`.
@@ -139,6 +147,8 @@ function ProductList({ products, filter }) {
 
 ## 5. useContext and the Context API
 
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
+
 Context provides a value to **all components below a Provider** without passing props through every level (fixes prop drilling).
 Good for: theme, current user/auth, locale, feature flags. **Caveat:** every consumer re-renders when the context value changes — split contexts
 and memoise the value; for frequently changing global state prefer Redux/Zustand.
@@ -169,6 +179,8 @@ function Navbar() {
 
 ## 6. useReducer
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 For state with several related fields or many transitions; the logic lives in a **pure reducer** `(state, action) => newState` (testable,
 same idea as Redux but local).
 
@@ -198,6 +210,8 @@ function Cart() {
 ---
 
 ## 7. Custom hooks
+
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
 
 A custom hook is a function starting with `use` that calls other hooks to **reuse stateful logic** between components (each component gets its
 own state). Examples: `useFetch`, `useDebounce`, `useLocalStorage`, `useAuth`, `useWindowSize`.

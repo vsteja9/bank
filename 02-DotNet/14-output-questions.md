@@ -8,6 +8,8 @@ These are the actual code-reading questions from the sheets, converted into runn
 
 ## 1. Deferred execution with a side effect in `Select`
 
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
+
 ```csharp
 var numbers = new List<int> { 1, 2, 3 };
 var numbersCount = 0;
@@ -34,6 +36,8 @@ There are 0 numbers in a list
 
 ## 2. `override` vs `new` (method hiding)
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 ```csharp
 Animal dog = new Dog();
 dog.Say();
@@ -59,6 +63,8 @@ reference you get `Animal.Say` ("..."); through a `Cat` reference you get "Meow!
 ---
 
 ## 3. Struct passed by value vs class passed by reference
+
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
 
 ```csharp
 var valueTypes = new List<ValueType>();
@@ -97,6 +103,8 @@ same object, so `_index` becomes 1. (Also: `List<struct>` stores copies; `valueT
 
 ## 4. Unawaited async method
 
+**Difficulty:** Hard · **Asked:** 1 time in the question bank
+
 ```csharp
 SaySomething();                 // not awaited (compiler warning CS4014)
 Console.WriteLine(result);
@@ -118,6 +126,8 @@ an incomplete task; `Main` continues and prints `result` before the continuation
 ---
 
 ## 5. `ArrayList` of different types — compile error
+
+**Difficulty:** Easy · **Asked:** 2 times in the question bank
 
 ```csharp
 // no-run - asked: "what will be the error at the Console.WriteLine line?"
@@ -149,6 +159,8 @@ CS0108), so `item.Name` through a `BaseClass` reference would print the base fie
 
 ## 6. Reflection with `internal` properties
 
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
+
 ```csharp
 using System.Reflection;
 
@@ -175,6 +187,8 @@ public class Item
 
 ## 7. Exception order
 
+**Difficulty:** Easy · **Asked:** 4 times in the question bank
+
 ```csharp
 try
 {
@@ -197,6 +211,8 @@ catch (Exception)
 ---
 
 ## 8. Static constructor, static field, default access
+
+**Difficulty:** Easy · **Asked:** 3 times in the question bank
 
 ```csharp
 MyFirstClass m = new MyFirstClass();
@@ -223,6 +239,8 @@ public static class MySecondClass
 
 ## 9. Ternary with `string` and `DateTime` statics
 
+**Difficulty:** Easy · **Asked:** 1 time in the question bank
+
 ```csharp
 Console.WriteLine(Location == null ? "Location is null" : Location);
 Console.WriteLine(date == DateTime.MinValue ? "date is default (01/01/0001)" : date.ToString());
@@ -241,6 +259,8 @@ isn't valid for a non-nullable struct in that position, and the two ternary bran
 
 ## 10. Infinite recursion
 
+**Difficulty:** Easy · **Asked:** 1 time in the question bank
+
 ```csharp
 // no-run
 void DoSomething() { DoSomething(); }
@@ -252,6 +272,8 @@ It **cannot be caught** with try/catch in .NET. (The C version is the same: segm
 ---
 
 ## 11. `yield` and materialisation
+
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
 
 ```csharp
 var lazy = GetNumbers();                // nothing printed
@@ -284,6 +306,8 @@ first lazy = 1
 
 ## 12. Closures in loops
 
+**Difficulty:** Hard · **Asked:** 0 times in the question bank
+
 ```csharp
 var actions = new List<Action>();
 for (int i = 0; i < 3; i++) actions.Add(() => Console.Write(i + " "));
@@ -304,6 +328,8 @@ foreachActions.ForEach(a => a());       // 0 1 2   - since C# 5 each foreach ite
 
 ## 13. String immutability and `==` vs `Equals` vs `ReferenceEquals`
 
+**Difficulty:** Easy · **Asked:** 0 times in the question bank
+
 ```csharp
 string a = "hello";
 string b = a;
@@ -319,6 +345,8 @@ Console.WriteLine((string)o1 == (string)o2);            // True   (string == ope
 ---
 
 ## 14. Constructor + static constructor + inheritance order
+
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
 
 ```csharp
 new Child();
@@ -342,6 +370,8 @@ touched (by `Parent()` being called); instance constructors run base → derived
 
 ## 15. `async` exceptions and `Task.WhenAll`
 
+**Difficulty:** Hard · **Asked:** 1 time in the question bank
+
 ```csharp
 try
 {
@@ -361,6 +391,8 @@ static async Task Fail(string m) { await Task.Yield(); throw new InvalidOperatio
 ---
 
 ## 16. Boxing and value copy surprise
+
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
 
 ```csharp
 var p = new Point { X = 1 };

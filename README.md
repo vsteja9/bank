@@ -13,6 +13,23 @@ entries), de-duplicated and organised by topic. Each file answers the questions 
   in a browser. It has a topic sidebar, search, highlighted code with copy buttons, click-to-reveal questions/outputs/solutions and saved progress.
   Every section except 06 (hand-authored) is generated from the markdown. After editing those notes, rebuild with `node html/tools/build.mjs`.
 
+**Difficulty and frequency (every topic)**
+- Under each heading: `Difficulty: Easy | Medium | Hard` and `Asked: N times in the question bank`.
+- In the HTML site: **All / Easy / Medium / Hard filter buttons** in every page's sidebar (they work together with search), a difficulty
+  badge and an "Asked N×" badge on every topic, and on each section's home page an **"All questions in this section"** list that can be
+  filtered by difficulty and sorted by **Most asked first**. The chosen filter is remembered in your browser.
+- **Difficulty** is a study label assigned with the rules in [meta/topics.json](meta/topics.json) (`difficultyRules`): Easy = definitions and
+  basics, Medium = applied comparisons/trade-offs and standard coding problems, Hard = internals, design and tricky problems. The workbook has no
+  difficulty data, so these are judgement calls — change any label you disagree with.
+- **Asked** counts every mention across all company sheets: each workbook cell that matches the topic's keyword rules counts once, repeated
+  questions and duplicate sheets included. Skipped: the "Home Page" sheet (sheet list), pasted links, and single lines of pasted code. Because
+  questions are worded differently from company to company, counts are keyword-based and approximate.
+- **To change labels or rules:** edit `meta/topics.json`, then run `python tools/update_meta.py --labels-only` (no workbook needed), or
+  `python tools/update_meta.py` to recount from the workbook (needs `pip install openpyxl` and the workbook in the repo folder). The script
+  rewrites the badge lines in the `.md` files and saves `meta/frequency-audit.txt` listing every matched row per topic, so any count can be
+  checked. That audit file is git-ignored because the rows include interviewer names. Then rebuild the site with `node html/tools/build.mjs`
+  (GitHub Pages does this automatically on push).
+
 **Verification:** all runnable C# snippets were compiled and executed, all SQL was executed on SQL Server 2019, all JavaScript ran in Node, and all JSX was
 parsed and the React coding tasks rendered. Where a question's own example was wrong, the answer says so (e.g. the "increment each char" example).
 
@@ -22,7 +39,8 @@ parsed and the React coding tasks rendered. Where a question's own example was w
 
 ## Most-asked topics (start here)
 
-Approximate number of company sheets (out of 152) mentioning each topic, by keyword search:
+Approximate number of company sheets (out of 152) mentioning each topic, by keyword search. (This table counts each sheet once per broad
+topic; the per-topic "Asked" numbers on each page count every mention, so they are higher and more specific.)
 
 | Topic | Sheets | Where |
 |---|---|---|

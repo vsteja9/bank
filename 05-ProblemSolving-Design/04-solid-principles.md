@@ -20,6 +20,8 @@ SOLID is one of the most frequently asked topics in the whole question bank — 
 
 ## S — Single Responsibility
 
+**Difficulty:** Medium · **Asked:** 5 times in the question bank
+
 **Before** (asked as "Improve this code: `public void Register(string type) { // save user  // send SMS  // log activity }`"):
 
 ```csharp
@@ -50,6 +52,8 @@ the test needs a database **and** an SMTP server.
 ---
 
 ## O — Open/Closed (the most common refactoring exercise)
+
+**Difficulty:** Medium · **Asked:** 12 times in the question bank
 
 *Asked as: "Rectangle class, AreaCalculator.TotalArea(Rectangle[]); now add Circle"* and
 *"implement OCP for an Employee class with FName and LName without modifying the Employee class"*.
@@ -108,6 +112,8 @@ re-tested and redeployed, merge conflicts, and the class grows into a god class.
 ---
 
 ## O + D together — the notification / payment / file processor exercises
+
+**Difficulty:** Hard · **Asked:** 8 times in the question bank
 
 ### "Register(type): save user, send Email or SMS, log" — refactored
 
@@ -263,6 +269,8 @@ implementations injected).
 
 ## L — Liskov Substitution
 
+**Difficulty:** Medium · **Asked:** 15 times in the question bank
+
 *Asked a lot: "LSP with example", "LSP violation example — how to fix", "how have you applied LSP in your project".*
 
 **Classic violation — Square inheriting a mutable Rectangle:**
@@ -297,6 +305,8 @@ implementations honour the same contract, so the service code never checks the c
 
 ## I — Interface Segregation
 
+**Difficulty:** Medium · **Asked:** 4 times in the question bank
+
 *Asked as: "Interface Segregation with an example", "can a single interface have all methods instead of multiple interfaces?".*
 
 ```csharp
@@ -326,6 +336,8 @@ to all of them. Real example: separate `IReadRepository<T>` and `IWriteRepositor
 ---
 
 ## D — Dependency Inversion vs Dependency Injection vs IoC (asked many times)
+
+**Difficulty:** Medium · **Asked:** 17 times in the question bank
 
 | Term | What it is |
 |---|---|
@@ -381,6 +393,8 @@ code, parallel team work against interfaces.
 
 ## KISS, DRY, YAGNI and friends
 
+**Difficulty:** Easy · **Asked:** 11 times in the question bank
+
 | Principle | Meaning | Example |
 |---|---|---|
 | **KISS** – Keep It Simple | Simplest solution that works; avoid cleverness. | A `switch` expression instead of a 4-level inheritance tree for 3 cases that never change. |
@@ -411,6 +425,8 @@ An **architectural pattern/style** works at system level (microservices, layered
 ---
 
 ## Clean code checklist (asked as "clean code practices", "code review checklist", "what tools do you use for coding guidelines")
+
+**Difficulty:** Medium · **Asked:** 57 times in the question bank
 
 - Meaningful names (`customerCount`, not `cc`), small methods doing one thing, no magic numbers (named constants), early returns over deep nesting.
 - No swallowed exceptions; specific exceptions; guard clauses for inputs.

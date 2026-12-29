@@ -13,6 +13,8 @@ Every snippet is a **complete C# program** (top-level statements, .NET 6+). Past
 
 ## 1. Reverse a string (without `Array.Reverse` / LINQ)
 
+**Difficulty:** Easy · **Asked:** 12 times in the question bank
+
 *Asked as: "Reverse string code", "reverse it in-place (char array) and discuss space complexity".*
 
 ```csharp
@@ -33,6 +35,8 @@ static string Reverse(string input)
 ---
 
 ## 2. Palindrome check
+
+**Difficulty:** Easy · **Asked:** 8 times in the question bank
 
 *Asked as: "palindrome", "C# program to check if a string is a palindrome: radar", "palindrome using extension method".*
 
@@ -63,6 +67,8 @@ O(n) time, O(1) space. Ask: ignore case? ignore spaces/punctuation ("A man, a pl
 ---
 
 ## 3. Anagram check (+ the unit tests they asked for)
+
+**Difficulty:** Medium · **Asked:** 6 times in the question bank
 
 *Asked as: "Check if 2 strings are anagram and write unit test cases", with these cases from one company:*
 `"i am lord voldemort"/"tom marvolo riddle" → YES`, `"debit card"/"bad credit" → YES`, `"dormitory"/"dirt room" → NO`.
@@ -113,6 +119,8 @@ public void AreAnagrams_ReturnsExpected(string a, string b, bool expected)
 
 ## 4. Reverse the order of words / reverse each word
 
+**Difficulty:** Easy · **Asked:** 7 times in the question bank
+
 *Asked as: "Welcome to CSharp interview" → "interview CSharp to Welcome"; "john bob ted roy" → "roy ted bob john";
 "This is my world" → "sihT si ym dlrow".*
 
@@ -148,6 +156,8 @@ Both O(n). Use `StringBuilder` when concatenating in a loop (string `+=` in a lo
 ---
 
 ## 5. Character count / duplicate characters
+
+**Difficulty:** Easy · **Asked:** 15 times in the question bank
 
 *Asked as: "print each char count", "Reversible → r, count 2; e, count 3", "letters count of your name",
 "number of chars and its count where count > 1", `"abbcdeeefg".GetCount()` returning a dictionary.*
@@ -192,6 +202,8 @@ LINQ one-liner (say it after the loop version):
 
 ## 6. String compression (run-length encoding)
 
+**Difficulty:** Medium · **Asked:** 8 times in the question bank
+
 *Asked as: "aaabbcaadddd → a3b2c1a2d4" (time-boxed, 7 minutes), "AAABBBCCCAAADDDCCBB → A3B3C3A3D3C2B2".*
 
 Note the output counts **consecutive runs**, not totals (the `a` appears twice: `a3` … `a2`).
@@ -219,6 +231,8 @@ O(n) time — each character is visited once even though there are two loops.
 
 ## 7. Remove duplicate characters without built-in functions
 
+**Difficulty:** Easy · **Asked:** 2 times in the question bank
+
 *Asked as: "GOOGLE → GOLE remove duplicate characters without using any built in functions", "remove duplicate chars in a string".*
 
 ```csharp
@@ -244,6 +258,8 @@ O(n) time; the 65,536-entry table is constant space. With built-ins: `new string
 
 ## 8. Longest common prefix
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 *Asked as: {"geeksforgeeks","geeks","geek","geezer"} → "gee"; {"apple","ape","april"} → "ap".*
 
 ```csharp
@@ -266,6 +282,8 @@ O(S) where S = total characters. Alternative: sort the array and compare only th
 
 ## 9. All substrings
 
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
+
 *Asked as: "abcd → a ab abc abcd b bc bcd c cd d".*
 
 ```csharp
@@ -285,6 +303,8 @@ There are n(n+1)/2 substrings, so the output itself is O(n²) items (O(n³) char
 ---
 
 ## 10. Permutations / "can it be rearranged into a palindrome"
+
+**Difficulty:** Hard · **Asked:** 6 times in the question bank
 
 *Asked as: "from an input string find all possible permutations of length 4", "determine whether the string can be
 rearranged to form a palindrome", "find if a string would yield a palindrome".*
@@ -330,6 +350,8 @@ Permutations: O(n!/(n−k)!) results — explain it is exponential by nature. Pa
 
 ## 11. Decode "2(ab)3(de)5(f)"
 
+**Difficulty:** Hard · **Asked:** 2 times in the question bank
+
 *Asked as: "2(ab)3(de)5(f) → ababdededefffff", "2($0)1(***)5(@) → $0$0***@@@@@".*
 
 ```csharp
@@ -358,6 +380,8 @@ If they add **nesting** (`3(a2(b))`), switch to a stack of (count, builder) pair
 
 ## 12. Increment every character
 
+**Difficulty:** Easy · **Asked:** 2 times in the question bank
+
 *Asked as: `"absd123456"` → increase every char by 1 so "a" becomes "b", "1" becomes "2".*
 
 > The example output in the sheet (`"bsde234567"`) is a typo: applying the rule gives **`"bcte234567"`**
@@ -385,6 +409,8 @@ static string Increment(string s)
 ---
 
 ## 13. Maximum numeric value inside a string
+
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
 
 *Asked as: `"abc123212nb32uyt545hg34342434234gt"` → get the maximum number.*
 
@@ -417,6 +443,8 @@ static bool IsDigit(char c) => c >= '0' && c <= '9';
 
 ## 14. Keep only words starting with an uppercase letter
 
+**Difficulty:** Easy · **Asked:** 2 times in the question bank
+
 *Asked as: `"I am in EPAM pune Now!"` → `'I EPAM Now'`.*
 
 ```csharp
@@ -431,6 +459,8 @@ static string UppercaseWords(string s) =>
 ---
 
 ## 15. Smooth sentence
+
+**Difficulty:** Easy · **Asked:** 3 times in the question bank
 
 *Asked as: a sentence is smooth when the last letter of each word equals the first letter of the next word (case-insensitive).
 "Carlos swam masterfully" is smooth.*
@@ -451,6 +481,8 @@ static bool IsSmooth(string s)
 ---
 
 ## 16. Merge strings alternately
+
+**Difficulty:** Easy · **Asked:** 7 times in the question bank
 
 *Asked as: word1 = "abc", word2 = "pqr" → "apbqcr"; longer string's leftover goes at the end ("ab","pqrs" → "apbqrs").*
 
@@ -474,6 +506,8 @@ static string Merge(string a, string b)
 ---
 
 ## 17. Valid / balanced brackets
+
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
 
 *Asked as: "Validate braces in the text — (, ), {, }, [, ]", "check whether a string contains properly balanced brackets".*
 
@@ -501,6 +535,8 @@ O(n) time, O(n) space. Key insight: the most recent unmatched opener must close 
 
 ## 18. Uppercase letters first
 
+**Difficulty:** Easy · **Asked:** 1 time in the question bank
+
 *Asked as: "AppDev" → "ADppev" (uppercase to the start, lowercase to the end).*
 
 ```csharp
@@ -518,6 +554,8 @@ static string UpperFirst(string s)
 ---
 
 ## 19. Title case with minor words
+
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
 
 *Asked as: "Program that converts a sentence into title case while keeping minor words in lowercase".*
 
@@ -539,6 +577,8 @@ static string TitleCase(string s)
 ---
 
 ## 20. Add two huge numbers stored as strings
+
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
 
 *Asked as: "sum of 2 huge numbers stored as a string, take care of carry over" (`addLargeNumbers("9999999", "99000999")`).*
 
@@ -568,6 +608,8 @@ O(max(n, m)). (`Insert(0, …)` is O(n) each; for very long inputs append and re
 
 ## 21. Most frequent character in an infinitely repeated string
 
+**Difficulty:** Hard · **Asked:** 1 time in the question bank
+
 *Asked as: "An INFINITE STRING with the given string repeating. Find the character repeated maximum times in the first n characters."*
 
 Never build the n-length string (n can be 10¹²). Count full repetitions + the leftover prefix.
@@ -593,6 +635,8 @@ O(|pattern|) regardless of n. Ask how ties should be broken (the question did no
 ---
 
 ## 22. Small ones that were asked
+
+**Difficulty:** Easy · **Asked:** 18 times in the question bank
 
 ```csharp
 // 123 -> "321123" : the integer backwards followed by the original

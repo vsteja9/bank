@@ -6,6 +6,8 @@ Every `javascript` block runs as-is in the browser console, Node.js, or an onlin
 
 ## 1. `var` vs `let` vs `const`, hoisting
 
+**Difficulty:** Easy · **Asked:** 7 times in the question bank
+
 | | `var` | `let` | `const` |
 |---|---|---|---|
 | Scope | **Function** | **Block** `{}` | Block |
@@ -38,6 +40,8 @@ TypeScript: same semantics — `var vs let in TypeScript` is the same answer (TS
 
 ## 2. `==` vs `===`
 
+**Difficulty:** Easy · **Asked:** 7 times in the question bank
+
 - `===` **strict equality**: no type conversion — types and values must match. **Use it by default.**
 - `==` **loose equality**: converts types first (type coercion) → surprising results.
 - Use `==` only for the idiom `x == null` (true for both `null` and `undefined`).
@@ -52,6 +56,8 @@ console.log(NaN === NaN, Number.isNaN(NaN)); // false true
 ---
 
 ## 3. Closures
+
+**Difficulty:** Medium · **Asked:** 7 times in the question bank
 
 A **closure** is a function that **remembers the variables of the scope where it was created**, even after that scope has finished.
 Uses: data privacy (module pattern), factories, memoisation, event handlers, React hooks (stale closure bugs!).
@@ -81,6 +87,8 @@ console.log(c.get(), c.value);    // 2 undefined (value is not reachable from ou
 ---
 
 ## 4. `this`, arrow functions vs normal functions, call/apply/bind
+
+**Difficulty:** Medium · **Asked:** 4 times in the question bank
 
 - **Normal function**: `this` depends on **how it is called** (object before the dot, `new`, `call/apply/bind`; `undefined` in strict mode for a plain call).
 - **Arrow function**: has **no own `this`** — it uses `this` from the surrounding (lexical) scope; also no `arguments`, can't be used with `new`.
@@ -120,6 +128,8 @@ strict mode/modules it throws. So the answer is "Alice, then `""`/error dependin
 
 ## 5. Event loop, call stack, microtasks vs macrotasks
 
+**Difficulty:** Hard · **Asked:** 5 times in the question bank
+
 JavaScript is **single-threaded**: one call stack. Async work (timers, network, DOM events) is handled by the environment (browser/Node), and
 callbacks are queued. The **event loop**: when the call stack is empty → run **all microtasks** (Promise `.then`, `queueMicrotask`, `await`
 continuations) → then **one macrotask** (setTimeout, setInterval, I/O, UI events) → repeat (rendering happens between macrotasks).
@@ -139,6 +149,8 @@ console.log("Sync end");
 ---
 
 ## 6. Promises, async/await
+
+**Difficulty:** Medium · **Asked:** 29 times in the question bank
 
 A **Promise** represents a future value: states **pending → fulfilled | rejected** (settled once). It resolves with **one** value
 (*"how many values can a promise resolve?"* → one; wrap several in an array/object). Methods: `then/catch/finally`, `Promise.all` (all succeed or
@@ -193,6 +205,8 @@ main();
 
 ## 7. Primitive vs reference values, spread, destructuring
 
+**Difficulty:** Easy · **Asked:** 3 times in the question bank
+
 ```javascript
 let a = 1;
 let b = a;          // copy of the value
@@ -224,6 +238,8 @@ Immutability matters in React: state updates must create **new** objects/arrays 
 
 ## 8. Arrays: map, filter, find, reduce, higher-order functions
 
+**Difficulty:** Easy · **Asked:** 10 times in the question bank
+
 A **higher-order function** takes and/or returns a function (`map`, `filter`, `reduce`, `setTimeout`, `debounce`).
 
 ```javascript
@@ -249,6 +265,8 @@ console.log(byFirstLetter);                          // { a: [ 'abc', 'abd' ], x
 
 ## 9. Prototype and prototypal inheritance
 
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
+
 Every object has an internal link `[[Prototype]]` (`__proto__`) to another object; property lookup walks up this **prototype chain**.
 `class` syntax is sugar over prototypes.
 
@@ -266,6 +284,8 @@ console.log(new Cat("Tom").speak());                         // Tom meows
 ---
 
 ## 10. Debounce and throttle
+
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
 
 - **Debounce**: run the function only after the calls **stop** for N ms (search-as-you-type, resize end). *"Call the server only when the user stops typing for 100 ms"*.
 - **Throttle**: run at most **once every N ms** (scroll, mousemove, button spam). From a security/performance angle throttling also protects APIs.
@@ -297,6 +317,8 @@ for (let i = 1; i <= 5; i++) log(i);                             // only "thrott
 
 ## 11. DOM, events, bubbling, delegation
 
+**Difficulty:** Medium · **Asked:** 6 times in the question bank
+
 - **DOM** = the browser's tree of objects representing the HTML; JS reads/changes it (`document.querySelector`, `element.textContent`, `classList`).
   React manipulates it for you via the virtual DOM.
 - **Event bubbling**: an event fires on the target, then **bubbles up** through its ancestors. **Capturing** is the opposite phase (top → target).
@@ -318,6 +340,8 @@ console.log("see the commented browser example above");
 
 ## 12. Storage: localStorage vs sessionStorage vs cookies
 
+**Difficulty:** Easy · **Asked:** 4 times in the question bank
+
 | | localStorage | sessionStorage | Cookies |
 |---|---|---|---|
 | Capacity | ~5–10 MB per origin | ~5 MB | ~4 KB per cookie |
@@ -332,6 +356,8 @@ console.log("see the commented browser example above");
 ---
 
 ## 13. Garbage collection, Web Workers vs Service Workers, `==` misc
+
+**Difficulty:** Medium · **Asked:** 12 times in the question bank
 
 - **GC in JavaScript**: automatic, **mark-and-sweep** from roots (global object, call stack); unreachable objects are freed. Leaks: forgotten timers/listeners, global variables, closures holding large data, detached DOM nodes.
 - **Web Worker**: runs JS on a **background thread** for CPU-heavy work (parsing, image processing) without freezing the UI; communicates via `postMessage`; no DOM access.

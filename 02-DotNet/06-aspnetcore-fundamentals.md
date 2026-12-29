@@ -7,6 +7,8 @@ so they are marked `// no-run`.
 
 ## 1. .NET Framework vs .NET Core vs .NET 5+ vs .NET Standard
 
+**Difficulty:** Easy · **Asked:** 63 times in the question bank
+
 | | .NET Framework (4.x) | .NET Core 1–3.1 → **.NET 5, 6, 7, 8, 9, 10** | .NET Standard |
 |---|---|---|---|
 | Platforms | **Windows only** | Windows, Linux, macOS, containers | A **specification** (API contract), not a runtime |
@@ -29,6 +31,8 @@ so they are marked `// no-run`.
 ---
 
 ## 2. Program.cs, hosting model, Kestrel, IIS
+
+**Difficulty:** Medium · **Asked:** 16 times in the question bank
 
 **.NET 6+ minimal hosting** (`Program.cs` replaces `Startup.cs`):
 
@@ -65,6 +69,8 @@ app.Run();                                             // 6. start Kestrel and l
 
 ## 3. Request lifecycle / pipeline (asked: "explain the request pipeline from a Postman hit to the response")
 
+**Difficulty:** Medium · **Asked:** 13 times in the question bank
+
 1. Client (Postman/browser) resolves DNS → TCP connection → **TLS handshake** → sends an HTTP request.
 2. Load balancer / reverse proxy / API gateway forwards to an instance.
 3. **Kestrel** parses the raw bytes into an `HttpContext` (Request, Response, User, Items, RequestServices).
@@ -84,6 +90,8 @@ model binding → action filters → action executes → result filters → view
 ---
 
 ## 4. Middleware
+
+**Difficulty:** Medium · **Asked:** 135 times in the question bank
 
 **Middleware** = a component in the request pipeline that can inspect/modify the request, call the **next** middleware, and inspect/modify
 the response on the way back (Chain of Responsibility). Each is a `RequestDelegate` (`Task Invoke(HttpContext)`).
@@ -180,6 +188,8 @@ request: Logging → Authentication → Response; response: Response → Authent
 
 ## 5. Filters (MVC / Web API)
 
+**Difficulty:** Medium · **Asked:** 43 times in the question bank
+
 Filters run **inside** the MVC action invocation pipeline (after routing selected a controller action) and have access to MVC context
 (action arguments, `ModelState`, the `IActionResult`).
 
@@ -245,6 +255,8 @@ login request when you use an auth middleware?"* → `[AllowAnonymous]` / `.Allo
 
 ## 6. Routing
 
+**Difficulty:** Easy · **Asked:** 37 times in the question bank
+
 - **Conventional routing** (MVC with views): templates in Program.cs — `app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}")`.
 - **Attribute routing** (Web APIs): `[Route("api/[controller]")]` on the controller, `[HttpGet("{id:int}")]` on actions. Route
   **constraints**: `{id:int}`, `{name:alpha}`, `{date:datetime}`, `{id:guid}`, `{slug:regex(...)}`; optional `{id?}`; defaults `{page=1}`.
@@ -278,6 +290,8 @@ typically return views (HTML); API actions return data (JSON/XML) with HTTP sema
 ---
 
 ## 7. Model binding, sources, validation
+
+**Difficulty:** Medium · **Asked:** 24 times in the question bank
 
 **Model binding** maps HTTP request data to action parameters. Sources and attributes:
 
@@ -331,6 +345,8 @@ public sealed class NotInPastAttribute : ValidationAttribute
 
 ## 8. Configuration (appsettings, environments, Key Vault, options)
 
+**Difficulty:** Medium · **Asked:** 17 times in the question bank
+
 - Sources, **later wins**: `appsettings.json` → `appsettings.{Environment}.json` → **user secrets** (Development) → **environment variables** →
   **command-line args** (+ Azure App Configuration / **Key Vault** when added). *"What happens when the same key is in appsettings.json and Key Vault?"* —
   the provider **added last** overrides (Key Vault is usually added after JSON, so it wins).
@@ -351,6 +367,8 @@ public sealed class NotInPastAttribute : ValidationAttribute
 
 ## 9. Logging
 
+**Difficulty:** Easy · **Asked:** 51 times in the question bank
+
 - Built-in `ILogger<T>` abstraction (`Microsoft.Extensions.Logging`), providers: Console, Debug, EventSource, Application Insights,
   **Serilog**/**NLog** (sinks to files, Seq, Elasticsearch, Splunk, Datadog).
 - **Log levels**: Trace < Debug < Information < Warning < Error < Critical. Configure per category in `appsettings.json` → `Logging:LogLevel`.
@@ -361,6 +379,8 @@ public sealed class NotInPastAttribute : ValidationAttribute
 ---
 
 ## 10. Minimal APIs vs controllers
+
+**Difficulty:** Medium · **Asked:** 4 times in the question bank
 
 ```csharp
 // no-run
@@ -384,6 +404,8 @@ concern is organisation discipline, not capability.
 
 ## 11. Background services, Worker service, IHostedService
 
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
+
 - `IHostedService` (`StartAsync`/`StopAsync`) / `BackgroundService` (override `ExecuteAsync`) run long-running work inside the host.
 - **Worker Service** template = a host without the web stack for queue consumers, schedulers, daemons; can run as a Windows Service
   (`UseWindowsService`) or Linux systemd service, or in a container. *"How can a Windows Service/background job be hosted in Azure?"* —
@@ -395,6 +417,8 @@ concern is organisation discipline, not capability.
 ---
 
 ## 12. HttpClient and IHttpClientFactory
+
+**Difficulty:** Medium · **Asked:** 12 times in the question bank
 
 **Problems with `new HttpClient()` per request:** each instance holds its own connection pool; disposing it leaves sockets in
 `TIME_WAIT` → **socket exhaustion** under load. A single static `HttpClient` fixes that but **doesn't respect DNS changes** (connections live forever).
@@ -442,6 +466,8 @@ now; Service Bus for asynchronous, reliable, decoupled delivery that survives th
 
 ## 13. Session, state management, caching (summary)
 
+**Difficulty:** Easy · **Asked:** 31 times in the question bank
+
 - **HTTP is stateless**; state options: client-side (cookies, local/session storage, hidden fields, query string, JWT claims) and
   server-side (Session with `AddSession` + distributed cache, `TempData`, cache, database).
 - Session default idle timeout in ASP.NET Core: **20 minutes** (`IdleTimeout`); in classic ASP.NET also 20 minutes.
@@ -453,6 +479,8 @@ now; Service Bus for asynchronous, reliable, decoupled delivery that survives th
 ---
 
 ## 14. SignalR, gRPC, WCF (overview — details in 08)
+
+**Difficulty:** Medium · **Asked:** 20 times in the question bank
 
 - **SignalR**: real-time server → client push (chat, dashboards, notifications) over WebSockets with fallback to Server-Sent Events/long polling; hubs, groups, Azure SignalR Service for scale.
 - **gRPC**: HTTP/2 + Protocol Buffers, strongly typed contracts (`.proto`), fast binary, streaming — great for internal service-to-service calls; limited browser support (gRPC-Web).

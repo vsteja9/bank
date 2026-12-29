@@ -4,6 +4,8 @@
 
 ## 1. CI vs CD vs CD
 
+**Difficulty:** Easy · **Asked:** 49 times in the question bank
+
 - **Continuous Integration (CI):** every push/PR is automatically **built and tested** (unit tests, static analysis) and merged frequently → find integration bugs early.
 - **Continuous Delivery:** every change that passes CI is **deployable**; release to production is a **manual approval** away.
 - **Continuous Deployment:** every passing change goes to production **automatically**, no manual gate.
@@ -75,6 +77,8 @@ stages:
 
 ## 2. Code quality: SonarQube, static analysis, quality gates
 
+**Difficulty:** Easy · **Asked:** 16 times in the question bank
+
 - **SonarQube / SonarCloud** — static code analysis: **bugs**, **vulnerabilities**, **security hotspots**, **code smells** (maintainability), duplications,
   coverage (imported from test reports), cognitive complexity. Ratings A–E; **Quality Gate** = pass/fail conditions (e.g. new code: coverage ≥ 80%,
   no new bugs/vulnerabilities, duplication < 3%). *"Metrics in SonarQube"* → those.
@@ -90,6 +94,8 @@ stages:
 ---
 
 ## 3. Git and branching strategies
+
+**Difficulty:** Easy · **Asked:** 15 times in the question bank
 
 **Branching strategies (asked often):**
 - **GitFlow**: `main` (production), `develop` (integration), `feature/*`, `release/*` (stabilisation), `hotfix/*` (from main, merged back to main and develop).
@@ -118,6 +124,8 @@ stages:
 ---
 
 ## 4. Deployment strategies and zero-downtime
+
+**Difficulty:** Medium · **Asked:** 36 times in the question bank
 
 | Strategy | How | Pros / cons |
 |---|---|---|
@@ -152,6 +160,8 @@ feature flags, release checklist and runbook, backups, canary/blue-green, monito
 
 ## 5. Infrastructure as Code (IaC)
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 - **ARM templates** (JSON, Azure-native, verbose) → **Bicep** (Azure's DSL that compiles to ARM, much more readable, day-zero support for new Azure features).
 - **Terraform** (HashiCorp HCL, **multi-cloud**, **state file** tracks real resources, `plan`/`apply`, large provider ecosystem). Pulumi = IaC in C#/TS.
 - Benefits: repeatable environments, version control and reviews, no config drift, disaster recovery (recreate), parallel environments.
@@ -182,6 +192,8 @@ resource app 'Microsoft.Web/sites@2023-01-01' = {
 ---
 
 ## 6. Release management and SDLC (asked)
+
+**Difficulty:** Easy · **Asked:** 6 times in the question bank
 
 - **SDLC** activities beyond coding: requirements/refinement, design (HLD/LLD), estimation, coding, code review, testing (unit/integration/QA/UAT),
   documentation, deployment, monitoring, maintenance/support.

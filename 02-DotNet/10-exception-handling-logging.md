@@ -4,6 +4,8 @@
 
 ## 1. Exception handling guidelines (asked: "what guidelines do you follow?", "what code goes inside a catch block?")
 
+**Difficulty:** Easy · **Asked:** 57 times in the question bank
+
 1. **Catch only what you can handle** (retry, fallback, translate, add context). Otherwise let it bubble up to the global handler.
 2. **Catch specific exceptions** (`SqlException`, `HttpRequestException`), most specific first; avoid empty `catch {}` (swallowing hides bugs).
 3. **Rethrow with `throw;`** (keeps the stack trace), not `throw ex;`. To add context: `throw new OrderProcessingException("...", ex)` (keep the inner exception).
@@ -33,6 +35,8 @@ the message/ParamName; for multiple exception types use `[Theory]` with inputs m
 ---
 
 ## 2. Global exception handling in ASP.NET Core (asked to write in many rounds)
+
+**Difficulty:** Medium · **Asked:** 13 times in the question bank
 
 **Option A — `IExceptionHandler` (.NET 8+, recommended):**
 
@@ -126,6 +130,8 @@ on a controller, global filter in `AddControllers(o => o.Filters.Add(...))`, glo
 
 ## 3. Exceptions in Azure Functions and background jobs
 
+**Difficulty:** Medium · **Asked:** 4 times in the question bank
+
 - In isolated-worker Functions use function **middleware** (`IFunctionsWorkerMiddleware`) for global handling + `ILogger`.
 - For queue/Service Bus triggers, an unhandled exception makes the message **retry**; after `maxDeliveryCount` it goes to the **dead-letter queue**. Catch only to add context or to decide not to retry (non-transient → dead-letter explicitly).
 - Partial success in a batch (5 messages, 3 succeed, 2 fail): process messages individually and complete/abandon each one, or return failed
@@ -135,6 +141,8 @@ on a controller, global filter in `AddControllers(o => o.Filters.Add(...))`, glo
 ---
 
 ## 4. Logging
+
+**Difficulty:** Easy · **Asked:** 28 times in the question bank
 
 **Logging mechanism to describe in an interview:** `ILogger<T>` everywhere (constructor-injected) → structured messages with properties →
 providers/sinks: **Application Insights** (or OpenTelemetry exporter) in Azure, Serilog to Seq/Elasticsearch/Kibana, Datadog, Splunk.
@@ -175,6 +183,8 @@ OpenTelemetry exporter sends telemetry over HTTPS; on App Service/Functions the 
 ---
 
 ## 5. Observability: logs, metrics, traces
+
+**Difficulty:** Medium · **Asked:** 21 times in the question bank
 
 - **Logs** — discrete events with context. **Metrics** — numeric time series (request rate, latency p95, CPU, queue length) for dashboards
   and alerts. **Traces** — the path of one request across services (spans), linked by a **trace ID**.

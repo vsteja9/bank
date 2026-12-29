@@ -7,6 +7,8 @@ AWS SQS/SNS are in [02-aws-services.md](02-aws-services.md).)
 
 ## 1. What is message queuing and why use a broker?
 
+**Difficulty:** Medium · **Asked:** 45 times in the question bank
+
 A **message queue** stores messages sent by a **producer** until a **consumer** processes them — asynchronous, decoupled communication.
 
 **Why use a broker between services instead of direct HTTP calls?**
@@ -37,6 +39,8 @@ resubmit, idempotent handlers, outbox on the sender side so messages aren't lost
 
 ## 2. RabbitMQ
 
+**Difficulty:** Medium · **Asked:** 8 times in the question bank
+
 - Open-source broker implementing **AMQP 0-9-1**. Producers publish to an **exchange**; exchanges route to **queues** via **bindings**; consumers read queues.
 - **Exchange types:** **direct** (routing key exact match), **topic** (pattern match `order.*.created`), **fanout** (broadcast to all bound queues),
   **headers** (match on headers).
@@ -50,6 +54,8 @@ resubmit, idempotent handlers, outbox on the sender side so messages aren't lost
 
 ## 3. Apache Kafka
 
+**Difficulty:** Hard · **Asked:** 3 times in the question bank
+
 - Distributed **commit log / event streaming platform**. **Topics** split into **partitions** (ordered, append-only); messages have **offsets**;
   data is **retained** (by time/size) so consumers can **replay**.
 - **Consumer groups**: each partition is read by one consumer in a group → parallelism = number of partitions; different groups each get all messages.
@@ -61,6 +67,8 @@ resubmit, idempotent handlers, outbox on the sender side so messages aren't lost
 ---
 
 ## 4. Comparison
+
+**Difficulty:** Medium · **Asked:** 5 times in the question bank
 
 | | Azure Service Bus | RabbitMQ | Kafka |
 |---|---|---|---|

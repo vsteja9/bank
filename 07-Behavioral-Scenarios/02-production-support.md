@@ -7,6 +7,8 @@ This file covers the **process** answers interviewers expect.
 
 ## 1. "How do you handle a production issue?" — the answer framework
 
+**Difficulty:** Medium · **Asked:** 34 times in the question bank
+
 1. **Acknowledge and assess impact**: who/how many users, which feature, severity (P1 = outage/data loss/many users; P2 = major feature degraded;
    P3/P4 = minor/cosmetic), SLA timelines. Create/own the incident ticket.
 2. **Communicate early**: inform the lead/manager/support and stakeholders with impact and next update time; status page if customer-facing.
@@ -28,6 +30,8 @@ vendor), set up alerts to catch the next occurrence with more data, keep stakeho
 ---
 
 ## 2. Scenarios from the sheets
+
+**Difficulty:** Hard · **Asked:** 13 times in the question bank
 
 **Issue only in production, not in Dev/UAT** → compare configuration, data volume/quality, scale (multiple instances), network/permissions, dependency
 versions, concurrency (see the full checklist in the .NET troubleshooting file).
@@ -66,6 +70,8 @@ scale/fail over first, then RCA.
 
 ## 3. Observability and SLAs (asked: "how do you manage observability/production issues/SLA in your project?")
 
+**Difficulty:** Medium · **Asked:** 7 times in the question bank
+
 - **Observability**: structured logs, metrics, distributed traces (App Insights/OpenTelemetry), dashboards per service, alerts on error rate/latency/
   queue depth/DLQ, synthetic availability tests, health checks.
 - **SLA** (agreement with the customer, e.g. 99.9% uptime, P1 response in 30 min), **SLO** (internal target, e.g. p95 < 300 ms), **SLI** (the measured indicator).
@@ -76,6 +82,8 @@ scale/fail over first, then RCA.
 ---
 
 ## 4. Testing priority when QA has no bandwidth (asked)
+
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
 
 Prioritise by **risk**: business-critical flows and money/security paths first, then stories with the most code changed or complex integrations, then
 low-risk UI tweaks. Developers help with testing (pair testing, automated tests, peer testing of each other's stories), agree with the PO what can move to the

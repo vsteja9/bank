@@ -7,6 +7,8 @@ Scenario questions about slow APIs and production-only bugs appear in almost eve
 
 ## 1. "The API / page is slow — how do you find and fix it?" (RCA with no prior knowledge of the app)
 
+**Difficulty:** Hard · **Asked:** 34 times in the question bank
+
 **Step 1 — Measure and localise (don't guess):**
 - Reproduce and quantify: which endpoint/page, since when, for all users or some, p50/p95 latency, payload size.
 - Browser **DevTools → Network/Performance**: is the time in the server (TTFB), download size, or front-end rendering/JS?
@@ -31,6 +33,8 @@ scaled App Service plan only after code fixes.
 ---
 
 ## 2. API performance optimisation checklist ("best practices for API, DB side and server side")
+
+**Difficulty:** Hard · **Asked:** 8 times in the question bank
 
 **API / server side**
 - Async I/O everywhere, `CancellationToken`, no `.Result`/`.Wait()`.
@@ -63,6 +67,8 @@ App Insights request telemetry (duration automatically), `Server-Timing` header.
 
 ## 3. Handling large data
 
+**Difficulty:** Hard · **Asked:** 10 times in the question bank
+
 - **10M / millions of records** — never load all: stream (`IAsyncEnumerable`, `SqlDataReader`), page, process in batches (`Chunk(1000)`), use
   set-based SQL, bulk copy for inserts, archive cold data, async export jobs (see system design §5 in 05-ProblemSolving-Design).
 - **50K records to process in one go** — batch them (e.g. 1,000 per batch) in a background job, bulk operations, parallelism with a limit
@@ -76,6 +82,8 @@ App Insights request telemetry (duration automatically), `Server-Timing` header.
 ---
 
 ## 4. Production-only issues ("works in Dev/UAT but not in Prod")
+
+**Difficulty:** Hard · **Asked:** 25 times in the question bank
 
 Differences to check, in this order:
 1. **Configuration/secrets**: connection strings, feature flags, app settings, Key Vault access, environment variable (`ASPNETCORE_ENVIRONMENT`).
@@ -120,6 +128,8 @@ data where possible, queue writes, circuit breaker to fail fast with a friendly 
 ---
 
 ## 5. Memory / CPU diagnosis summary
+
+**Difficulty:** Hard · **Asked:** 12 times in the question bank
 
 | Symptom | Tool / approach |
 |---|---|

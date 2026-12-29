@@ -4,6 +4,8 @@
 
 ## 1. Transaction and ACID
 
+**Difficulty:** Easy · **Asked:** 45 times in the question bank
+
 A **transaction** is a unit of work that either **completes entirely or not at all** (e.g. debit one account and credit another).
 
 | Property | Meaning | Example |
@@ -79,6 +81,8 @@ DROP PROCEDURE dbo.Sp1; DROP PROCEDURE dbo.Sp2;
 
 ## 2. Concurrency problems
 
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
+
 | Problem | What happens |
 |---|---|
 | **Dirty read** | Reading another transaction's **uncommitted** change, which may later roll back |
@@ -91,6 +95,8 @@ DROP PROCEDURE dbo.Sp1; DROP PROCEDURE dbo.Sp2;
 ---
 
 ## 3. Isolation levels (SQL Server)
+
+**Difficulty:** Hard · **Asked:** 11 times in the question bank
 
 | Level | Dirty read | Non-repeatable | Phantom | How |
 |---|---|---|---|---|
@@ -108,6 +114,8 @@ From .NET: `connection.BeginTransaction(IsolationLevel.Snapshot)` or `Transactio
 ---
 
 ## 4. Locks, blocking, deadlocks
+
+**Difficulty:** Hard · **Asked:** 8 times in the question bank
 
 - **Lock types/modes:** Shared (S, reads), Exclusive (X, writes), Update (U, read-then-write to prevent conversion deadlocks), Intent (IS/IX at
   higher levels), Schema locks. **Granularity:** row → page → table (lock **escalation** when a statement takes thousands of row locks).
@@ -141,6 +149,8 @@ optimistic concurrency with a `rowversion` column (`WHERE Id = @id AND RowVersio
 
 ## 5. Optimistic vs pessimistic concurrency
 
+**Difficulty:** Medium · **Asked:** 0 times in the question bank
+
 - **Pessimistic**: lock the data while working on it (`SELECT ... WITH (UPDLOCK, HOLDLOCK)`, SERIALIZABLE) — safe, but reduces concurrency.
 - **Optimistic**: don't lock; detect conflicts at write time with a version (`rowversion`/timestamp, ETag) — better for web apps where conflicts are rare.
   EF Core: `[Timestamp]` → `DbUpdateConcurrencyException`. Web API: `ETag` + `If-Match` → `412 Precondition Failed`.
@@ -148,6 +158,8 @@ optimistic concurrency with a `rowversion` column (`WHERE Id = @id AND RowVersio
 ---
 
 ## 6. Distributed transactions
+
+**Difficulty:** Hard · **Asked:** 5 times in the question bank
 
 - **Within one SQL Server**: normal transactions across databases on the same instance.
 - **Across servers/resources** (two databases, DB + MSMQ): **MSDTC** with **two-phase commit** (prepare → commit). `TransactionScope` escalates to a
@@ -162,6 +174,8 @@ work in an ambient transaction, `scope.Complete()` commits; must enable async fl
 ---
 
 ## 7. Detecting changes and reacting in .NET (asked: "if changes happen in the DB, how does .NET know and log them?")
+
+**Difficulty:** Hard · **Asked:** 2 times in the question bank
 
 - **SqlDependency / query notifications** (Service Broker) — push notification when a query's result changes (cache invalidation).
 - **Change Tracking** (which rows changed, lightweight) or **Change Data Capture** (full before/after history from the log) → poll from a background service.

@@ -29,6 +29,8 @@ parameter (`Func<T,bool>` in `Where`) is effectively **Strategy**; multicast del
 
 ## 1. Singleton
 
+**Difficulty:** Medium · **Asked:** 49 times in the question bank
+
 *Asked a lot: "write a thread-safe singleton", "singleton vs static class", "identify issues in this singleton",
 "singleton pattern vs DI singleton lifetime", "drawbacks of singleton / anti-pattern", "when is the object created?",
 "how to unit test a singleton".*
@@ -112,6 +114,8 @@ or compare with `ReferenceEquals`. Reflection can still call a private construct
 
 ## 2. Factory Method / Simple Factory / Abstract Factory
 
+**Difficulty:** Medium · **Asked:** 25 times in the question bank
+
 *Asked as: "what is Factory pattern, how to implement", "difference between Factory and Abstract Factory, scenario",
 "write Abstract Factory for generating Car", "difference between abstract factory and adapter".*
 
@@ -178,6 +182,8 @@ client expects. Different problems (creational vs structural).
 
 ## 3. Builder
 
+**Difficulty:** Easy · **Asked:** 3 times in the question bank
+
 Builds a complex object step by step; useful when a constructor would need many optional parameters.
 
 ```csharp
@@ -199,6 +205,8 @@ class ReportBuilder
 ---
 
 ## 4. Strategy
+
+**Difficulty:** Medium · **Asked:** 7 times in the question bank
 
 Encapsulates interchangeable algorithms behind an interface and picks one at runtime — the standard cure for `if/else` on a type.
 See the payment/file-processor examples in [04-solid-principles.md](04-solid-principles.md).
@@ -225,6 +233,8 @@ class Checkout
 
 ## 5. Observer (publish/subscribe in-process)
 
+**Difficulty:** Medium · **Asked:** 4 times in the question bank
+
 *Asked as: "what is observer pattern, use cases", "delegate, subscriber and publisher".*
 
 ```csharp
@@ -245,6 +255,8 @@ Use cases: UI events, domain events, notifications, cache invalidation. Across s
 ---
 
 ## 6. Decorator (vs extension methods)
+
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
 
 Adds behaviour to an object **at runtime** by wrapping it in another object implementing the same interface.
 
@@ -280,6 +292,8 @@ and can be swapped via DI (Scrutor's `services.Decorate<...>()`).
 
 ## 7. Adapter, Facade, Proxy
 
+**Difficulty:** Medium · **Asked:** 6 times in the question bank
+
 | Pattern | Problem | Example |
 |---|---|---|
 | **Adapter** | Make an incompatible interface fit the one the client expects | Wrap a legacy XML/SOAP payment API behind `IPaymentGateway`; `StreamReader` adapts `Stream` to text |
@@ -307,6 +321,8 @@ class LegacyWeatherAdapter : IWeatherProvider
 ---
 
 ## 8. Command and Mediator (MediatR)
+
+**Difficulty:** Hard · **Asked:** 27 times in the question bank
 
 *Asked as: "MediatR pattern and advantages", "command pattern vs event pattern".*
 
@@ -336,6 +352,8 @@ class SimpleMediator
 ---
 
 ## 9. Repository and Unit of Work
+
+**Difficulty:** Medium · **Asked:** 19 times in the question bank
 
 *Asked as: "repository pattern and when it is useful", "advantages", "what entities qualify to be a repository",
 "how Repository and Unit of Work work together", "if 80% of operations are selects and 20% writes, how will you manage the code base?"*
@@ -381,6 +399,8 @@ projections, maybe a read replica + cache); writes via repositories/UoW with val
 
 ## 10. Options pattern
 
+**Difficulty:** Easy · **Asked:** 1 time in the question bank
+
 `IOptions<T>` binds a configuration section to a strongly-typed class:
 `builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));`
 - `IOptions<T>` — singleton, read once at startup.
@@ -390,6 +410,8 @@ projections, maybe a read replica + cache); writes via repositories/UoW with val
 ---
 
 ## 11. Caching patterns (asked: "what are the different caching design patterns?")
+
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
 
 | Pattern | How it works |
 |---|---|

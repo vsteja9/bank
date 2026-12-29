@@ -4,6 +4,8 @@
 
 ## 1. Performance optimisation techniques (asked: "slow React app — how to debug and fix?")
 
+**Difficulty:** Medium · **Asked:** 11 times in the question bank
+
 **Measure first:** React DevTools **Profiler** (which components render, how long, why), Chrome DevTools Performance/Lighthouse (LCP, INP, CLS,
 bundle size), Network tab (payload sizes, waterfalls), `why-did-you-render`.
 
@@ -25,6 +27,8 @@ compression → front-end lazy loading, virtualisation, memoisation, CDN. Measur
 ---
 
 ## 2. Calling a .NET Core Web API from React
+
+**Difficulty:** Medium · **Asked:** 13 times in the question bank
 
 ```jsx
 // no-run  (npm i axios)
@@ -68,6 +72,8 @@ for browser apps (they'd be exposed).
 
 ## 3. CORS from the front-end's point of view
 
+**Difficulty:** Easy · **Asked:** 14 times in the question bank
+
 The browser blocks the React app (`https://app.contoso.com`) from reading responses of the API (`https://api.contoso.com`) unless the API returns
 `Access-Control-Allow-Origin`. Fix on the **server** (ASP.NET Core `AddCors` with the SPA's origin — see
 [../02-DotNet/09-security-authentication.md](../02-DotNet/09-security-authentication.md)); in local development use the Vite dev-server proxy.
@@ -76,6 +82,8 @@ You can't fix CORS from React code. Typical console error: *"blocked by CORS pol
 ---
 
 ## 4. Front-end security
+
+**Difficulty:** Medium · **Asked:** 8 times in the question bank
 
 - **XSS**: React escapes values in JSX by default; avoid `dangerouslySetInnerHTML` (sanitise with DOMPurify if you must), validate URLs (`javascript:`),
   set a **Content-Security-Policy**.
@@ -88,6 +96,8 @@ You can't fix CORS from React code. Typical console error: *"blocked by CORS pol
 ---
 
 ## 5. Testing React apps
+
+**Difficulty:** Medium · **Asked:** 6 times in the question bank
 
 - **Jest** or **Vitest** (test runner, assertions, mocks) + **React Testing Library** (render components and interact like a user — query by role/label text, not implementation details).
 - **MSW (Mock Service Worker)** to mock API calls at the network level.
@@ -114,6 +124,8 @@ check the network response shape, check effect dependencies.
 
 ## 6. Build tools: Webpack, Babel, Vite, bundling, minification
 
+**Difficulty:** Easy · **Asked:** 1 time in the question bank
+
 - **Bundling**: combining many modules into a few files the browser can load efficiently (with code splitting into chunks).
 - **Minification**: removing whitespace/comments and shortening names to shrink files; **tree-shaking** removes unused exports.
 - **Babel**: transpiles modern JS/JSX/TS into JS that target browsers understand.
@@ -125,6 +137,8 @@ check the network response shape, check effect dependencies.
 
 ## 7. Micro-frontends, Module Federation, BFF
 
+**Difficulty:** Hard · **Asked:** 3 times in the question bank
+
 - **Micro-frontends (MFE)**: split a large front end into independently developed/deployed apps owned by different teams (shell + remotes),
   composed at runtime. Integration: **Module Federation** (Webpack 5 / Vite plugin — load components/modules from another deployed bundle at runtime and share
   dependencies like React), iframes, Web Components, server-side composition. Costs: complexity, consistent UX, shared dependency versions.
@@ -134,6 +148,8 @@ check the network response shape, check effect dependencies.
 ---
 
 ## 8. Web Workers vs Service Workers (asked with a link in the sheet)
+
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
 
 | | Web Worker | Service Worker |
 |---|---|---|
@@ -145,6 +161,8 @@ check the network response shape, check effect dependencies.
 ---
 
 ## 9. Displaying large data / import spreadsheets / long requests (front-end side)
+
+**Difficulty:** Medium · **Asked:** 6 times in the question bank
 
 - **Large records**: server pagination + virtualised table (AG Grid server-side row model, TanStack Table + virtualisation), filtering/sorting on the server.
 - **Import a spreadsheet/CSV (asked as high-level design):** upload component with drag-drop and client-side validation (type/size), parse a preview

@@ -8,6 +8,8 @@ DI lifetimes appeared in more company sheets than any other single .NET topic. T
 
 ## 1. What and why
 
+**Difficulty:** Easy · **Asked:** 138 times in the question bank
+
 **Dependency Injection** = a class receives the objects it depends on (through its constructor) instead of creating them with `new`.
 The **DI container** (IoC container) builds the object graph and manages lifetimes.
 
@@ -34,6 +36,8 @@ extension methods (`services.AddInfrastructure(config)`) for large apps. **Which
 ---
 
 ## 2. The three lifetimes
+
+**Difficulty:** Medium · **Asked:** 89 times in the question bank
 
 | Lifetime | One instance per… | Typical use | Disposed |
 |---|---|---|---|
@@ -98,6 +102,8 @@ reused. The **scoped services** are disposed when the request's scope ends (afte
 
 ## 3. Captive dependency — mixing lifetimes (asked in many forms)
 
+**Difficulty:** Hard · **Asked:** 32 times in the question bank
+
 **Rule: a service must not depend on a service with a SHORTER lifetime.**
 
 | Consumer → dependency | OK? |
@@ -157,6 +163,8 @@ inject `IServiceScopeFactory` and create a scope per unit of work (this is exact
 
 ## 4. One interface, multiple implementations (asked in ~10 companies)
 
+**Difficulty:** Hard · **Asked:** 12 times in the question bank
+
 *"Two classes implement the same interface — which one is returned at runtime?", "how to force .NET to return the required class?",
 "interface with four implementations — I want to execute all four", "register multiple implementations and resolve them".*
 
@@ -205,6 +213,8 @@ or convention-based reflection, or group registrations into extension methods pe
 
 ## 5. DI outside ASP.NET Core
 
+**Difficulty:** Medium · **Asked:** 10 times in the question bank
+
 - **Console app** (asked "can we use DI in a console application?") — yes: `Host.CreateApplicationBuilder(args)` (generic host) or a plain
   `ServiceCollection().BuildServiceProvider()` as in the snippets above.
 - **Azure Functions (isolated worker)**: register in `Program.cs` with `builder.Services...` — functions are instantiated per invocation and
@@ -219,6 +229,8 @@ or convention-based reflection, or group registrations into extension methods pe
 ---
 
 ## 6. Using DI in TDD / unit tests
+
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
 
 Because dependencies come through the constructor, a test just passes fakes:
 

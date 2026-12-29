@@ -4,6 +4,8 @@
 
 ## 1. REST and its constraints
 
+**Difficulty:** Easy · **Asked:** 66 times in the question bank
+
 **REST** (Representational State Transfer, Roy Fielding 2000) is an **architectural style** for networked APIs where **resources** are
 identified by URLs and manipulated through a uniform set of HTTP methods using representations (JSON/XML).
 
@@ -28,6 +30,8 @@ Not `/getOrders` or `/createOrder`. Use kebab-case or lowercase, version in the 
 ---
 
 ## 2. HTTP verbs
+
+**Difficulty:** Easy · **Asked:** 33 times in the question bank
 
 | Verb | Purpose | Body | Safe | **Idempotent** | Typical success code |
 |---|---|---|---|---|---|
@@ -62,6 +66,8 @@ Not `/getOrders` or `/createOrder`. Use kebab-case or lowercase, version in the 
 
 ## 3. HTTP status codes
 
+**Difficulty:** Easy · **Asked:** 21 times in the question bank
+
 | Range | Meaning | Common codes |
 |---|---|---|
 | **1xx** | Informational | 100 Continue, 101 Switching Protocols (WebSockets) |
@@ -80,6 +86,8 @@ Not `/getOrders` or `/createOrder`. Use kebab-case or lowercase, version in the 
 ---
 
 ## 4. Designing an API from scratch (asked: "explain endpoint creation from scratch", "considerations for a new public API")
+
+**Difficulty:** Medium · **Asked:** 6 times in the question bank
 
 1. **Understand the resource and consumers** — operations, data, volumes, SLAs, who calls it (public/partner/internal).
 2. **Contract first**: URIs, verbs, request/response DTOs, status codes, errors (ProblemDetails) → **OpenAPI** spec, review with consumers.
@@ -104,6 +112,8 @@ against brute force, generic error message ("invalid credentials" — don't reve
 ---
 
 ## 5. Worked example: Task API with NFRs (one company's final round)
+
+**Difficulty:** Hard · **Asked:** 6 times in the question bank
 
 **Spec:** CRUD for tasks `{id: guid, title: string (required, max 100), description, status: Pending|InProgress|Completed, createdAt}`;
 endpoints `POST /api/tasks`, `GET /api/tasks`, `GET /api/tasks/{id}`, `PATCH /api/tasks/{id}/status`, `DELETE /api/tasks/{id}`;
@@ -240,6 +250,8 @@ give thread safety; DataAnnotations → 400 ValidationProblem; `UseExceptionHand
 
 ## 6. API versioning
 
+**Difficulty:** Medium · **Asked:** 15 times in the question bank
+
 *Asked as: "how to achieve versioning", "how to update the Web API version", "manage changes in an API consumed by multiple clients",
 "legacy client needs the old behaviour while new clients get the new one", "versioning disadvantages and how to decide whether to version".*
 
@@ -272,6 +284,8 @@ public class OrdersController : ControllerBase
 
 ## 7. Content negotiation, JSON vs XML
 
+**Difficulty:** Medium · **Asked:** 11 times in the question bank
+
 **Content negotiation** = the server chooses the response format based on the request's **`Accept`** header (and parses input based on
 `Content-Type`). JSON is the default in ASP.NET Core; add XML with `builder.Services.AddControllers().AddXmlSerializerFormatters()`;
 `ReturnHttpNotAcceptable = true` → 406 when the format isn't supported. **MediaTypeFormatter** = the ASP.NET Web API 2 name for input/output formatters.
@@ -285,6 +299,8 @@ o.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWriting
 ---
 
 ## 8. Caching APIs
+
+**Difficulty:** Medium · **Asked:** 13 times in the question bank
 
 | Type | Where | How | Note |
 |---|---|---|---|
@@ -315,6 +331,8 @@ public async Task<Product?> GetProductAsync(int id, CancellationToken ct) =>
 
 ## 9. Rate limiting / throttling
 
+**Difficulty:** Medium · **Asked:** 8 times in the question bank
+
 **What:** limit how many requests a client can make in a window. **Why:** security (brute force, scraping, DoS), fair use, protect
 downstream resources/cost. **Throttling** from a performance perspective = deliberately slowing/queueing requests so the system stays healthy.
 
@@ -341,6 +359,8 @@ the backend raises the limit you can afford; to avoid loss, put spikes into a **
 
 ## 10. Securing and documenting APIs (summary; details in 09)
 
+**Difficulty:** Medium · **Asked:** 17 times in the question bank
+
 HTTPS + HSTS, OAuth2/JWT, policies/roles, validate input, parameterised queries, rate limiting, CORS whitelist, API keys for partners
 (`x-api-key` header checked by middleware or APIM subscription keys), secrets in Key Vault, security headers, logging without PII,
 dependency scanning, OWASP API Top 10.
@@ -359,6 +379,8 @@ Testing) with realistic scenarios, watch p95 latency/error rate/CPU/DB DTU, find
 ---
 
 ## 11. REST vs SOAP vs WCF vs gRPC vs GraphQL
+
+**Difficulty:** Medium · **Asked:** 20 times in the question bank
 
 | | REST | SOAP / WCF | gRPC | GraphQL |
 |---|---|---|---|---|

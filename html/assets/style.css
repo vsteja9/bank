@@ -141,3 +141,34 @@ th { background: color-mix(in srgb, var(--brand) 10%, transparent); white-space:
   .menu-btn { display: block; }
   main { padding-top: 60px; }
 }
+
+/* difficulty + frequency (badges, filter buttons, section question list) */
+.badge { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; line-height: 1.4; padding: 2px 10px;
+  border-radius: 99px; border: 1px solid var(--line); color: var(--text); background: var(--bg); white-space: nowrap; }
+.badge.d-easy { background: var(--tip); border-color: var(--tip-line); }
+.badge.d-medium { background: var(--story); border-color: var(--story-line); }
+.badge.d-hard { background: var(--warn); border-color: var(--warn-line); }
+.badge.asked { color: var(--muted); font-weight: 500; }
+.badge.short { padding: 0 6px; font-size: 11px; margin-left: auto; flex: none; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.filters button { padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  cursor: pointer; font-size: 12px; }
+.filters button.d-easy { border-color: var(--tip-line); }
+.filters button.d-medium { border-color: var(--story-line); }
+.filters button.d-hard { border-color: var(--warn-line); }
+.filters button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.filters button:focus-visible, .qlist select:focus-visible { outline: 2px solid var(--brand2); outline-offset: 2px; }
+.qlist { margin-top: 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; box-shadow: var(--shadow); }
+.qlist h2 { margin: 0 0 4px; font-size: 22px; }
+.qlist .muted { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+.qlist-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.qlist-controls .filters { margin: 0; }
+.qlist select { margin-left: 6px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+.qrows { list-style: none; margin: 0; padding: 0; }
+.qrows li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 4px; border-top: 1px solid var(--line); }
+.qrows li .badge.short { margin-left: 0; }
+.qrows li a { flex: 1 1 220px; min-width: 0; text-decoration: none; overflow-wrap: anywhere; }
+.qrows li small { color: var(--muted); flex-basis: 100%; padding-left: 30px; }
+.empty-note { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.empty-note[hidden] { display: none; }
+.empty-note .done-btn { margin-left: 0; }

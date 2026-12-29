@@ -7,6 +7,8 @@ What is GenAI / Agentic AI / LLM / RAG?"* — and one company asked about **Clau
 
 ## 1. Core concepts
 
+**Difficulty:** Easy · **Asked:** 15 times in the question bank
+
 | Term | Meaning |
 |---|---|
 | **AI** | Systems performing tasks that normally need human intelligence |
@@ -35,6 +37,8 @@ it plans steps, calls tools, reads results, and acts (book a meeting, fix a fail
 
 ## 2. Building AI features in a .NET application
 
+**Difficulty:** Medium · **Asked:** 8 times in the question bank
+
 - **Azure OpenAI / Azure AI Foundry**, OpenAI, Anthropic (Claude) APIs, or open models — called from .NET via official SDKs or abstractions:
   **Microsoft.Extensions.AI** (`IChatClient` abstraction), **Semantic Kernel** (plugins/functions, planners, memory, agents), Azure AI Search for RAG vectors.
 - **RAG architecture:** ingest documents → chunk → create embeddings → store in a vector index (Azure AI Search, Cosmos DB vector search, PostgreSQL pgvector,
@@ -51,6 +55,8 @@ it plans steps, calls tools, reads results, and acts (book a meeting, fix a fail
 ---
 
 ## 3. AI coding tools — how to talk about your usage
+
+**Difficulty:** Easy · **Asked:** 14 times in the question bank
 
 **Tools:** GitHub Copilot (inline completions, chat, **agent mode**, code review, coding agent assigned to issues), Claude Code (terminal/IDE agent),
 Cursor, ChatGPT/Claude chat, Amazon Q Developer, Gemini Code Assist.
