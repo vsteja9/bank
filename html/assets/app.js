@@ -1,3 +1,6 @@
+// Base URL of the assets folder (app.js and meta.js live side by side), captured while this script runs.
+const ASSETS_BASE = (document.currentScript && document.currentScript.src || '').replace(/app\.js(\?.*)?$/, '');
+
 (function () {
   const page = document.body.dataset.page || location.pathname;
   const theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -66,20 +69,192 @@
   }, { rootMargin: '-20% 0px -70% 0px' });
   items.forEach((it) => io.observe(it.s));
 
-  // search
+  // search + difficulty filter (a topic is shown only when it passes both)
   const search = document.getElementById('search');
-  search.addEventListener('input', () => {
+  let level = 'All';
+  let emptyNote = null;
+  function applyFilters() {
     const term = search.value.trim().toLowerCase();
+    let shown = 0;
     items.forEach(({ s, li }) => {
-      const hit = !term || s.textContent.toLowerCase().includes(term);
+      const hit = (!term || s.textContent.toLowerCase().includes(term)) && (level === 'All' || s.dataset.difficulty === level);
       s.classList.toggle('hidden', !hit);
       li.classList.toggle('hidden', !hit);
+      if (hit) shown++;
     });
+    // explain an empty page instead of showing nothing (e.g. "Hard" remembered from another page)
+    if (!emptyNote) {
+      emptyNote = document.createElement('div');
+      emptyNote.className = 'box tip empty-note';
+      emptyNote.setAttribute('role', 'status');
+      items[0].s.before(emptyNote);
+    }
+    emptyNote.hidden = shown > 0 || level === 'All';
+    if (!emptyNote.hidden) {
+      emptyNote.innerHTML = '';
+      const b = document.createElement('b');
+      b.textContent = 'No ' + level + ' topics on this page' + (term ? ' match your search.' : '.');
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.className = 'done-btn';
+      reset.textContent = 'Show all topics';
+      reset.onclick = () => document.querySelector('.filters button[data-level="All"]').click();
+      emptyNote.append(b, ' ', reset);
+    }
+  }
+  search.addEventListener('input', applyFilters);
+
+  // difficulty badges, "asked N times" and filter buttons (data from assets/meta.js)
+  withTopicMeta((meta) => {
+    let entry = null;
+    Object.values(meta.sections).forEach((sec) => sec.pages.forEach((p) => { if (p.key === page) entry = p; }));
+    if (!entry) return;
+    const byTitle = new Map(entry.topics.map((t) => [t.t, t]));
+    const counts = { Easy: 0, Medium: 0, Hard: 0 };
+    items.forEach(({ s, li }, idx) => {
+      const title = s.dataset.title || '';
+      const t = byTitle.get(title) || entry.topics.find((x) => x.i === idx + 1 && x.t === title);
+      if (!t) return;
+      counts[t.d]++;
+      s.dataset.difficulty = t.d;
+      const h = s.querySelector('h2');
+      h.querySelector('.done-btn').before(difficultyBadge(t.d), askedBadge(t.n));
+      li.querySelector('a').append(difficultyBadge(t.d, true));
+    });
+    const bar = document.createElement('div');
+    bar.className = 'filters';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Filter topics by difficulty');
+    ['All', 'Easy', 'Medium', 'Hard'].forEach((d) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.level = d;
+      b.className = d === 'All' ? '' : 'd-' + d.toLowerCase();
+      b.textContent = d === 'All' ? 'All' : d + ' (' + counts[d] + ')';
+      b.onclick = () => setLevel(d);
+      bar.append(b);
+    });
+    document.querySelector('.sidebar .toolbar').after(bar);
+    function setLevel(d) {
+      level = d;
+      bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === d)));
+      try { localStorage.setItem('difficultyFilter', d); } catch (e) { /* storage unavailable: filter just isn't remembered */ }
+      applyFilters();
+    }
+    let saved = 'All';
+    try { saved = localStorage.getItem('difficultyFilter') || 'All'; } catch (e) { /* ignore */ }
+    if (!['All', 'Easy', 'Medium', 'Hard'].includes(saved)) saved = 'All';
+    // a link to a specific topic must not land on a topic the remembered filter hides
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target && target.dataset.difficulty && saved !== 'All' && target.dataset.difficulty !== saved) saved = 'All';
+    setLevel(saved);
+    scrollToHash();
   });
+
+  // topic ids are created by this script, so jump to #topic-N ourselves (the browser may have tried before they existed)
+  function scrollToHash() {
+    const el = location.hash && document.getElementById(location.hash.slice(1));
+    if (el && el.matches('section.topic')) el.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }
+  scrollToHash();
 
   // expand/collapse all answers
   document.getElementById('expand').onclick = () => document.querySelectorAll('.qa').forEach((q) => q.classList.add('open'));
   document.getElementById('collapse').onclick = () => document.querySelectorAll('.qa').forEach((q) => q.classList.remove('open'));
+})();
+
+// ---------- difficulty / frequency helpers ----------
+// Loads assets/meta.js once (works on GitHub Pages and when opening the files from disk) and calls back with the data.
+function withTopicMeta(cb) {
+  if (window.TOPIC_META) { cb(window.TOPIC_META); return; }
+  const waiting = (window.__topicMetaWaiting ||= []);
+  waiting.push(cb);
+  if (waiting.length > 1) return;
+  const s = document.createElement('script');
+  s.src = ASSETS_BASE + 'meta.js';
+  s.onload = () => { if (window.TOPIC_META) waiting.splice(0).forEach((f) => f(window.TOPIC_META)); };
+  document.head.append(s);
+}
+
+function difficultyBadge(d, short) {
+  const b = document.createElement('span');
+  b.className = 'badge d-' + d.toLowerCase() + (short ? ' short' : '');
+  b.textContent = short ? d[0] : d;
+  b.title = d;
+  return b;
+}
+
+function askedBadge(n) {
+  const b = document.createElement('span');
+  b.className = 'badge asked';
+  b.textContent = 'Asked ' + n + '×';
+  b.title = 'Mentioned ' + n + ' time' + (n === 1 ? '' : 's') + ' in the interview question bank (all companies)';
+  return b;
+}
+
+// Section home pages: a filterable, sortable list of every question in the section.
+(function () {
+  const cards = document.querySelector('.pages');
+  if (!cards || document.querySelector('section.topic')) return;
+  const parts = location.pathname.split('/').filter(Boolean);
+  const folder = decodeURIComponent(parts[parts.length - 2] || '');
+  withTopicMeta((meta) => {
+    const sec = meta.sections[folder];
+    if (!sec) return;
+    const rows = [];
+    sec.pages.forEach((p) => p.topics.forEach((t) => rows.push({ ...t, file: p.file, page: p.title })));
+    if (!rows.length) return;
+
+    const wrap = document.createElement('section');
+    wrap.className = 'qlist';
+    wrap.innerHTML = '<h2>All questions in this section</h2>' +
+      '<p class="muted">Difficulty is a study label; "Asked" is how many times the topic appears in the interview question bank across all companies.</p>' +
+      '<div class="qlist-controls"><div class="filters" role="group" aria-label="Filter questions by difficulty"></div>' +
+      '<label>Sort <select><option value="page">Page order</option><option value="asked">Most asked first</option></select></label></div>' +
+      '<ol class="qrows"></ol>';
+    cards.after(wrap);
+
+    const bar = wrap.querySelector('.filters');
+    const sortSel = wrap.querySelector('select');
+    const list = wrap.querySelector('.qrows');
+    const counts = { Easy: 0, Medium: 0, Hard: 0 };
+    rows.forEach((r) => counts[r.d]++);
+    let level = 'All';
+    try { level = localStorage.getItem('difficultyFilter') || 'All'; } catch (e) { /* ignore */ }
+    if (!['All', 'Easy', 'Medium', 'Hard'].includes(level)) level = 'All';
+
+    ['All', 'Easy', 'Medium', 'Hard'].forEach((d) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.level = d;
+      b.className = d === 'All' ? '' : 'd-' + d.toLowerCase();
+      b.textContent = d === 'All' ? 'All (' + rows.length + ')' : d + ' (' + counts[d] + ')';
+      b.onclick = () => {
+        level = d;
+        try { localStorage.setItem('difficultyFilter', d); } catch (e) { /* ignore */ }
+        render();
+      };
+      bar.append(b);
+    });
+    sortSel.onchange = render;
+
+    function render() {
+      bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === level)));
+      const shown = rows.filter((r) => level === 'All' || r.d === level);
+      if (sortSel.value === 'asked') shown.sort((a, b) => (b.n || 0) - (a.n || 0));
+      list.replaceChildren(...shown.map((r) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = r.file + '#topic-' + r.i;
+        a.textContent = r.t;
+        const page = document.createElement('small');
+        page.textContent = r.page;
+        li.append(difficultyBadge(r.d, true), a, askedBadge(r.n), page);
+        return li;
+      }));
+    }
+    render();
+  });
 })();
 
 function toggleTheme() {

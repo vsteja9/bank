@@ -7,6 +7,8 @@ Runnable snippets use SQLite in memory — NuGet packages **Dapper** and **Micro
 
 ## 1. ADO.NET building blocks
 
+**Difficulty:** Easy · **Asked:** 25 times in the question bank
+
 | Class | Purpose |
 |---|---|
 | `SqlConnection` | Opens a connection (from the **connection pool**) |
@@ -63,6 +65,8 @@ multi-statement logic, DBA-tunable without redeploying the app. (Parameterised i
 
 ## 2. The "refactor this ADO.NET code" question
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 **Given (one company's code):**
 ```csharp
 // no-run
@@ -117,6 +121,8 @@ public sealed class UserRepository : IUserRepository
 ---
 
 ## 3. Dapper
+
+**Difficulty:** Medium · **Asked:** 9 times in the question bank
 
 **Dapper** = a micro-ORM by Stack Overflow: extension methods on `IDbConnection` (`Query<T>`, `QueryFirstOrDefault`, `Execute`, `QueryMultiple`,
 `ExecuteScalar`) that map rows to objects very fast. You write the SQL.
@@ -220,6 +226,8 @@ decimal total = p.Get<decimal>("@Total");
 
 ## 4. Connecting to SQL Server from code — "how many ways?"
 
+**Difficulty:** Easy · **Asked:** 5 times in the question bank
+
 ADO.NET (`SqlConnection`/`SqlCommand`), **EF Core** (LINQ, `FromSql`, `ExecuteSql`), **Dapper**, other ORMs (NHibernate, linq2db), `SqlBulkCopy`,
 and from Azure: identity-based auth (`Authentication=Active Directory Default` with managed identity in the connection string — no password).
 From C/C++: ODBC/OLE DB drivers.
@@ -236,6 +244,8 @@ many teams use Mapster or manual mapping/extension methods.)
 ---
 
 ## 5. NHibernate (asked by one company)
+
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
 
 Older full ORM (Java Hibernate port): mappings via XML/Fluent NHibernate/mapping-by-code; `ISession` (≈ DbContext) from an `ISessionFactory`;
 CRUD with `session.Save/Get/Update/Delete` inside `session.BeginTransaction()`; queries via LINQ (`session.Query<T>()`), HQL, Criteria/QueryOver.

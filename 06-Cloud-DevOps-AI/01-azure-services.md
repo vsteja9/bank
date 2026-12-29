@@ -7,6 +7,8 @@ Application Insights**. C# snippets need an Azure subscription/SDK, so they're m
 
 ## 1. Compute: App Service vs Functions vs AKS vs Container Apps vs VM
 
+**Difficulty:** Easy · **Asked:** 25 times in the question bank
+
 | Service | What | Use when |
 |---|---|---|
 | **App Service** (Web Apps) | Managed PaaS hosting for web apps/APIs (Windows/Linux, code or container); deployment slots, autoscale, custom domains/TLS, VNet integration | Typical ASP.NET Core APIs and web apps |
@@ -31,6 +33,8 @@ Application Insights**. C# snippets need an Azure subscription/SDK, so they're m
 ---
 
 ## 2. Azure Functions (asked in many forms)
+
+**Difficulty:** Medium · **Asked:** 60 times in the question bank
 
 **Triggers** (what starts the function — exactly one): **HTTP**, **Timer** (CRON), **Queue Storage**, **Service Bus** (queue/topic), **Blob**,
 **Event Grid**, **Event Hubs**, **Cosmos DB** (change feed), SQL (change tracking), Kafka, RabbitMQ.
@@ -92,6 +96,8 @@ public class OrderFunctions
 
 ## 3. Logic Apps vs Functions
 
+**Difficulty:** Medium · **Asked:** 18 times in the question bank
+
 - **Logic Apps** = low-code **workflow orchestration** with a visual designer and **400+ connectors** (Office 365, Salesforce, SAP, SFTP, SQL), triggers
   and actions; **Consumption** (multi-tenant, pay per action) vs **Standard** (single-tenant, VNet, stateful/stateless workflows).
 - **Choose Logic Apps** for integration workflows connecting SaaS systems, approvals, schedules, with little custom code; **Functions** for custom
@@ -104,6 +110,8 @@ public class OrderFunctions
 ---
 
 ## 4. Messaging: Service Bus, Storage Queues, Event Grid, Event Hubs
+
+**Difficulty:** Medium · **Asked:** 47 times in the question bank
 
 | | Service Bus | Storage Queue | Event Grid | Event Hubs |
 |---|---|---|---|---|
@@ -171,6 +179,8 @@ await processor.StartProcessingAsync();
 
 ## 5. Storage accounts
 
+**Difficulty:** Easy · **Asked:** 23 times in the question bank
+
 One storage account provides: **Blob** (objects/files), **Queue**, **Table** (NoSQL key-value), **File shares** (SMB/NFS), and **Data Lake Storage Gen2**
 (blob with hierarchical namespace).
 - **Blob types:** **Block blobs** (most files — up to ~190 TB, uploaded in blocks), **Append blobs** (logging — append-only), **Page blobs** (random read/write, VM disks).
@@ -209,6 +219,8 @@ supports **SFTP natively**, so partners can SFTP straight into the lake.
 
 ## 6. Key Vault, Managed Identity, configuration
 
+**Difficulty:** Medium · **Asked:** 23 times in the question bank
+
 - **Key Vault** stores **secrets** (connection strings, API keys), **keys** (encryption keys, HSM-backed), **certificates**; access audited; soft delete + purge protection.
 - **Managed Identity** = an Entra ID identity for an Azure resource (App Service, Function, VM, AKS workload identity) — the app gets tokens
   **without any stored credential**. Types: **system-assigned** (tied to one resource's lifecycle) and **user-assigned** (standalone, shareable across resources).
@@ -234,6 +246,8 @@ var cs = builder.Configuration.GetConnectionString("Db");
 
 ## 7. API Management (APIM)
 
+**Difficulty:** Medium · **Asked:** 18 times in the question bank
+
 A managed **API gateway + developer portal + management plane** in front of your backends (App Service, Functions, AKS, on-prem).
 - **APIs** (imported from OpenAPI, backed by a service), **Operations**, **Products** (bundles of APIs with terms/quotas, published to developers),
   **Subscriptions** (a key per consumer for a product/API — `Ocp-Apim-Subscription-Key` header), **Policies** (XML pipeline: inbound → backend → outbound → on-error).
@@ -249,6 +263,8 @@ A managed **API gateway + developer portal + management plane** in front of your
 
 ## 8. Identity: Entra ID (Azure AD)
 
+**Difficulty:** Medium · **Asked:** 7 times in the question bank
+
 App registrations (client ID, redirect URIs, **exposed scopes/app roles**), enterprise apps (service principals), users/groups, Conditional Access, MFA.
 ASP.NET Core: `Microsoft.Identity.Web` (`AddMicrosoftIdentityWebApi`) validates tokens; React: **MSAL React** for sign-in (auth code + PKCE).
 **How AD and SAS work with other services:** Entra ID issues tokens (users, managed identities) → RBAC on the target resource authorises; a **user
@@ -257,6 +273,8 @@ delegation SAS** is itself signed with an Entra-issued key, combining both.
 ---
 
 ## 9. Networking
+
+**Difficulty:** Hard · **Asked:** 13 times in the question bank
 
 - **VNet** = your private network in Azure (subnets, NSGs, route tables). **Design for front end, back end, DB:** separate subnets (web/app/data) with
   NSG rules allowing only web→app→data; DB reachable only via **private endpoint**; public entry only through App Gateway/Front Door (WAF); bastion for admin.
@@ -272,6 +290,8 @@ delegation SAS** is itself signed with an Entra-issued key, combining both.
 ---
 
 ## 10. Monitoring: Application Insights, Azure Monitor, Log Analytics
+
+**Difficulty:** Medium · **Asked:** 28 times in the question bank
 
 - **Azure Monitor** = the platform (metrics + logs + alerts). **Log Analytics workspace** = where logs are stored and queried with **KQL**.
   **Application Insights** = APM for apps: requests, dependencies (SQL/HTTP calls with timings), exceptions, traces, custom events/metrics, live metrics,
@@ -291,6 +311,8 @@ delegation SAS** is itself signed with an Entra-issued key, combining both.
 
 ## 11. Data services
 
+**Difficulty:** Medium · **Asked:** 10 times in the question bank
+
 - **Azure Data Factory (ADF)** — managed **ETL/ELT** and data integration: **pipelines** (workflows) of **activities** (Copy, Data Flow, Lookup, ForEach,
   stored procedure, Azure Function), **datasets** (data shape/location), **linked services** (connection info + authentication — type, server/account name,
   credentials via managed identity or Key Vault), **integration runtimes** (Azure, self-hosted for on-prem, SSIS), **triggers** (schedule, tumbling window, storage event).
@@ -300,6 +322,8 @@ delegation SAS** is itself signed with an Entra-issued key, combining both.
 ---
 
 ## 12. Migrating on-prem .NET apps to Azure (asked by several companies)
+
+**Difficulty:** Hard · **Asked:** 12 times in the question bank
 
 1. **Assess**: inventory apps/DBs/dependencies, **Azure Migrate** (discovery, readiness, cost), App Service Migration Assistant, Data Migration Assistant.
 2. **Choose a strategy per app (the "R"s):** **Rehost** (lift-and-shift to VMs), **Replatform** (App Service, Azure SQL Managed Instance — minimal code
@@ -314,6 +338,8 @@ delegation SAS** is itself signed with an Entra-issued key, combining both.
 ---
 
 ## 13. End-to-end design examples
+
+**Difficulty:** Hard · **Asked:** 19 times in the question bank
 
 **"Develop a project from scratch, starting from cloud and microservices":** React SPA on Static Web Apps → Front Door + WAF → APIM → microservices
 on Container Apps/AKS (ASP.NET Core, one DB each: Azure SQL / Cosmos) → Service Bus for async events → Functions for background jobs → Redis cache →

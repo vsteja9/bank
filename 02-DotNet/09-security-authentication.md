@@ -4,6 +4,8 @@
 
 ## 1. Authentication vs Authorization
 
+**Difficulty:** Easy · **Asked:** 27 times in the question bank
+
 | | Authentication (AuthN) | Authorization (AuthZ) |
 |---|---|---|
 | Question | **Who are you?** | **What are you allowed to do?** |
@@ -20,6 +22,8 @@ services/domains and mobile, carries claims, standard (RFC 7519), validated with
 ---
 
 ## 2. JWT (JSON Web Token) — structure and flow
+
+**Difficulty:** Medium · **Asked:** 53 times in the question bank
 
 `header.payload.signature` — three **Base64Url**-encoded parts separated by dots.
 - **Header**: `{ "alg": "HS256" | "RS256", "typ": "JWT", "kid": "key-id" }`.
@@ -118,6 +122,8 @@ short token lifetimes, secret scanning in repos.
 
 ## 3. OAuth 2.0 vs OpenID Connect vs Entra ID
 
+**Difficulty:** Hard · **Asked:** 16 times in the question bank
+
 - **OAuth 2.0** — an **authorization** framework: lets a client obtain an **access token** to call an API on behalf of a user (delegation).
   It does not define who the user is.
 - **OpenID Connect (OIDC)** — an **authentication** layer on top of OAuth 2.0: adds the **ID token** (a JWT about the user), `/userinfo`, standard scopes `openid profile email`.
@@ -145,6 +151,8 @@ or `AddJwtBearer` with Authority/Audience) and enforces scopes/roles with polici
 
 ## 4. Role-based, claims-based and policy-based authorization
 
+**Difficulty:** Medium · **Asked:** 7 times in the question bank
+
 ```csharp
 // no-run
 [Authorize]                                        // any authenticated user
@@ -170,6 +178,8 @@ public class ReportsController : ControllerBase
 ---
 
 ## 5. CORS
+
+**Difficulty:** Easy · **Asked:** 15 times in the question bank
 
 **What:** browsers block JavaScript from calling a **different origin** (scheme + host + port) unless the server allows it via CORS headers
 (`Access-Control-Allow-Origin`, `-Methods`, `-Headers`, `-Credentials`). Non-simple requests trigger a **preflight** `OPTIONS` request.
@@ -197,6 +207,8 @@ app.MapPost("/api/webhooks", () => Results.Ok()).RequireCors("PostOnly");
 ---
 
 ## 6. OWASP Top 10 and common attacks
+
+**Difficulty:** Medium · **Asked:** 20 times in the question bank
 
 **OWASP** (Open Worldwide Application Security Project) publishes the **Top 10** web risks (2021 list): A01 Broken Access Control,
 A02 Cryptographic Failures, A03 Injection (incl. XSS), A04 Insecure Design, A05 Security Misconfiguration, A06 Vulnerable & Outdated
@@ -228,6 +240,8 @@ Failures, A10 Server-Side Request Forgery. (There is also an **OWASP API Securit
 
 ## 7. Securing an API end to end (asked: "how to secure a Web API", "best practices for an endpoint", "data in transit")
 
+**Difficulty:** Medium · **Asked:** 25 times in the question bank
+
 1. **HTTPS everywhere** (TLS 1.2+), HSTS, redirect HTTP → HTTPS — protects data **in transit**.
 2. **Authenticate** every call (OAuth2/JWT, managed identity, API keys + IP restrictions for partners); **authorize** with least privilege (policies, scopes, resource checks).
 3. **Validate all input**, limit payload sizes, parameterised queries.
@@ -253,6 +267,8 @@ Vault (or the ASP.NET Core **Data Protection** API for app-level protection); as
 ---
 
 ## 8. Cryptography basics
+
+**Difficulty:** Medium · **Asked:** 14 times in the question bank
 
 - **Symmetric** (AES): one shared key encrypts and decrypts — fast, used for bulk data; problem is key distribution.
 - **Asymmetric** (RSA, ECC): public key encrypts/verifies, private key decrypts/signs — used for key exchange, signatures, certificates (TLS, JWT RS256).
@@ -280,6 +296,8 @@ Console.WriteLine(System.Text.Encoding.UTF8.GetString(aes.DecryptCbc(cipher, aes
 ---
 
 ## 9. Secrets management (asked in many forms)
+
+**Difficulty:** Medium · **Asked:** 29 times in the question bank
 
 *"Where to store confidential data?", "how to keep the connection string secure instead of appsettings.json", "where to store client secrets",
 "how did you manage secrets in the project?"*

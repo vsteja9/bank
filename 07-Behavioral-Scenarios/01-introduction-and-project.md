@@ -7,6 +7,8 @@
 
 ## 1. "Tell me about yourself" (60–90 seconds)
 
+**Difficulty:** Easy · **Asked:** 13 times in the question bank
+
 Structure: **present → past → highlights → why this role**.
 
 > *"I'm a full-stack .NET developer with **N years** of experience building web applications with **ASP.NET Core Web APIs, C#, EF Core/Dapper,
@@ -20,6 +22,8 @@ Tips: tailor the stack to the job description, include **one measurable achievem
 ---
 
 ## 2. "Explain your last project" — template
+
+**Difficulty:** Medium · **Asked:** 66 times in the question bank
 
 1. **Domain and purpose**: who uses it, what problem it solves, scale (users, transactions/day, data size).
 2. **Architecture**: front end (React SPA) → gateway/APIM → services (monolith/modular/microservices) → databases → messaging → hosting (App Service/AKS).
@@ -41,6 +45,8 @@ tests, code reviews for 4 developers, CI/CD pipeline maintenance, production sup
 
 ## 3. STAR method for "challenge" questions
 
+**Difficulty:** Medium · **Asked:** 23 times in the question bank
+
 **S**ituation → **T**ask → **A**ction (what *you* did — use "I") → **R**esult (numbers, learning).
 
 **Technical challenge example:**
@@ -58,6 +64,8 @@ prioritisation, ownership, and the positive outcome.
 
 ## 4. Strengths, weaknesses, rating yourself
 
+**Difficulty:** Easy · **Asked:** 4 times in the question bank
+
 - **Strengths**: choose 2–3 with evidence ("strong at debugging production performance issues — e.g. …", "I write maintainable code and good tests",
   "I communicate clearly with business stakeholders").
 - **Weakness**: a real but non-critical one + what you're doing about it ("I used to take on too much myself; now I break work down and delegate/ask for
@@ -67,6 +75,8 @@ prioritisation, ownership, and the positive outcome.
 ---
 
 ## 5. Other common HR/managerial questions
+
+**Difficulty:** Easy · **Asked:** 9 times in the question bank
 
 - **Why are you leaving / why this company?** Growth, technology, domain — stay positive about the previous employer.
 - **What will you do in your first week on a project?** Get access and set up the environment; read architecture docs/README; run the app locally; walk

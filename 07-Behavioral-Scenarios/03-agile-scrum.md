@@ -4,6 +4,8 @@
 
 ## 1. Agile
 
+**Difficulty:** Easy · **Asked:** 19 times in the question bank
+
 **Agile** = iterative, incremental delivery with frequent feedback, collaboration and adaptability (Agile Manifesto: individuals and interactions over
 processes and tools; working software over comprehensive documentation; customer collaboration over contract negotiation; responding to change over
 following a plan). 12 principles include early and continuous delivery, welcoming changing requirements, sustainable pace, technical excellence, self-organising teams.
@@ -16,6 +18,8 @@ mature teams, meeting overhead, estimation misuse ("velocity as a performance me
 ---
 
 ## 2. Scrum
+
+**Difficulty:** Easy · **Asked:** 23 times in the question bank
 
 **Roles:** **Product Owner** (owns and orders the product backlog, maximises value, accepts work), **Scrum Master** (servant leader — coaches the process,
 removes impediments, facilitates events), **Developers** (cross-functional team that builds the increment; includes QA). (The Scrum Guide 2020 says "accountabilities".)
@@ -41,6 +45,8 @@ ready during the sprint (not at the end), automates regression; testing is part 
 
 ## 3. Definition of Done vs Definition of Ready vs Acceptance Criteria
 
+**Difficulty:** Medium · **Asked:** 5 times in the question bank
+
 - **Definition of Ready (DoR)**: when a backlog item is ready to be pulled into a sprint — clear description, acceptance criteria, estimated, dependencies
   known, designs available, small enough.
 - **Definition of Done (DoD)**: team-wide quality checklist for **every** item — code reviewed and merged, unit/integration tests written and passing,
@@ -55,6 +61,8 @@ ready during the sprint (not at the end), automates regression; testing is part 
 
 ## 4. Estimation, story points, velocity
 
+**Difficulty:** Medium · **Asked:** 12 times in the question bank
+
 - **Story points** = relative measure of **effort + complexity + uncertainty** compared to a reference story, not hours. Fibonacci-like scale
   (1, 2, 3, 5, 8, 13, 20…) — gaps grow because uncertainty grows with size. *"What does 1 story point mean?"* — the smallest well-understood piece of
   work in your team's reference set (the meaning is team-relative).
@@ -68,6 +76,8 @@ ready during the sprint (not at the end), automates regression; testing is part 
 ---
 
 ## 5. Kanban vs Scrum
+
+**Difficulty:** Easy · **Asked:** 2 times in the question bank
 
 | | Scrum | Kanban |
 |---|---|---|
@@ -84,6 +94,8 @@ ready during the sprint (not at the end), automates regression; testing is part 
 ---
 
 ## 6. Sprint scenarios
+
+**Difficulty:** Medium · **Asked:** 5 times in the question bank
 
 **PO (or another PO) asks to add a new story mid-sprint** → understand urgency/value; if it's urgent, the PO can negotiate scope with the team: swap out
 work of similar size that hasn't started (sprint goal must remain achievable); if not urgent, add it to the product backlog for the next planning; an

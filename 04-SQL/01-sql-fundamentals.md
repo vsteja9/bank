@@ -7,6 +7,8 @@ Query practice problems are in [05-sql-query-problems.md](05-sql-query-problems.
 
 ## 1. Keys and constraints
 
+**Difficulty:** Easy · **Asked:** 35 times in the question bank
+
 | Key | Meaning |
 |---|---|
 | **Primary key** | Uniquely identifies a row; **NOT NULL**, **one per table**, can be composite; creates a **clustered index by default** (unless one exists). |
@@ -41,6 +43,8 @@ DROP TABLE #Users;
 
 ## 2. Joins
 
+**Difficulty:** Easy · **Asked:** 45 times in the question bank
+
 | Join | Returns |
 |---|---|
 | `INNER JOIN` | Only matching rows from both tables |
@@ -57,6 +61,8 @@ Row-count puzzles and examples are in [05-sql-query-problems.md §13](05-sql-que
 
 ## 3. WHERE vs HAVING, ORDER of execution
 
+**Difficulty:** Easy · **Asked:** 5 times in the question bank
+
 - `WHERE` filters **rows** before grouping (can't use aggregates); `HAVING` filters **groups** after `GROUP BY` (uses aggregates).
 - **Logical processing order:** `FROM/JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `DISTINCT` → `ORDER BY` → `TOP/OFFSET`.
   That's why a column alias from `SELECT` can be used in `ORDER BY` but not in `WHERE`.
@@ -64,6 +70,8 @@ Row-count puzzles and examples are in [05-sql-query-problems.md §13](05-sql-que
 ---
 
 ## 4. DELETE vs TRUNCATE vs DROP
+
+**Difficulty:** Easy · **Asked:** 5 times in the question bank
 
 | | `DELETE` | `TRUNCATE` | `DROP` |
 |---|---|---|---|
@@ -95,6 +103,8 @@ DROP TABLE #T;
 
 ## 5. Data types and NULL handling
 
+**Difficulty:** Easy · **Asked:** 5 times in the question bank
+
 - `CHAR(n)` fixed length, padded (codes like `'M'`, country codes). `VARCHAR(n)` variable length, non-Unicode (1 byte/char for ASCII).
   `NVARCHAR(n)` variable length **Unicode** (2 bytes/char in UCS-2/UTF-16) — names, any multilingual text. `VARCHAR(MAX)`/`NVARCHAR(MAX)` up to 2 GB.
   Mismatching `VARCHAR` column vs `NVARCHAR` parameter can cause implicit conversions and index scans.
@@ -119,6 +129,8 @@ DROP TABLE #N;
 
 ## 6. UNION vs UNION ALL, INTERSECT, EXCEPT, IN vs EXISTS
 
+**Difficulty:** Easy · **Asked:** 6 times in the question bank
+
 - `UNION` combines result sets and **removes duplicates** (needs a sort/hash — slower). `UNION ALL` keeps duplicates (faster). Columns must match in number and compatible types.
 - `INTERSECT` — rows in both; `EXCEPT` — rows in the first but not the second.
 - **`IN` vs `EXISTS`**: `IN (subquery)` compares a value with a list; `EXISTS` checks whether the correlated subquery returns any row and
@@ -134,6 +146,8 @@ SELECT x FROM (VALUES (1),(2),(3)) a(x) WHERE NOT EXISTS (SELECT 1 FROM (VALUES 
 ---
 
 ## 7. Normalization
+
+**Difficulty:** Easy · **Asked:** 12 times in the question bank
 
 Goal: remove redundancy and update anomalies (insert/update/delete anomalies) by splitting data into related tables.
 
@@ -153,6 +167,8 @@ are usually designed to 3NF.
 
 ## 8. Views
 
+**Difficulty:** Easy · **Asked:** 35 times in the question bank
+
 A **view** is a stored `SELECT` (virtual table). Uses: simplify complex joins, **security** (expose only some columns/rows — grant SELECT on the
 view, not the tables), abstraction/backward compatibility when tables change, reusable reporting logic.
 - Updatable if it references one base table without aggregates/DISTINCT (or with `INSTEAD OF` triggers).
@@ -165,6 +181,8 @@ view, not the tables), abstraction/backward compatibility when tables change, re
 ---
 
 ## 9. Stored procedures vs functions
+
+**Difficulty:** Medium · **Asked:** 22 times in the question bank
 
 | | Stored procedure | Function (UDF) |
 |---|---|---|
@@ -199,6 +217,8 @@ DROP FUNCTION dbo.fn_FullName;
 ---
 
 ## 10. Triggers and magic tables
+
+**Difficulty:** Medium · **Asked:** 33 times in the question bank
 
 A **trigger** is code that runs automatically on an event.
 - **DML triggers**: `AFTER` (FOR) `INSERT/UPDATE/DELETE` — after the statement, inside the same transaction; `INSTEAD OF` — replaces the statement (often on views).
@@ -237,6 +257,8 @@ DROP TABLE dbo.AccountAudit; DROP TABLE dbo.Accounts;
 ---
 
 ## 11. CTE vs temp table vs table variable vs subquery
+
+**Difficulty:** Medium · **Asked:** 30 times in the question bank
 
 | | CTE | Temp table `#T` | Table variable `@T` | Derived table / subquery |
 |---|---|---|---|---|
@@ -277,6 +299,8 @@ SELECT Rep, Total FROM Totals WHERE Total > 120 ORDER BY Rep;   -- A 150 | B 300
 
 ## 12. Cursors
 
+**Difficulty:** Easy · **Asked:** 6 times in the question bank
+
 A cursor processes a result set **row by row** (`DECLARE CURSOR` → `OPEN` → `FETCH NEXT` loop → `CLOSE` → `DEALLOCATE`).
 **Disadvantages:** slow (RBAR — row by agonising row), locks held longer, more tempdb/memory, verbose. **Alternatives:** set-based
 `UPDATE ... FROM`/`MERGE`, window functions, `WHILE` loops over a key (still row-wise), or do it in the app. Use cursors only for genuinely
@@ -300,6 +324,8 @@ SELECT @n AS RowsProcessed;    -- 3
 
 ## 13. MERGE (upsert)
 
+**Difficulty:** Medium · **Asked:** 8 times in the question bank
+
 `MERGE` performs INSERT/UPDATE/DELETE in one statement by comparing a source to a target. *"MERGE vs INSERT?"* — MERGE synchronises (upsert);
 INSERT only adds. Be careful: MERGE has had concurrency edge cases — use `HOLDLOCK` or separate `UPDATE` + `INSERT ... WHERE NOT EXISTS` under a transaction.
 
@@ -321,6 +347,8 @@ DROP TABLE #Target;
 
 ## 14. Subqueries and correlated subqueries
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 - **Subquery**: a query inside another (`WHERE DeptId IN (SELECT ...)`), evaluated once.
 - **Correlated subquery**: references columns of the outer query, conceptually evaluated **per outer row** (`WHERE Salary > (SELECT AVG(Salary) FROM Employees e2 WHERE e2.DeptId = e1.DeptId)`).
   Often rewritten as a join/window function for performance.
@@ -328,6 +356,8 @@ DROP TABLE #Target;
 ---
 
 ## 15. Other objects and features they ask about
+
+**Difficulty:** Medium · **Asked:** 21 times in the question bank
 
 - **Computed columns**: `Total AS (Quantity * UnitPrice)`; `PERSISTED` stores the value and allows indexing.
 - **IDENTITY vs SEQUENCE**: identity is per table; a `SEQUENCE` is a standalone object usable across tables (`NEXT VALUE FOR`), cacheable — good for

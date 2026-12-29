@@ -1,0 +1,3690 @@
+{
+  "_about": [
+    "One entry per '## ' heading of every notes page. Edit 'difficulty' (Easy, Medium, Hard, or null for non-questions) and 'match'.",
+    "After editing run: python tools/update_meta.py   (counts from the workbook)  or  python tools/update_meta.py --labels-only",
+    "'asked' is written by the script; 'htmlTitle' maps a heading to the topic title on the hand-written section 06 pages."
+  ],
+  "difficultyRules": {
+    "Easy": "Definitions and basics a candidate is expected to know cold: 'what is X', simple comparisons (var/let/const, primary vs unique key, HTTP verbs), short coding tasks (reverse a string, palindrome, Fibonacci).",
+    "Medium": "Applied understanding and trade-offs: comparisons that need reasoning (IEnumerable vs IQueryable, DI lifetimes), using a feature correctly in a project, standard coding problems (anagram, Nth highest salary, LINQ group-by), common scenario questions.",
+    "Hard": "Internals, design and tricky problems: runtime internals (GC, async state machine, deadlocks, isolation levels), architecture and system design (microservices, saga, outbox), production troubleshooting, coding problems with traps (sub-array sums, decoding, infinite strings)."
+  },
+  "pages": [
+    {
+      "file": "01-React/01-javascript-fundamentals.md",
+      "topics": [
+        {
+          "heading": "1. `var` vs `let` vs `const`, hoisting",
+          "difficulty": "Easy",
+          "asked": 7,
+          "match": [
+            "\\bvar\\b.*\\blet\\b",
+            "\\blet\\b.*\\bvar\\b",
+            "\\blet\\b.*\\bconst\\b",
+            "hoist"
+          ]
+        },
+        {
+          "heading": "2. `==` vs `===`",
+          "difficulty": "Easy",
+          "asked": 7,
+          "match": [
+            "==\\s*(vs|and|&)?\\s*===",
+            "===",
+            "double equal|triple equal"
+          ]
+        },
+        {
+          "heading": "3. Closures",
+          "difficulty": "Medium",
+          "asked": 7,
+          "match": [
+            "closure"
+          ]
+        },
+        {
+          "heading": "4. `this`, arrow functions vs normal functions, call/apply/bind",
+          "difficulty": "Medium",
+          "asked": 4,
+          "match": [
+            "\\bthis\\b.*(javascript|js|arrow)",
+            "arrow (function|and normal)|normal function",
+            "\\bcall\\b.*\\bapply\\b|\\bbind\\b.*\\bcall\\b|call, apply"
+          ]
+        },
+        {
+          "heading": "5. Event loop, call stack, microtasks vs macrotasks",
+          "difficulty": "Hard",
+          "asked": 5,
+          "match": [
+            "event ?loop",
+            "micro ?task|macro ?task",
+            "call ?stack.*(js|javascript)",
+            "concurrency.*(javascript|\\bjs\\b)"
+          ]
+        },
+        {
+          "heading": "6. Promises, async/await",
+          "difficulty": "Medium",
+          "asked": 29,
+          "match": [
+            "promise",
+            "async.*(javascript|\\bjs\\b|fetch)",
+            "observables? vs promises?|promises? vs observables?"
+          ]
+        },
+        {
+          "heading": "7. Primitive vs reference values, spread, destructuring",
+          "difficulty": "Easy",
+          "asked": 3,
+          "match": [
+            "spread",
+            "destructur",
+            "primitive.*reference.*(js|javascript)",
+            "const obj1|let a = 1"
+          ]
+        },
+        {
+          "heading": "8. Arrays: map, filter, find, reduce, higher-order functions",
+          "difficulty": "Easy",
+          "asked": 10,
+          "match": [
+            "\\bmap\\b.*\\bfilter\\b|\\bfilter\\b.*\\bmap\\b",
+            "\\breduce\\b",
+            "higher.?order function",
+            "map vs find|map and find|array filter",
+            "\\bmap\\b.*(javascript|\\bjs\\b|practical)"
+          ]
+        },
+        {
+          "heading": "9. Prototype and prototypal inheritance",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "prototyp|protoype"
+          ]
+        },
+        {
+          "heading": "10. Debounce and throttle",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "debounc",
+            "throttl"
+          ]
+        },
+        {
+          "heading": "11. DOM, events, bubbling, delegation",
+          "difficulty": "Medium",
+          "asked": 6,
+          "match": [
+            "\\bdom\\b",
+            "event bubbling|bubbling|event delegation|stoppropagation",
+            "onclick.*div|div.*onclick"
+          ]
+        },
+        {
+          "heading": "12. Storage: localStorage vs sessionStorage vs cookies",
+          "difficulty": "Easy",
+          "asked": 4,
+          "match": [
+            "local ?storage|session ?storage",
+            "cookies?\\b.*(storage|vs)|storage.*cookie",
+            "client side storage"
+          ]
+        },
+        {
+          "heading": "13. Garbage collection, Web Workers vs Service Workers, `==` misc",
+          "difficulty": "Medium",
+          "asked": 12,
+          "match": [
+            "garbage collect.*(javascript|\\bjs\\b)|(javascript|\\bjs\\b).*garbage",
+            "web ?workers?|service ?workers?",
+            "jquery",
+            "\\bajax\\b",
+            "accessib",
+            "javascript vs\\.? c#|c# vs javascript",
+            "interpreted.*compiled|compiled.*interpreted"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "01-React/02-typescript-html-css.md",
+      "topics": [
+        {
+          "heading": "1. TypeScript",
+          "difficulty": "Easy",
+          "asked": 10,
+          "match": [
+            "typescript",
+            "\\bts\\b.*(js|javascript)|(js|javascript).*\\bts\\b",
+            "unknown vs any|never keyword|\\bnever\\b.*typescript"
+          ]
+        },
+        {
+          "heading": "2. HTML",
+          "difficulty": "Easy",
+          "asked": 7,
+          "match": [
+            "semantic (tag|html)",
+            "doctype|<meta>",
+            "<p>|<span>|html tag",
+            "\\bhtml\\b.*(tag|attribute|element)"
+          ]
+        },
+        {
+          "heading": "3. CSS",
+          "difficulty": "Easy",
+          "asked": 18,
+          "match": [
+            "\\bcss\\b",
+            "box model",
+            "specificity",
+            "flex(box)?\\b|\\bgrid\\b.*css",
+            "display: ?none|visibility: ?hidden",
+            "responsive",
+            "\\bscss\\b|\\bsass\\b",
+            "z-?index",
+            "center.*div|centre.*div|middle div",
+            "style.*label|red colou?r"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "01-React/03-react-core.md",
+      "topics": [
+        {
+          "heading": "1. What React is and how a React app works (\"explain the entire flow of a React project\")",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "flow of react|react.*(project|application).*flow|working process of react|how does react work|entire flow"
+          ]
+        },
+        {
+          "heading": "2. JSX, Virtual DOM, reconciliation, Fiber",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "virtual dom",
+            "reconcil",
+            "fib(er|re)\\b",
+            "\\bjsx\\b"
+          ]
+        },
+        {
+          "heading": "3. Components: function vs class, props vs state",
+          "difficulty": "Easy",
+          "asked": 3,
+          "match": [
+            "props?\\b.*\\bstate\\b|state vs props|state and props",
+            "class components? vs functional|functional components? vs class|function vs class component",
+            "types of state"
+          ]
+        },
+        {
+          "heading": "4. Lifecycle: class methods vs hooks",
+          "difficulty": "Medium",
+          "asked": 13,
+          "match": [
+            "life ?cycle (hooks|methods)?.*(react|hooks)|react.*life ?cycle|lifecycle methods & hooks|life cycle methods",
+            "componentdid|componentwill"
+          ]
+        },
+        {
+          "heading": "5. Component communication",
+          "difficulty": "Medium",
+          "asked": 21,
+          "match": [
+            "(parent|child).*(component|communicat)|communicat.*component",
+            "prop drilling",
+            "(share|pass|transfer) data.*component|component.*(share|pass) data|data shar",
+            "unrelated components|independent components"
+          ]
+        },
+        {
+          "heading": "6. Forms: controlled vs uncontrolled, validation",
+          "difficulty": "Medium",
+          "asked": 10,
+          "match": [
+            "controlled|uncontrolled",
+            "\\bforms?\\b.*(react|library|validat)|react.*forms?",
+            "react hook form|formik"
+          ]
+        },
+        {
+          "heading": "7. Routing (React Router)",
+          "difficulty": "Easy",
+          "asked": 3,
+          "match": [
+            "react router|routing.*react|route guards?|protect(ed)? routes?"
+          ]
+        },
+        {
+          "heading": "8. Error boundaries",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "error boundar"
+          ]
+        },
+        {
+          "heading": "9. Other core topics",
+          "difficulty": "Easy",
+          "asked": 8,
+          "match": [
+            "higher.?order component|\\bhoc\\b",
+            "\\bportal",
+            "\\bfragment",
+            "\\bspa\\b|single page app",
+            "common component|reusable component",
+            "version of react|react version",
+            "\\bflux\\b",
+            "styled.?component",
+            "next\\.?js|server components?"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "01-React/04-react-hooks.md",
+      "topics": [
+        {
+          "heading": "1. useState",
+          "difficulty": "Easy",
+          "asked": 13,
+          "match": [
+            "usestate",
+            "\\bhooks?\\b.*(react|what|used|list|fundamental)|react.*\\bhooks?\\b|what is meant by hooks",
+            "two usestate|re-?render.*(twice|usestate)"
+          ]
+        },
+        {
+          "heading": "2. useEffect",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "useeffect",
+            "two different useeffect"
+          ]
+        },
+        {
+          "heading": "3. useRef",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "useref",
+            "react\\.memo vs useref"
+          ]
+        },
+        {
+          "heading": "4. useMemo vs useCallback vs React.memo",
+          "difficulty": "Medium",
+          "asked": 5,
+          "match": [
+            "usememo|usecallback|react\\.memo"
+          ]
+        },
+        {
+          "heading": "5. useContext and the Context API",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "usecontext|context api"
+          ]
+        },
+        {
+          "heading": "6. useReducer",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "usereducer"
+          ]
+        },
+        {
+          "heading": "7. Custom hooks",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "custom hooks?",
+            "monitor the page scroll|scroll.*background"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "01-React/05-state-management-redux.md",
+      "topics": [
+        {
+          "heading": "1. Why a state library when we have useState? (asked)",
+          "difficulty": "Medium",
+          "asked": 5,
+          "match": [
+            "why.*(third party libraries|redux).*(state|usestate)|state locally using usestate|centrali[sz]ed? state",
+            "state management.*(react|global)|manage state.*(react|global|redux)",
+            "apart from use ?contact|globally.*state"
+          ]
+        },
+        {
+          "heading": "2. How Redux works",
+          "difficulty": "Medium",
+          "asked": 12,
+          "match": [
+            "redux",
+            "create ?slice",
+            "\\brtk\\b",
+            "\\bthunk",
+            "state/redix"
+          ]
+        },
+        {
+          "heading": "3. Zustand (minimal alternative)",
+          "difficulty": "Medium",
+          "asked": 0,
+          "match": [
+            "zustand"
+          ]
+        },
+        {
+          "heading": "4. Server state with React Query (TanStack Query)",
+          "difficulty": "Medium",
+          "asked": 0,
+          "match": [
+            "react query|tanstack|rtk query"
+          ]
+        },
+        {
+          "heading": "5. \"Optimise the same HTTP call made from different components\"",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "same http call.*different components|optimi[sz]e .* same http"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "01-React/06-performance-security-testing.md",
+      "topics": [
+        {
+          "heading": "1. Performance optimisation techniques (asked: \"slow React app — how to debug and fix?\")",
+          "difficulty": "Medium",
+          "asked": 11,
+          "match": [
+            "performance.*(react|front ?end|ui|spa|angular)|(react|front ?end|spa).*performance|slow.*react|react app.*slow",
+            "(10,?000|10k|large number of|millions of) records.*(ui|load|display|grid)|load 10000",
+            "lazy load(ing)?.*(react|component)|code splitting"
+          ]
+        },
+        {
+          "heading": "2. Calling a .NET Core Web API from React",
+          "difficulty": "Medium",
+          "asked": 13,
+          "match": [
+            "call.*(\\.net|web ?api|backend|api).*(react|front ?end|ui)|(react|front ?end).*(call|connect).*(api|backend)",
+            "axios",
+            "interceptor.*(react|axios|token)|adding the tokens? to each|token.*each.*http request",
+            "fetch api",
+            "api integration|integrat.*api.*front"
+          ]
+        },
+        {
+          "heading": "3. CORS from the front-end's point of view",
+          "difficulty": "Easy",
+          "asked": 14,
+          "match": [
+            "\\bcors\\b"
+          ]
+        },
+        {
+          "heading": "4. Front-end security",
+          "difficulty": "Medium",
+          "asked": 8,
+          "match": [
+            "xss|cross.?site scripting",
+            "(token|jwt).*(stor|local ?storage)|where.*token.*stor",
+            "security.*(\\.ts|\\.js|front ?end|browser)|network tab",
+            "authenticat.*react|react.*authenticat"
+          ]
+        },
+        {
+          "heading": "5. Testing React apps",
+          "difficulty": "Medium",
+          "asked": 6,
+          "match": [
+            "test.*react|react.*test|jest|testing library|vitest|cypress|playwright"
+          ]
+        },
+        {
+          "heading": "6. Build tools: Webpack, Babel, Vite, bundling, minification",
+          "difficulty": "Easy",
+          "asked": 1,
+          "match": [
+            "webpack|babel|\\bvite\\b|bundl|minif"
+          ]
+        },
+        {
+          "heading": "7. Micro-frontends, Module Federation, BFF",
+          "difficulty": "Hard",
+          "asked": 3,
+          "match": [
+            "micro ?front ?end|\\bmfe\\b|module federation",
+            "\\bbff\\b|backend for front ?end"
+          ]
+        },
+        {
+          "heading": "8. Web Workers vs Service Workers (asked with a link in the sheet)",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "web ?work|serivce worker|service ?worker"
+          ]
+        },
+        {
+          "heading": "9. Displaying large data / import spreadsheets / long requests (front-end side)",
+          "difficulty": "Medium",
+          "asked": 6,
+          "match": [
+            "import.*(spreadsheet|csv|excel).*design|spreadsheet or csv",
+            "download button|downloading would be started",
+            "long running.*(ui|user|page)|progress"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "01-React/07-react-coding-tasks.md",
+      "topics": [
+        {
+          "heading": "1. Counter with increment and decrement",
+          "difficulty": "Easy",
+          "asked": 1,
+          "match": [
+            "increment and decrement counter|counter.*(react|increment)"
+          ]
+        },
+        {
+          "heading": "2. Display a table with dummy data (with sorting and filtering)",
+          "difficulty": "Easy",
+          "asked": 1,
+          "match": [
+            "table with dummy data|display table|grid.*react"
+          ]
+        },
+        {
+          "heading": "3. Horizontal menu that opens a dynamic vertical menu",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "horizontal menu|vertical menu"
+          ]
+        },
+        {
+          "heading": "4. Fetch products from an API and show them as cards",
+          "difficulty": "Medium",
+          "asked": 4,
+          "match": [
+            "fakestoreapi|display.*cards?|list of cards|fetch.*display|parse the response and return it to the ui"
+          ]
+        },
+        {
+          "heading": "5. Debounced search box (call the server only after the user stops typing)",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "types in input field.*stops|stops by 100 ?ms|search.*(debounc|as you type)|debounced search"
+          ]
+        },
+        {
+          "heading": "6. Parent ↔ child and unrelated components communication",
+          "difficulty": "Medium",
+          "asked": 4,
+          "match": [
+            "pass data between (different|independent)|communicat.*(unrelated|independent) components?|components can communicate.*no relation|value in component a"
+          ]
+        },
+        {
+          "heading": "7. Todo list (add / toggle / delete) — the most common \"build something small\" task",
+          "difficulty": "Easy",
+          "asked": 2,
+          "match": [
+            "todo|to-do list"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/01-csharp-fundamentals.md",
+      "topics": [
+        {
+          "heading": "1. Value types vs reference types (asked everywhere)",
+          "difficulty": "Easy",
+          "asked": 25,
+          "match": [
+            "value ?types?\\b.*reference ?types?|reference ?types?.*value ?types?|ref(erence)? ?type vs value|value & ref",
+            "which (type of )?object stor(e|ed) in heap|stored on heap|can value type be stored on heap|reference type in stack",
+            "where struct is stored|preminitive"
+          ]
+        },
+        {
+          "heading": "2. Boxing and unboxing",
+          "difficulty": "Easy",
+          "asked": 13,
+          "match": [
+            "boxing|unboxing"
+          ]
+        },
+        {
+          "heading": "3. String, immutability, StringBuilder",
+          "difficulty": "Easy",
+          "asked": 10,
+          "match": [
+            "string ?builder",
+            "string.*immutab|immutab.*string|why string is immutable",
+            "string.*(reference type|value type)|string vs string",
+            "string interpolation|interpolation in c#"
+          ]
+        },
+        {
+          "heading": "4. `const` vs `readonly` vs `static readonly`",
+          "difficulty": "Easy",
+          "asked": 6,
+          "match": [
+            "\\bconst(ant)?\\b.*read ?only|read ?only.*\\bconst",
+            "static readonly"
+          ]
+        },
+        {
+          "heading": "5. `ref`, `out`, `in`, `params`, optional/named parameters, returning multiple values",
+          "difficulty": "Easy",
+          "asked": 13,
+          "match": [
+            "\\bref\\b.*\\bout\\b|\\bout\\b.*\\bref\\b|rep and out|\\bin\\b keyword|ref vs val|ref, out and in",
+            "\\bparams\\b",
+            "optional param|named (argument|param)|default param",
+            "return multiple (value|output)|multiple output|ways.*return value"
+          ]
+        },
+        {
+          "heading": "6. `var` vs `dynamic` vs `object`",
+          "difficulty": "Easy",
+          "asked": 2,
+          "match": [
+            "\\bvar\\b.*dynamic|dynamic keyword|dynamic\\b.*\\bvar\\b"
+          ]
+        },
+        {
+          "heading": "7. Nullable types, `??`, `?.`, `??=`",
+          "difficulty": "Easy",
+          "asked": 3,
+          "match": [
+            "nullable",
+            "null.?coalesc|\\?\\?=",
+            "isnull.*linq|handle null in linq"
+          ]
+        },
+        {
+          "heading": "8. struct vs class vs record",
+          "difficulty": "Medium",
+          "asked": 27,
+          "match": [
+            "struct(ure)?\\b.*class|class.*struct(ure)?\\b|class vs struct",
+            "\\brecords?\\b.*(c#|class|keyword|uses|tuple)|record keyword|what is record|records in c#",
+            "structure has constructor|struct.*interface|inherit struct|structure allow",
+            "tuples?"
+          ]
+        },
+        {
+          "heading": "9. Equality: `==`, `Equals`, `GetHashCode`, `ReferenceEquals`",
+          "difficulty": "Medium",
+          "asked": 8,
+          "match": [
+            "equals.*gethashcode|gethashcode",
+            "== and \\.equals|== ?vs ?\\.?equals",
+            "referenceequals",
+            "custom equality|object equality",
+            "comparing objects of value types"
+          ]
+        },
+        {
+          "heading": "10. Shallow copy vs deep copy",
+          "difficulty": "Medium",
+          "asked": 4,
+          "match": [
+            "shallow|deep ?copy|sallow copy"
+          ]
+        },
+        {
+          "heading": "11. Static members, static classes, static constructors",
+          "difficulty": "Easy",
+          "asked": 22,
+          "match": [
+            "static (class|member|constructor|variable|keyword|memory)|static vs singleton|singleton vs static|static and virtual|this keyword in static|where static classes stored|static constructors?"
+          ]
+        },
+        {
+          "heading": "12. Constructors: types, chaining, private constructor, order with inheritance",
+          "difficulty": "Medium",
+          "asked": 14,
+          "match": [
+            "constructor chaining|chaining",
+            "private constr|private connstructor|parameteri[sz]ed private",
+            "types of constructors?|copy constructor|implicit constructor",
+            "which constructor is called first|constructor.*(order|abstract class|first)|call constructor to constructor"
+          ]
+        },
+        {
+          "heading": "13. Access modifiers",
+          "difficulty": "Easy",
+          "asked": 15,
+          "match": [
+            "access (modifier|specifier)",
+            "protected internal|private protected|internal and protected",
+            "default (access|protection)"
+          ]
+        },
+        {
+          "heading": "14. `sealed`, `partial`, `abstract`, `virtual`, `override`, `new`",
+          "difficulty": "Easy",
+          "asked": 12,
+          "match": [
+            "\\bsealed\\b",
+            "\\bpartial\\b class|partial views?"
+          ]
+        },
+        {
+          "heading": "15. Enums, attributes, reflection",
+          "difficulty": "Medium",
+          "asked": 19,
+          "match": [
+            "reflection|reflections",
+            "\\battributes?\\b.*(mvc|c#|obsolete|custom)|obsolete attribute",
+            "\\benums?\\b"
+          ]
+        },
+        {
+          "heading": "16. Exceptions — `try/catch/finally`, `throw` vs `throw ex`",
+          "difficulty": "Easy",
+          "asked": 14,
+          "match": [
+            "throw ex|throw vs",
+            "try.*catch.*finally|try catch|finally block",
+            "exception hierarchy|multiple catch|which exception occurs first|order of catch",
+            "overflow",
+            "object reference not set",
+            "can we convert int to byte"
+          ]
+        },
+        {
+          "heading": "17. Extension methods",
+          "difficulty": "Easy",
+          "asked": 33,
+          "match": [
+            "extension method|extention method|extensions method|method extention"
+          ]
+        },
+        {
+          "heading": "18. `yield return`, iterators, `IEnumerable` vs `IEnumerator`",
+          "difficulty": "Medium",
+          "asked": 11,
+          "match": [
+            "\\byield\\b",
+            "ienumerator|iterator|custom ?enumarator|customenumerator"
+          ]
+        },
+        {
+          "heading": "19. Generics",
+          "difficulty": "Medium",
+          "asked": 43,
+          "match": [
+            "generic",
+            "covarian|contravarian",
+            "constraints? in generic|where t\\b|set the strict type"
+          ]
+        },
+        {
+          "heading": "20. Delegates, events, Func / Action / Predicate, lambdas, anonymous methods",
+          "difficulty": "Medium",
+          "asked": 55,
+          "match": [
+            "delegate",
+            "\\bfunc\\b|\\baction\\b.*delegate|predicate",
+            "lambda expression|lamda expression|linq and lambda",
+            "anonymous method|anonumous method",
+            "\\bevents?\\b.*delegate|delegate.*\\bevents?\\b|events vs delegates|publisher.*subscriber"
+          ]
+        },
+        {
+          "heading": "21. Lazy<T>, `using` / `IDisposable`, `Span<T>` (short)",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "\\blazy\\b.*(keyword|<t>|c#)|lazy<t>",
+            "\\bspan<?t?>?\\b|memory<t>"
+          ]
+        },
+        {
+          "heading": "22. Latest C# features worth naming (asked \"features of the latest C# version\")",
+          "difficulty": "Easy",
+          "asked": 6,
+          "match": [
+            "latest (c#|features)|c# latest|features.*latest c#|c# version|latest c# version"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/02-oops.md",
+      "topics": [
+        {
+          "heading": "1. The four pillars (with code)",
+          "difficulty": "Easy",
+          "asked": 57,
+          "match": [
+            "\\boop(s)?\\b",
+            "four pillars|pillars of oop",
+            "encapsulat",
+            "abstraction",
+            "polymorph",
+            "inheritance"
+          ]
+        },
+        {
+          "heading": "2. Abstract class vs interface (the #1 OOP question)",
+          "difficulty": "Easy",
+          "asked": 43,
+          "match": [
+            "abstract(ion)?\\b.*interface|interface.*abstract|astract and interface|abstarct vs interface|abtract class and interface",
+            "implement.*in interface|default implementation|can we implement method in interface",
+            "why we can'?n?t instantiate the abstract|abstract class constructor|constructor in abstract class|abstract class has constructor"
+          ]
+        },
+        {
+          "heading": "3. Multiple inheritance",
+          "difficulty": "Easy",
+          "asked": 12,
+          "match": [
+            "multiple inheritance"
+          ]
+        },
+        {
+          "heading": "4. `virtual` / `override` / `new` (method hiding) / `abstract` / `sealed`",
+          "difficulty": "Medium",
+          "asked": 27,
+          "match": [
+            "method hiding|\\bnew\\b keyword.*(override|derived|c#)|new and override|new keyword",
+            "virtual.*override|override.*virtual|virtual vs abstract|virtual keyword|virtual method",
+            "overriding|overloading|overload",
+            "call virtual method from constructor"
+          ]
+        },
+        {
+          "heading": "5. Inheritance details",
+          "difficulty": "Medium",
+          "asked": 4,
+          "match": [
+            "inheritance (drawback|limitation)|upcast|downcast|explicit type casting|object assignments|base class in \\.net|restrict class inheritance|inherit abstract class, interface"
+          ]
+        },
+        {
+          "heading": "6. Composition, aggregation, association (\"has-a\")",
+          "difficulty": "Medium",
+          "asked": 6,
+          "match": [
+            "composition|aggregation|association|has.?a relation|\\bis-a\\b|\\bhas-a\\b"
+          ]
+        },
+        {
+          "heading": "7. Properties vs fields; auto-properties; `init`; immutability",
+          "difficulty": "Easy",
+          "asked": 3,
+          "match": [
+            "propert(y|ies)\\b.*field|variables and properties|auto.?propert",
+            "immutable class|make class.*immutable|immutab(le|ility)\\b.*(class|property|list)",
+            "\\binit\\b.*setter|init only"
+          ]
+        },
+        {
+          "heading": "8. Object-creation / output tracing questions",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "object count|count of objects|instance(s)? program|scenario based questions on object creation|restrict.*(5|five) instances|less than 5 instances"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/03-collections-linq.md",
+      "topics": [
+        {
+          "heading": "1. Collection types and when to use them",
+          "difficulty": "Medium",
+          "asked": 64,
+          "match": [
+            "(?<!garbage )collections?\\b",
+            "array ?list|arraylist",
+            "hash ?table",
+            "hash ?set",
+            "dictionar",
+            "priority ?queue",
+            "linked ?list",
+            "time complexity.*(list|dictionar|collection)",
+            "list works internally|how list works"
+          ]
+        },
+        {
+          "heading": "2. `IEnumerable` vs `ICollection` vs `IList` vs `IQueryable` (asked in nearly every round)",
+          "difficulty": "Medium",
+          "asked": 36,
+          "match": [
+            "i ?enumer?a?r?able.*i ?quer|i ?quer.*i ?enumer|iquerable|iqueriable|ienumarable|inumerable|iqueryble|ienumerable,? icollection|icollection|ilist\\b|list vs ilist|iasyncenumerable"
+          ]
+        },
+        {
+          "heading": "3. Deferred vs immediate execution",
+          "difficulty": "Medium",
+          "asked": 10,
+          "match": [
+            "deferred|defered|immediate execution|default execution timing"
+          ]
+        },
+        {
+          "heading": "4. `First` vs `FirstOrDefault` vs `Single` vs `SingleOrDefault`",
+          "difficulty": "Easy",
+          "asked": 16,
+          "match": [
+            "first.*(firstordefault|single)|single.*firstordefault|singleordefault|firstordefault|first or default|first or single|first\\(\\) and single|first vs single|single,? ?singleordefaults?"
+          ]
+        },
+        {
+          "heading": "5. Other LINQ operators they ask about",
+          "difficulty": "Medium",
+          "asked": 21,
+          "match": [
+            "select ?many|selectmany",
+            "count\\(\\)|\\.count propery|count property",
+            "skip ?while|skip and",
+            "aggregat.*linq|linq aggregat",
+            "linq.*(optimi[sz]|slow|multiple joins)|optimi[sz]e the linq",
+            "lambda expressions? or query|query (syntax|expression)|linq syntax|what is linq|deep dive into linq|linq and lam?bda",
+            "how linq can.*different data sources|projection functions"
+          ]
+        },
+        {
+          "heading": "6. Thread-safe collections and other multithreading collection questions",
+          "difficulty": "Medium",
+          "asked": 5,
+          "match": [
+            "thread.?safe collections?|concurrent collections?|concurrentdictionary|concurrent ?bag|blocking ?collection|immutable lists?"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/04-memory-gc-clr.md",
+      "topics": [
+        {
+          "heading": "1. .NET runtime basics",
+          "difficulty": "Medium",
+          "asked": 51,
+          "match": [
+            "\\bclr\\b",
+            "\\bjit\\b|\\baot\\b",
+            "\\bcts\\b|\\bcls\\b",
+            "\\bmsil\\b|\\bil\\b code",
+            "managed (code|and)|unmanaged code|unmannaged|managed vs unmanaged|un ?managed code",
+            "assembl(y|ies)\\b",
+            "\\bgac\\b|strong.?named|dll hell|manifest|app ?domain|lazy loaded assemblies",
+            "platform independ",
+            "dotnet (build|publish)|output of dotnet",
+            "program execution in clr|components of dot ?net|\\.net components"
+          ]
+        },
+        {
+          "heading": "2. Stack vs heap",
+          "difficulty": "Easy",
+          "asked": 19,
+          "match": [
+            "stack.*heap|heap.*stack|stack overflow|stack unwinding|memory layout"
+          ]
+        },
+        {
+          "heading": "3. Garbage collector",
+          "difficulty": "Hard",
+          "asked": 62,
+          "match": [
+            "garbage|\\bgc\\b|generations?\\b.*(garbage|gc|collect)|gen ?0",
+            "large object heap|small object heap|\\bloh\\b"
+          ]
+        },
+        {
+          "heading": "4. `IDisposable`, `Dispose`, `Finalize`, `using`",
+          "difficulty": "Medium",
+          "asked": 59,
+          "match": [
+            "dispos|finali[sz]|destructor|using (block|statement|keyword)|suppressfinalize|use of using|what is using"
+          ]
+        },
+        {
+          "heading": "5. Memory leaks in .NET (yes, they happen)",
+          "difficulty": "Hard",
+          "asked": 27,
+          "match": [
+            "memory leak",
+            "out ?of ?memory",
+            "memory (fragmentation|management)"
+          ]
+        },
+        {
+          "heading": "6. Performance-related memory tips (for \"optimise code cleanup without the GC\")",
+          "difficulty": "Hard",
+          "asked": 1,
+          "match": [
+            "optimi[sz]e code cleanup without garbage|arraypool|object pool"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/05-async-multithreading.md",
+      "topics": [
+        {
+          "heading": "1. Definitions",
+          "difficulty": "Medium",
+          "asked": 26,
+          "match": [
+            "process vs thread|threads? and process|process(es)? and threads?",
+            "concurren(cy|t)\\b.*parallel|parallel(ism)?.*concurren",
+            "multi ?threading.*(async|asynchronous)|async(hronous)?.*multi ?threading|asynchronization|async vs tpl|async vs sync|sync vs async|synchronous and asynchronous|asynchronous and synchronous|async\\/sync",
+            "ipc mechan|i/?o.?bound|cpu.?bound"
+          ]
+        },
+        {
+          "heading": "2. Thread vs Task (asked in depth)",
+          "difficulty": "Medium",
+          "asked": 35,
+          "match": [
+            "task\\b.*thread|thread\\b.*task\\b|thread and tpl|task vs|tread|thread ?pool",
+            "value ?task",
+            "thread starvation"
+          ]
+        },
+        {
+          "heading": "3. How async/await works",
+          "difficulty": "Hard",
+          "asked": 157,
+          "match": [
+            "async|await|asyn\\b|aysnc|asynchronous programming"
+          ]
+        },
+        {
+          "heading": "4. Parallel calls, WhenAll, WaitAll, WhenAny",
+          "difficulty": "Medium",
+          "asked": 35,
+          "match": [
+            "when ?all|wait ?all|when ?any|parallel\\.for|call two async|call multiple async|parall?el(ly)?|run.*parallel"
+          ]
+        },
+        {
+          "heading": "5. ConfigureAwait(false), deadlocks, `.Result`",
+          "difficulty": "Hard",
+          "asked": 18,
+          "match": [
+            "configure ?a?wait|deadlock.*async|\\.result\\b|getawaiter|async method in non async|calling async"
+          ]
+        },
+        {
+          "heading": "6. Predict-the-output async questions",
+          "difficulty": "Hard",
+          "asked": 6,
+          "match": [
+            "async.*output|output.*async|implementations of async await|tpl program shown"
+          ]
+        },
+        {
+          "heading": "7. Cancellation",
+          "difficulty": "Medium",
+          "asked": 6,
+          "match": [
+            "cancell?ation ?token|task cancell?ation|cancel the api call"
+          ]
+        },
+        {
+          "heading": "8. TPL (Task Parallel Library), PLINQ",
+          "difficulty": "Medium",
+          "asked": 26,
+          "match": [
+            "\\btpl\\b|task parallel|plinq|parallel programm",
+            "thread 2 wait|task 2 wait|sequence thread|threads? sequential"
+          ]
+        },
+        {
+          "heading": "9. Synchronisation: race conditions, lock, Monitor, Mutex, Semaphore, Interlocked",
+          "difficulty": "Hard",
+          "asked": 65,
+          "match": [
+            "race condition",
+            "\\block\\b|monitor\\.(enter|wait|exit)|monitor class|mutex|semaphore|interlock|volatile|synchroni[sz]ation primitive|critical section",
+            "dead ?lock|live ?lock|starvation",
+            "thread.?safe|thread safety"
+          ]
+        },
+        {
+          "heading": "10. Producer–consumer (asked with race conditions, deadlocks, livelocks)",
+          "difficulty": "Hard",
+          "asked": 7,
+          "match": [
+            "producer|consumer.*thread|channel<|blocking ?collection"
+          ]
+        },
+        {
+          "heading": "11. Handling concurrency in Web APIs",
+          "difficulty": "Hard",
+          "asked": 4,
+          "match": [
+            "concurrent requests|multi concurrent request|concurren(cy|t).*api|handle(d)? concurrency"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/06-aspnetcore-fundamentals.md",
+      "topics": [
+        {
+          "heading": "1. .NET Framework vs .NET Core vs .NET 5+ vs .NET Standard",
+          "difficulty": "Easy",
+          "asked": 63,
+          "match": [
+            "\\.?net (core|framework)\\b.*(\\.net|framework|core)|(dot|\\.) ?net framework vs|framework vs .*core|core vs .*framework|net core over|advantages? of \\.?net core|features of \\.?net core|why .*\\.?net core|difference between \\.net and \\.net core|\\.net standard|dotnet standard|netstandard|cross.?platform|asp\\.?net core and framework"
+          ]
+        },
+        {
+          "heading": "2. Program.cs, hosting model, Kestrel, IIS",
+          "difficulty": "Medium",
+          "asked": 16,
+          "match": [
+            "program\\.cs|startup(\\.cs)?|kestr[ae]l|krestal|hosting model|\\biis\\b|in ?process.*out|out of process|host(ing)? (api|the api)|ways to host|web servers"
+          ]
+        },
+        {
+          "heading": "3. Request lifecycle / pipeline (asked: \"explain the request pipeline from a Postman hit to the response\")",
+          "difficulty": "Medium",
+          "asked": 13,
+          "match": [
+            "request (pipeline|life ?cycle)|pipeline of your api|life ?cycle request|request.*response (pipeline|work ?flow)|from postman|raw bytes|end to end workflow|request and response pipeline|asp\\.?net pipline"
+          ]
+        },
+        {
+          "heading": "4. Middleware",
+          "difficulty": "Medium",
+          "asked": 135,
+          "match": [
+            "middle ?ware|midd?aleware|middlware|run,? ?map|app\\.use|app\\.run|app\\.map|use run map|terminating middleware|request delegate"
+          ]
+        },
+        {
+          "heading": "5. Filters (MVC / Web API)",
+          "difficulty": "Medium",
+          "asked": 43,
+          "match": [
+            "filters? (in|for) (mvc|web ?api|asp|\\.net)|(action|exception|authori[sz]ation|authentication|result|resource|custom|global exception) ?filters?|middle ?ware (vs|and) filters?|filters? (vs|and) middle ?wares?|types of (api )?filters|what are filters|api filters|mvc filters|filtters|filters? executions?|filter for authentication"
+          ]
+        },
+        {
+          "heading": "6. Routing",
+          "difficulty": "Easy",
+          "asked": 37,
+          "match": [
+            "routing|route\\b|attribute rout|conventional rout"
+          ]
+        },
+        {
+          "heading": "7. Model binding, sources, validation",
+          "difficulty": "Medium",
+          "asked": 24,
+          "match": [
+            "model binding|binding model|fromquery|fromroute|frombody|fromuri|fromservices|data binding.*api|data annotation|custom data annotation|model validat|validate model|validation|fluent ?vali"
+          ]
+        },
+        {
+          "heading": "8. Configuration (appsettings, environments, Key Vault, options)",
+          "difficulty": "Medium",
+          "asked": 17,
+          "match": [
+            "appsettings|configuration|ioptions|options pattern|environment variables?|web\\.config"
+          ]
+        },
+        {
+          "heading": "9. Logging",
+          "difficulty": "Easy",
+          "asked": 51,
+          "match": [
+            "logg?ing|\\blogs?\\b|serilog|nlog|ilogger|logger instance"
+          ]
+        },
+        {
+          "heading": "10. Minimal APIs vs controllers",
+          "difficulty": "Medium",
+          "asked": 4,
+          "match": [
+            "minimal api"
+          ]
+        },
+        {
+          "heading": "11. Background services, Worker service, IHostedService",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "background service|worker service|ihosted ?service|hosted service|ihosting services|windows service"
+          ]
+        },
+        {
+          "heading": "12. HttpClient and IHttpClientFactory",
+          "difficulty": "Medium",
+          "asked": 12,
+          "match": [
+            "http ?client ?factory|httpclient|delegating handler|http handler"
+          ]
+        },
+        {
+          "heading": "13. Session, state management, caching (summary)",
+          "difficulty": "Easy",
+          "asked": 31,
+          "match": [
+            "session|state ?management|state management techniques|viewstate|in ?proc out ?proc|in proc|out proc"
+          ]
+        },
+        {
+          "heading": "14. SignalR, gRPC, WCF (overview — details in 08)",
+          "difficulty": "Medium",
+          "asked": 20,
+          "match": [
+            "signal ?r|r signals|grpc|wcf"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/07-dependency-injection.md",
+      "topics": [
+        {
+          "heading": "1. What and why",
+          "difficulty": "Easy",
+          "asked": 138,
+          "match": [
+            "dependency injection|dependecny injection|dependancy injection|dependecy injection|dipendancy injection|dpendency injection|depedancy|\\bdi\\b|\\bioc\\b|inversion of control|loose(ly)? coupl"
+          ]
+        },
+        {
+          "heading": "2. The three lifetimes",
+          "difficulty": "Medium",
+          "asked": 89,
+          "match": [
+            "transient|scoped|singleton.*(lifetime|scope|di)|life ?time|lifecycle.*(di|service|dependency)|service lifetime|addsingleton|addscoped|addtransient|dependency scopes?|tranginte"
+          ]
+        },
+        {
+          "heading": "3. Captive dependency — mixing lifetimes (asked in many forms)",
+          "difficulty": "Hard",
+          "asked": 32,
+          "match": [
+            "scoped?.*(singleton|transient)|singleton.*scoped|captive|transient.*scoped|service a is singleton"
+          ]
+        },
+        {
+          "heading": "4. One interface, multiple implementations (asked in ~10 companies)",
+          "difficulty": "Hard",
+          "asked": 12,
+          "match": [
+            "multiple implementations?|interface.*(two|multiple|four) (classes|implementation)|two classes implement|same interface|inherit from the same interface|one interface,? multiple|keyed"
+          ]
+        },
+        {
+          "heading": "5. DI outside ASP.NET Core",
+          "difficulty": "Medium",
+          "asked": 10,
+          "match": [
+            "di in (console|\\.net framework|framework)|dependency injection in \\.net framework|framework 4\\.[5-8]|di.*framework 4|console application|alternate approach for di|service locator|iserviceprovider|iservicecollection|which dll is used for add"
+          ]
+        },
+        {
+          "heading": "6. Using DI in TDD / unit tests",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "di in tdd|dependency injection while unit testing|benefits of dependency injection while"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/08-rest-api-design.md",
+      "topics": [
+        {
+          "heading": "1. REST and its constraints",
+          "difficulty": "Easy",
+          "asked": 66,
+          "match": [
+            "\\brest\\b|restful|rest principles?|rest contraints|constraints of rest|richardson|stateless",
+            "rest vs web api|rest api vs web api|rest and restful"
+          ]
+        },
+        {
+          "heading": "2. HTTP verbs",
+          "difficulty": "Easy",
+          "asked": 33,
+          "match": [
+            "http (verb|method)|verbs? in web ?api|\\bput\\b.*\\bpatch\\b|\\bpatch\\b.*\\bput\\b|\\bpost\\b.*\\bput\\b|put vs post|post vs patch|idempot",
+            "get for saving|post instead of get|post be used"
+          ]
+        },
+        {
+          "heading": "3. HTTP status codes",
+          "difficulty": "Easy",
+          "asked": 21,
+          "match": [
+            "status codes?|http codes?|\\b40[0134]\\b|\\b50[0-3]\\b|3xx|\\b429\\b|\\b415\\b|response codes?"
+          ]
+        },
+        {
+          "heading": "4. Designing an API from scratch (asked: \"explain endpoint creation from scratch\", \"considerations for a new public API\")",
+          "difficulty": "Medium",
+          "asked": 6,
+          "match": [
+            "design (a|an) (new )?(endpoint|api)|api creation process|endpoint creation|api from (the )?scratch|considerations.*(endpoint|api)|create new api endpoint|design end ?point|approach.*implement api"
+          ]
+        },
+        {
+          "heading": "5. Worked example: Task API with NFRs (one company's final round)",
+          "difficulty": "Hard",
+          "asked": 6,
+          "match": [
+            "rest service for managing tasks|in-memory database.*non-functional|task entity|nfrs?\\b"
+          ]
+        },
+        {
+          "heading": "6. API versioning",
+          "difficulty": "Medium",
+          "asked": 15,
+          "match": [
+            "versioning|version(ing)? (in|on|of) (web )?api|api version|update the web api version"
+          ]
+        },
+        {
+          "heading": "7. Content negotiation, JSON vs XML",
+          "difficulty": "Medium",
+          "asked": 11,
+          "match": [
+            "content negotiation|content negotion|mediatype formatter|xml.*json|json.*xml|accept header"
+          ]
+        },
+        {
+          "heading": "8. Caching APIs",
+          "difficulty": "Medium",
+          "asked": 13,
+          "match": [
+            "cach(e|ing).*(api|types|technique|redis|memory|distributed)|in ?memory cache|distributed cach|types of caching|caching types|response cach"
+          ]
+        },
+        {
+          "heading": "9. Rate limiting / throttling",
+          "difficulty": "Medium",
+          "asked": 8,
+          "match": [
+            "rate limit|throttl"
+          ]
+        },
+        {
+          "heading": "10. Securing and documenting APIs (summary; details in 09)",
+          "difficulty": "Medium",
+          "asked": 17,
+          "match": [
+            "swagger|open ?api|postman|fiddler|x-api-key|api key"
+          ]
+        },
+        {
+          "heading": "11. REST vs SOAP vs WCF vs gRPC vs GraphQL",
+          "difficulty": "Medium",
+          "asked": 20,
+          "match": [
+            "soap|wcf|grpc|graphql|rest alternative"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/09-security-authentication.md",
+      "topics": [
+        {
+          "heading": "1. Authentication vs Authorization",
+          "difficulty": "Easy",
+          "asked": 27,
+          "match": [
+            "authenticat.*authori[sz]|authori[sz].*authenticat|aurhentication|autherization|authorisation"
+          ]
+        },
+        {
+          "heading": "2. JWT (JSON Web Token) — structure and flow",
+          "difficulty": "Medium",
+          "asked": 53,
+          "match": [
+            "\\bjwt\\b|json web token|bearer token|refresh token|access ?token|token.*(structure|parts|claims|expire|stor)|claims?\\b|audience|issuer"
+          ]
+        },
+        {
+          "heading": "3. OAuth 2.0 vs OpenID Connect vs Entra ID",
+          "difficulty": "Hard",
+          "asked": 16,
+          "match": [
+            "oauth|oidc|openid|open ?id ?connect|entra|azure ad|grant types|pkce"
+          ]
+        },
+        {
+          "heading": "4. Role-based, claims-based and policy-based authorization",
+          "difficulty": "Medium",
+          "asked": 7,
+          "match": [
+            "role.?based|roles?\\b.*(authori|api|endpoint|middle ?ware)|policy.?based|claims.?based|super admin|read permission"
+          ]
+        },
+        {
+          "heading": "5. CORS",
+          "difficulty": "Easy",
+          "asked": 15,
+          "match": [
+            "\\bcors\\b|cross ?in web ?api"
+          ]
+        },
+        {
+          "heading": "6. OWASP Top 10 and common attacks",
+          "difficulty": "Medium",
+          "asked": 20,
+          "match": [
+            "owasp|sql injection|sql injjection|xss|cross.?site|csrf|anti.?forgery|vulnerab|attacks?\\b"
+          ]
+        },
+        {
+          "heading": "7. Securing an API end to end (asked: \"how to secure a Web API\", \"best practices for an endpoint\", \"data in transit\")",
+          "difficulty": "Medium",
+          "asked": 25,
+          "match": [
+            "secur(e|ity|ing)\\b.*(api|endpoint|end point|web api|application)|(api|endpoint) security|security measures|data in transit|protect.*endpoint|prevent.*external users"
+          ]
+        },
+        {
+          "heading": "8. Cryptography basics",
+          "difficulty": "Medium",
+          "asked": 14,
+          "match": [
+            "encrypt|decrypt|symmetric|asymmetric|hash(ing)? password|https|\\btls\\b|\\bssl\\b|password in the database"
+          ]
+        },
+        {
+          "heading": "9. Secrets management (asked in many forms)",
+          "difficulty": "Medium",
+          "asked": 29,
+          "match": [
+            "secrets?\\b|key ?vault|keyvalut|connection string.*(secure|secur)|confidential|sensitive data|mask pii"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/10-exception-handling-logging.md",
+      "topics": [
+        {
+          "heading": "1. Exception handling guidelines (asked: \"what guidelines do you follow?\", \"what code goes inside a catch block?\")",
+          "difficulty": "Easy",
+          "asked": 57,
+          "match": [
+            "exception handling|exception handeling|handle exceptions?|exceptions? handl|error handling|catch block|handled error|guidelines.*exception"
+          ]
+        },
+        {
+          "heading": "2. Global exception handling in ASP.NET Core (asked to write in many rounds)",
+          "difficulty": "Medium",
+          "asked": 13,
+          "match": [
+            "global(ly)? exception|exception.*global|global exception|centrali[sz]ed exception|customi[sz]e error response|exception middleware|custom exception"
+          ]
+        },
+        {
+          "heading": "3. Exceptions in Azure Functions and background jobs",
+          "difficulty": "Medium",
+          "asked": 4,
+          "match": [
+            "exception.*(azure function|az functions|function)|partial success|batch messages|list of tasks? one failed"
+          ]
+        },
+        {
+          "heading": "4. Logging",
+          "difficulty": "Easy",
+          "asked": 28,
+          "match": [
+            "logg?ing|serilog|nlog|ilogger|log4net|write log|logs? (written|destination)"
+          ]
+        },
+        {
+          "heading": "5. Observability: logs, metrics, traces",
+          "difficulty": "Medium",
+          "asked": 21,
+          "match": [
+            "observability|opentelemetry|open telemetry|tracing|trace logs?|metrics|health ?check|kibana|grafana|datadog|monitor(ing)? tool"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/11-performance-troubleshooting.md",
+      "topics": [
+        {
+          "heading": "1. \"The API / page is slow — how do you find and fix it?\" (RCA with no prior knowledge of the app)",
+          "difficulty": "Hard",
+          "asked": 34,
+          "match": [
+            "(page|api|application|web ?page).*(slow|loading takes time|very slow|taking too much time|response time)|slow.*(api|page)|root cause analy|improve .*(performance|response).*(api|page|application)|performance of (web )?api|api performance"
+          ]
+        },
+        {
+          "heading": "2. API performance optimisation checklist (\"best practices for API, DB side and server side\")",
+          "difficulty": "Hard",
+          "asked": 8,
+          "match": [
+            "performance optimi[sz]ation|optimi[sz]ation techniques.*api|best practices for performance|perfo(r)?mance tuning techniques in \\.net|performance improvements? in c#|improve performance.*layered"
+          ]
+        },
+        {
+          "heading": "3. Handling large data",
+          "difficulty": "Hard",
+          "asked": 10,
+          "match": [
+            "millions of records|10m records|huge data|large data|50k records|lots of records|millions of rows"
+          ]
+        },
+        {
+          "heading": "4. Production-only issues (\"works in Dev/UAT but not in Prod\")",
+          "difficulty": "Hard",
+          "asked": 25,
+          "match": [
+            "(only )?in production.*(dev|uat)|works? (fine )?in dev|prod(uction)? issue|production bug|identify.*issue.*production|issue.*only.*one (user|client)|working as expected in dev"
+          ]
+        },
+        {
+          "heading": "5. Memory / CPU diagnosis summary",
+          "difficulty": "Hard",
+          "asked": 12,
+          "match": [
+            "memory leak.*tool|profil(er|ing)|dotnet-(counters|trace|dump)|diagnos|cpu (usage|starv)|ram vs cpu|starving for ram"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/12-unit-testing.md",
+      "topics": [
+        {
+          "heading": "1. Concepts",
+          "difficulty": "Easy",
+          "asked": 27,
+          "match": [
+            "unit test(ing)?\\b.*integration|integration test|testing pyramid|types? of test|regression|smoke test|aaa\\b|arrange act assert|first principles? of unit|good unit test|unit testing principles"
+          ]
+        },
+        {
+          "heading": "2. Frameworks",
+          "difficulty": "Easy",
+          "asked": 11,
+          "match": [
+            "xunit|nunit|mstest|testing framework|unit test(ing)? framework"
+          ]
+        },
+        {
+          "heading": "3. Mocks vs stubs vs fakes",
+          "difficulty": "Medium",
+          "asked": 14,
+          "match": [
+            "mock|stub|moq|fake"
+          ]
+        },
+        {
+          "heading": "4. Example: testing a service with Moq (xUnit)",
+          "difficulty": "Medium",
+          "asked": 25,
+          "match": [
+            "write.*(unit )?test cases?|unit test cases? for|test cases.*(anagram|exception)|how .*write unit test|write unit test|test.*private method|unit test.*(singleton|static|exception)|test a method that performs a database|unit test the code|create mock|mock (service|calls)|steps to write unit test"
+          ]
+        },
+        {
+          "heading": "5. TDD and BDD",
+          "difficulty": "Medium",
+          "asked": 6,
+          "match": [
+            "\\btdd\\b|test.?driven|\\bbdd\\b"
+          ]
+        },
+        {
+          "heading": "6. Code coverage",
+          "difficulty": "Medium",
+          "asked": 8,
+          "match": [
+            "code coverage|coverage"
+          ]
+        },
+        {
+          "heading": "7. What does a developer do beyond relying on QA (asked)",
+          "difficulty": "Easy",
+          "asked": 1,
+          "match": [
+            "other than relying on qa|test(ing)? (your|the) application"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/13-legacy-mvc-migration.md",
+      "topics": [
+        {
+          "heading": "1. ASP.NET MVC essentials",
+          "difficulty": "Medium",
+          "asked": 52,
+          "match": [
+            "\\bmvc\\b",
+            "viewdata|viewbag|tempdata|temp data",
+            "partial view"
+          ]
+        },
+        {
+          "heading": "2. ASP.NET Web Forms (legacy questions)",
+          "difficulty": "Medium",
+          "asked": 19,
+          "match": [
+            "web ?forms?|page life ?cycle|ispostback|postback|runat|gridview|repeater|master ?page|page_?unload|user control"
+          ]
+        },
+        {
+          "heading": "3. Migrating .NET Framework → .NET 8/10 (asked as \"step by step\", \"challenges\", \"tools\", \"prerequisites\")",
+          "difficulty": "Hard",
+          "asked": 20,
+          "match": [
+            "migrat.*(\\.net|core|framework|legacy|8|10)|(\\.net|legacy).*migrat|upgrade.*\\.net|legacy (code|system|application)|framework to \\.net"
+          ]
+        },
+        {
+          "heading": "4. .NET versions — what changed (asked: \".NET 6 vs 8\", \".NET 6 vs 7\", \"major changes in .NET 6\", \"latest features\")",
+          "difficulty": "Easy",
+          "asked": 15,
+          "match": [
+            "\\.net (6|7|8|9|10)\\b|dotnet 8|net 8 latest|latest version of \\.net|\\.net 6 vs|latest features"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02-DotNet/14-output-questions.md",
+      "topics": [
+        {
+          "heading": "1. Deferred execution with a side effect in `Select`",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "numberscount|numbers.*select\\(n|why in select linkq there is no increment"
+          ]
+        },
+        {
+          "heading": "2. `override` vs `new` (method hiding)",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "animal dog = new dog|dog\\.say|cat\\.say"
+          ]
+        },
+        {
+          "heading": "3. Struct passed by value vs class passed by reference",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "public struct valuetype|valuetype.*inc\\(|referencetype"
+          ]
+        },
+        {
+          "heading": "4. Unawaited async method",
+          "difficulty": "Hard",
+          "asked": 1,
+          "match": [
+            "private static string result|saysomething"
+          ]
+        },
+        {
+          "heading": "5. `ArrayList` of different types — compile error",
+          "difficulty": "Easy",
+          "asked": 2,
+          "match": [
+            "class drink|arraylist al = new arraylist|error.*at the line of console"
+          ]
+        },
+        {
+          "heading": "6. Reflection with `internal` properties",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "bindingflags|reflectionproperties"
+          ]
+        },
+        {
+          "heading": "7. Exception order",
+          "difficulty": "Easy",
+          "asked": 4,
+          "match": [
+            "y ?/ ?x|dividebyzero|something bad happ?ended|which exception occurs first"
+          ]
+        },
+        {
+          "heading": "8. Static constructor, static field, default access",
+          "difficulty": "Easy",
+          "asked": 3,
+          "match": [
+            "myfirstclass|mysecondclass|strfirstname|static/non static constru|default protection"
+          ]
+        },
+        {
+          "heading": "9. Ternary with `string` and `DateTime` statics",
+          "difficulty": "Easy",
+          "asked": 1,
+          "match": [
+            "static string location|static datetime date|location == null"
+          ]
+        },
+        {
+          "heading": "10. Infinite recursion",
+          "difficulty": "Easy",
+          "asked": 1,
+          "match": [
+            "do_something|infinite recursion"
+          ]
+        },
+        {
+          "heading": "11. `yield` and materialisation",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "yield keyword behaviour|toarray materli"
+          ]
+        },
+        {
+          "heading": "12. Closures in loops",
+          "difficulty": "Hard",
+          "asked": 0,
+          "match": [
+            "closures? in loops?"
+          ]
+        },
+        {
+          "heading": "13. String immutability and `==` vs `Equals` vs `ReferenceEquals`",
+          "difficulty": "Easy",
+          "asked": 0,
+          "match": [
+            "string.*== ?(vs|and) ?\\.?equals|referenceequals"
+          ]
+        },
+        {
+          "heading": "14. Constructor + static constructor + inheritance order",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "constructor.*trace the output|constructor based trace|static.*non static constructor"
+          ]
+        },
+        {
+          "heading": "15. `async` exceptions and `Task.WhenAll`",
+          "difficulty": "Hard",
+          "asked": 1,
+          "match": [
+            "whenall.*exception|exception.*whenall|list of task one failed"
+          ]
+        },
+        {
+          "heading": "16. Boxing and value copy surprise",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "boxing.*output|value copy"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "03-ORM/01-entity-framework-core.md",
+      "topics": [
+        {
+          "heading": "1. ORM basics",
+          "difficulty": "Easy",
+          "asked": 36,
+          "match": [
+            "\\borm\\b|orm tools?|object relational",
+            "what is (the )?(entity ?framework|entity framwork|elementframework|enity framework|ef core)|ef core\\??$|^\\W*(entity ?framework|enriry framework)( core)?\\W*$|(entity framework|\\bef\\b) (advantages|benefits|principles|used)|advantages of (ef|using ef|entity)|benefits of (entity|ef)|worked on entity framework|which version of entity framework|ef core which version",
+            "ado\\.?net vs\\.? (ef|entity)|(ef|entity framework) vs\\.? ado|ado\\.net and entity|ef6|ef 6|entity framework and entity framework core"
+          ]
+        },
+        {
+          "heading": "2. DbContext vs DbSet, POCOs, configuration",
+          "difficulty": "Easy",
+          "asked": 15,
+          "match": [
+            "dbcontext|db context|dbset|db set|poco|onmodelcreating|fluent api|\\bvirtual\\b.*ef"
+          ]
+        },
+        {
+          "heading": "3. Approaches: Code First vs Database First (vs Model First)",
+          "difficulty": "Medium",
+          "asked": 25,
+          "match": [
+            "code ?first|db ?first|database ?first|model ?first|edmx|approach(es)? (in|of) (ef|entity)|ef which approach|efcore approches|migrations?\\b.*(ef|entity|db|roll ?back|file|flow|process)|ef migration|new column|schema changes?"
+          ]
+        },
+        {
+          "heading": "4. Loading related data: Eager, Lazy, Explicit (asked in almost every company)",
+          "difficulty": "Medium",
+          "asked": 41,
+          "match": [
+            "lazy ?load|eager ?load|explicit load|late loading|include\\(|theninclude|n\\+1|navigation propert"
+          ]
+        },
+        {
+          "heading": "5. Tracking vs no-tracking",
+          "difficulty": "Medium",
+          "asked": 11,
+          "match": [
+            "no ?tracking|asnotracking|as ?tracking|asoftracking|astracking|change ?track|entity states?|tracking in ef"
+          ]
+        },
+        {
+          "heading": "6. CRUD, Find vs Where, updates",
+          "difficulty": "Easy",
+          "asked": 4,
+          "match": [
+            "\\.find\\b|find vs where|update ef one table|savechanges|multiple savechanges"
+          ]
+        },
+        {
+          "heading": "7. Transactions in EF Core",
+          "difficulty": "Medium",
+          "asked": 6,
+          "match": [
+            "transactions? in (ef|entity)|(ef|entity framework).*transaction|transcations? using ef|handling transactions in ef"
+          ]
+        },
+        {
+          "heading": "8. Stored procedures and raw SQL in EF Core",
+          "difficulty": "Medium",
+          "asked": 5,
+          "match": [
+            "stored procedures?.*(entity framework|\\bef\\b)|(entity framework|\\bef\\b).*stored procedure|ef and store procedure|fromsql|raw sql"
+          ]
+        },
+        {
+          "heading": "9. Performance tips (asked: \"steps in EF to increase performance\", \"load 1000 records — recommended way\", \"millions of rows on a grid\")",
+          "difficulty": "Hard",
+          "asked": 8,
+          "match": [
+            "performance.*(ef|entity)|(ef|entity).*performance|load 1000 records|millions of rows.*grid|steps in entityframework"
+          ]
+        },
+        {
+          "heading": "10. Runnable demo — relationships, Include, N+1, no-tracking, left join, transaction, ToQueryString",
+          "difficulty": null,
+          "asked": null,
+          "match": []
+        },
+        {
+          "heading": "11. Relationships",
+          "difficulty": "Medium",
+          "asked": 6,
+          "match": [
+            "relationships?.*(ef|entity|code first)|foreign key relationship in ef|parent n child table|one to many|many to many|create relationships in ef"
+          ]
+        },
+        {
+          "heading": "12. Error handling with DbContext (\"product API — handle the case when DbContext returns null\")",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "dbcontext return null|dbcontext failed|schematic approach"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "03-ORM/02-dapper-adonet.md",
+      "topics": [
+        {
+          "heading": "1. ADO.NET building blocks",
+          "difficulty": "Easy",
+          "asked": 25,
+          "match": [
+            "ado\\.?net|data ?reader|data ?set|data ?adapter|sqldatareader|sqldataadapter|executenonquery|executescalar|connection pool|pooling|keep sql server connections open|connected or disconnected"
+          ]
+        },
+        {
+          "heading": "2. The \"refactor this ADO.NET code\" question",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "given ado\\.net code|refactor.*ado|reader\\[\\\"id\\\"\\]|getusers\\(\\)"
+          ]
+        },
+        {
+          "heading": "3. Dapper",
+          "difficulty": "Medium",
+          "asked": 9,
+          "match": [
+            "dapper"
+          ]
+        },
+        {
+          "heading": "4. Connecting to SQL Server from code — \"how many ways?\"",
+          "difficulty": "Easy",
+          "asked": 5,
+          "match": [
+            "connect(ion)? (to )?sql server|connect sql server|establish (a )?connection with db|how many ways.*(sp|procedure|db)|retry mechanism to the sql|auto ?mapper|bind datatable"
+          ]
+        },
+        {
+          "heading": "5. NHibernate (asked by one company)",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "nhibernate|nhibernet"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "04-SQL/01-sql-fundamentals.md",
+      "topics": [
+        {
+          "heading": "1. Keys and constraints",
+          "difficulty": "Easy",
+          "asked": 35,
+          "match": [
+            "primary key|unique key|uniquekey|foreign key|foriegn key|candidate key|composite key|super key|constraints?\\b|primary composite"
+          ]
+        },
+        {
+          "heading": "2. Joins",
+          "difficulty": "Easy",
+          "asked": 45,
+          "match": [
+            "\\bjoins?\\b|left join|inner join|outer join|cross join|self join|cross apply"
+          ]
+        },
+        {
+          "heading": "3. WHERE vs HAVING, ORDER of execution",
+          "difficulty": "Easy",
+          "asked": 5,
+          "match": [
+            "where\\b.*having|having\\b.*where|order of execution"
+          ]
+        },
+        {
+          "heading": "4. DELETE vs TRUNCATE vs DROP",
+          "difficulty": "Easy",
+          "asked": 5,
+          "match": [
+            "delete.*truncate|truncate.*delete|trunctae|\\bdrop\\b"
+          ]
+        },
+        {
+          "heading": "5. Data types and NULL handling",
+          "difficulty": "Easy",
+          "asked": 5,
+          "match": [
+            "char.*varchar|nvarchar|isnull|coalesce|count\\(\\*\\)|count\\(1\\)|null handling"
+          ]
+        },
+        {
+          "heading": "6. UNION vs UNION ALL, INTERSECT, EXCEPT, IN vs EXISTS",
+          "difficulty": "Easy",
+          "asked": 6,
+          "match": [
+            "union|intersect|except\\b|\\bin\\b and exists|in vs exists"
+          ]
+        },
+        {
+          "heading": "7. Normalization",
+          "difficulty": "Easy",
+          "asked": 12,
+          "match": [
+            "normali[sz]|denormali|normal form|1nf|2nf|3nf"
+          ]
+        },
+        {
+          "heading": "8. Views",
+          "difficulty": "Easy",
+          "asked": 35,
+          "match": [
+            "\\bviews?\\b|materiali[sz]ed view|indexed view|view encapsulation"
+          ]
+        },
+        {
+          "heading": "9. Stored procedures vs functions",
+          "difficulty": "Medium",
+          "asked": 22,
+          "match": [
+            "stored? ?proc(edure)?s?\\b.*function|function.*stored? ?proc|sp vs function|sp vs functions|function vs (stored|sp)|store procedure vs|stored procedure vs|what is stored procedure|stored procedures?$|^stored procedures?|pros and cons of using stored procedure|precompiled"
+          ]
+        },
+        {
+          "heading": "10. Triggers and magic tables",
+          "difficulty": "Medium",
+          "asked": 33,
+          "match": [
+            "trigger|magic table"
+          ]
+        },
+        {
+          "heading": "11. CTE vs temp table vs table variable vs subquery",
+          "difficulty": "Medium",
+          "asked": 30,
+          "match": [
+            "\\bcte\\b|common table expression|temp ?table|table variable|table varable|global temp|local temp|temporary table|temp/virtual"
+          ]
+        },
+        {
+          "heading": "12. Cursors",
+          "difficulty": "Easy",
+          "asked": 6,
+          "match": [
+            "cursor"
+          ]
+        },
+        {
+          "heading": "13. MERGE (upsert)",
+          "difficulty": "Medium",
+          "asked": 8,
+          "match": [
+            "\\bmerge\\b"
+          ]
+        },
+        {
+          "heading": "14. Subqueries and correlated subqueries",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "subquer|sub query|corelated|correlated"
+          ]
+        },
+        {
+          "heading": "15. Other objects and features they ask about",
+          "difficulty": "Medium",
+          "asked": 21,
+          "match": [
+            "computed column|identity|sequence|jobs in sql|linked server|partition(ing)? table|ssrs|collapse in sql|audit tables?|isolated table|export.*(db|data).*file|db data in file"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "04-SQL/02-indexes-performance.md",
+      "topics": [
+        {
+          "heading": "1. What is an index and how does it make search faster?",
+          "difficulty": "Easy",
+          "asked": 26,
+          "match": [
+            "what (is|are) (an )?index|why indexes|index and why|indexes? in sql|indexing|indexs|explain about indexes|how do index"
+          ]
+        },
+        {
+          "heading": "2. Clustered vs non-clustered index (asked by almost everyone)",
+          "difficulty": "Medium",
+          "asked": 20,
+          "match": [
+            "cluster(ed)?.*non.?cluster|non.?cluster|clustured|culustor|clusterd|cluster index"
+          ]
+        },
+        {
+          "heading": "3. Other index types",
+          "difficulty": "Medium",
+          "asked": 8,
+          "match": [
+            "composite index|covering index|cover index|column ?store|filtered index|types? of index|index types|different type of index"
+          ]
+        },
+        {
+          "heading": "4. When NOT to use indexes",
+          "difficulty": "Medium",
+          "asked": 8,
+          "match": [
+            "avoid using indexes|20 indexes|disadvantage of index|index.*(slow|impact)|indexes? on all|good health|check if indexes exist|criteria to choose indexes"
+          ]
+        },
+        {
+          "heading": "5. Index Seek vs Index Scan, and other execution-plan operators",
+          "difficulty": "Hard",
+          "asked": 15,
+          "match": [
+            "index seek|index scan|execution plan|query plan|red flags"
+          ]
+        },
+        {
+          "heading": "6. How to optimise a slow query — step by step (the most common \"scenario\" question)",
+          "difficulty": "Hard",
+          "asked": 65,
+          "match": [
+            "optimi[sz](e|ing|ation).*(query|sql|db|database)|(query|sql).*optimi[sz]|performance tuning|sql performance|query performance|improve.*(query|sql)|slow.*query|query.*slow|profiler"
+          ]
+        },
+        {
+          "heading": "7. Optimising stored procedures (asked very often)",
+          "difficulty": "Hard",
+          "asked": 24,
+          "match": [
+            "(sp|stored ?proc(edure)?s?|store ?proc)\\b.*(performance|optimi|improve|slow|long time|bottleneck|finetune|fine tune)|(optimi|improve|tune).*(sp|stored ?proc|store ?proc)|lengthy store proc|which query is taking|top 5 slow"
+          ]
+        },
+        {
+          "heading": "8. Database-side performance overview (\"how do you manage performance issues at DB end?\", \"factors for a high-performance DB\")",
+          "difficulty": "Hard",
+          "asked": 6,
+          "match": [
+            "high.?performance database|performance issue at database|db optimi|optimi[sz]e database|replication|sharding"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "04-SQL/03-transactions-concurrency.md",
+      "topics": [
+        {
+          "heading": "1. Transaction and ACID",
+          "difficulty": "Easy",
+          "asked": 45,
+          "match": [
+            "\\bacid\\b|transactions?\\b(?!.*outbox)"
+          ]
+        },
+        {
+          "heading": "2. Concurrency problems",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "dirty read|phantom|non.?repeatable|lost update"
+          ]
+        },
+        {
+          "heading": "3. Isolation levels (SQL Server)",
+          "difficulty": "Hard",
+          "asked": 11,
+          "match": [
+            "isolation|isolatation"
+          ]
+        },
+        {
+          "heading": "4. Locks, blocking, deadlocks",
+          "difficulty": "Hard",
+          "asked": 8,
+          "match": [
+            "dead ?lock.*(sql|db)|(sql|db).*dead ?lock|\\blocks?\\b.*(sql|db)|blocking|lock escalation|withdraw"
+          ]
+        },
+        {
+          "heading": "5. Optimistic vs pessimistic concurrency",
+          "difficulty": "Medium",
+          "asked": 0,
+          "match": [
+            "optimistic|pessimistic|row ?version|concurrency.*(sql|db|update)"
+          ]
+        },
+        {
+          "heading": "6. Distributed transactions",
+          "difficulty": "Hard",
+          "asked": 5,
+          "match": [
+            "distributed transaction|transaction ?scope|two.?phase|msdtc"
+          ]
+        },
+        {
+          "heading": "7. Detecting changes and reacting in .NET (asked: \"if changes happen in the DB, how does .NET know and log them?\")",
+          "difficulty": "Hard",
+          "asked": 2,
+          "match": [
+            "changes happe?ing in db|sqldependency|change data capture|change tracking"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "04-SQL/04-database-design-nosql.md",
+      "topics": [
+        {
+          "heading": "1. Relationships and schema design exercises",
+          "difficulty": "Medium",
+          "asked": 10,
+          "match": [
+            "database design|db design|design (a )?database|design table|design db|schema for many|tables? for author|author and books|teacher, student|many.?to.?many|one.?to.?many|one.?to.?one|relation between tables|database structure"
+          ]
+        },
+        {
+          "heading": "2. SQL vs NoSQL",
+          "difficulty": "Easy",
+          "asked": 10,
+          "match": [
+            "no ?sql|sql vs no|sql and no"
+          ]
+        },
+        {
+          "heading": "3. Azure Cosmos DB",
+          "difficulty": "Medium",
+          "asked": 15,
+          "match": [
+            "cosmos|partition ?key"
+          ]
+        },
+        {
+          "heading": "4. MongoDB",
+          "difficulty": "Medium",
+          "asked": 8,
+          "match": [
+            "mongo"
+          ]
+        },
+        {
+          "heading": "5. Redis",
+          "difficulty": "Medium",
+          "asked": 5,
+          "match": [
+            "redis"
+          ]
+        },
+        {
+          "heading": "6. AWS DynamoDB (asked by two companies)",
+          "difficulty": "Medium",
+          "asked": 4,
+          "match": [
+            "dynamo|\\blsi\\b|\\bgsi\\b"
+          ]
+        },
+        {
+          "heading": "7. Other database questions",
+          "difficulty": "Medium",
+          "asked": 17,
+          "match": [
+            "types of azure databases|azure sql|data lake|indexeddb|postgre|oracle|migration.*(db|database|sql)|db migration|do's and don'ts|backup"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "04-SQL/05-sql-query-problems.md",
+      "topics": [
+        {
+          "heading": "Setup script (run once)",
+          "difficulty": null,
+          "asked": null,
+          "match": []
+        },
+        {
+          "heading": "1. N-th highest salary (2nd / 3rd / 5th) — the most asked SQL question",
+          "difficulty": "Easy",
+          "asked": 11,
+          "match": [
+            "(2nd|second|3rd|third|5th|fifth|nth|n-th|top 2|2 highest)\\s*(highest|largest|max)?\\s*salary|highest salary|top 2 highest|second heighest|rank|dense_?rank|row_?number"
+          ]
+        },
+        {
+          "heading": "2. Highest / N-th highest salary in EACH department",
+          "difficulty": "Medium",
+          "asked": 6,
+          "match": [
+            "(highest|max|3rd highest).*salary.*(each|per|department|depart)|salary.*each department|max salary from each|highest salary by department"
+          ]
+        },
+        {
+          "heading": "3. Top N employees by salary",
+          "difficulty": "Easy",
+          "asked": 4,
+          "match": [
+            "top n employees|top 3 highest|top \\d+ (employees|orders|highest)"
+          ]
+        },
+        {
+          "heading": "4. Duplicates — find them, delete them, keep the first",
+          "difficulty": "Medium",
+          "asked": 5,
+          "match": [
+            "duplicate (records|rows)|delete duplicates?|find duplicat|first record among duplicate|two rows are duplicate"
+          ]
+        },
+        {
+          "heading": "5. Employee with manager name (self join) — exact format asked",
+          "difficulty": "Medium",
+          "asked": 4,
+          "match": [
+            "manager ?name|empname, managername|manager_id|managerid|self join|salary is greater than their manager"
+          ]
+        },
+        {
+          "heading": "6. GROUP BY with HAVING",
+          "difficulty": "Easy",
+          "asked": 14,
+          "match": [
+            "group by|groupby"
+          ]
+        },
+        {
+          "heading": "7. Running total / window functions / LAG-LEAD",
+          "difficulty": "Hard",
+          "asked": 33,
+          "match": [
+            "running (total|salary)|window functions?|\\blag\\b|\\blead\\b"
+          ]
+        },
+        {
+          "heading": "8. Orders: totals, not dispatched, big spenders, top orders",
+          "difficulty": "Medium",
+          "asked": 8,
+          "match": [
+            "not dispatched|sum\\(quantity|spent more than|top \\d+ orders|order details|total sale amount|customer.*total order amount"
+          ]
+        },
+        {
+          "heading": "9. Projects with more than 2 active tasks; top folders with > 10 files",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "count of tasks|tasks > 2|folder name contain|more than 10 files"
+          ]
+        },
+        {
+          "heading": "10. Students: topper per section, top scorer",
+          "difficulty": "Medium",
+          "asked": 4,
+          "match": [
+            "topper|top scorer|highest mark|highest percentage"
+          ]
+        },
+        {
+          "heading": "11. Dates: joined in the last 3 months, next 30 days",
+          "difficulty": "Easy",
+          "asked": 5,
+          "match": [
+            "last (3 months|1 year|30 days)|next 30 days|hired ?date|joined in the last|date from today"
+          ]
+        },
+        {
+          "heading": "12. Recursive CTE — manager hierarchy",
+          "difficulty": "Hard",
+          "asked": 3,
+          "match": [
+            "recursive cte|hierarchy|manager chain"
+          ]
+        },
+        {
+          "heading": "13. Join row counts (asked as puzzles)",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "cross join.*rows|left join.*rows|row count for inner|table a contains|output.*join"
+          ]
+        },
+        {
+          "heading": "14. Writing a query without JOIN",
+          "difficulty": "Easy",
+          "asked": 1,
+          "match": [
+            "without join"
+          ]
+        },
+        {
+          "heading": "15. CTE that filters (ratings between 3 and 4)",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "ratings? greater than|cte.*rating"
+          ]
+        },
+        {
+          "heading": "16. PIVOT",
+          "difficulty": "Hard",
+          "asked": 1,
+          "match": [
+            "pivot"
+          ]
+        },
+        {
+          "heading": "17. Insert multiple rows in one transaction with error handling",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "insert multiple record|transaction query to insert"
+          ]
+        },
+        {
+          "heading": "18. Table-valued parameter (pass a whole table to a stored procedure)",
+          "difficulty": "Hard",
+          "asked": 2,
+          "match": [
+            "table.?valued|user ?define(d)? table type|pass complete table"
+          ]
+        },
+        {
+          "heading": "19. CHECK constraint — validate gender before insert",
+          "difficulty": "Easy",
+          "asked": 1,
+          "match": [
+            "validate gender|check constraint"
+          ]
+        },
+        {
+          "heading": "20. Students ↔ points (join + order by)",
+          "difficulty": "Easy",
+          "asked": 1,
+          "match": [
+            "points? (need|to display)|name,address and point"
+          ]
+        },
+        {
+          "heading": "21. Student / Department / Subject report with all possible combinations",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "std id|dep name.*sub name|all the possibel records|student.*department.*subject"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "05-ProblemSolving-Design/01-coding-strings.md",
+      "topics": [
+        {
+          "heading": "1. Reverse a string (without `Array.Reverse` / LINQ)",
+          "difficulty": "Easy",
+          "asked": 12,
+          "match": [
+            "revers.*string|string.*revers|reverse of the string|revers(e|ing) a string"
+          ]
+        },
+        {
+          "heading": "2. Palindrome check",
+          "difficulty": "Easy",
+          "asked": 8,
+          "match": [
+            "palindrom|pallindrome"
+          ]
+        },
+        {
+          "heading": "3. Anagram check (+ the unit tests they asked for)",
+          "difficulty": "Medium",
+          "asked": 6,
+          "match": [
+            "anagram"
+          ]
+        },
+        {
+          "heading": "4. Reverse the order of words / reverse each word",
+          "difficulty": "Easy",
+          "asked": 7,
+          "match": [
+            "reverse (the )?words|reverse order of its words|words? in reverse|sihT si ym"
+          ]
+        },
+        {
+          "heading": "5. Character count / duplicate characters",
+          "difficulty": "Easy",
+          "asked": 15,
+          "match": [
+            "char(acter)?s? count|count.*char|duplicate char|char occurance|occurrence|letters count|each char count|getcount|number of chars"
+          ]
+        },
+        {
+          "heading": "6. String compression (run-length encoding)",
+          "difficulty": "Medium",
+          "asked": 8,
+          "match": [
+            "aaabbcaadddd|a3b2c1|aaabbb|compress"
+          ]
+        },
+        {
+          "heading": "7. Remove duplicate characters without built-in functions",
+          "difficulty": "Easy",
+          "asked": 2,
+          "match": [
+            "remove duplicate char|google.*gole|duplicate characters without"
+          ]
+        },
+        {
+          "heading": "8. Longest common prefix",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "longest common prefix"
+          ]
+        },
+        {
+          "heading": "9. All substrings",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "all possible substrings|substrings? from a string"
+          ]
+        },
+        {
+          "heading": "10. Permutations / \"can it be rearranged into a palindrome\"",
+          "difficulty": "Hard",
+          "asked": 6,
+          "match": [
+            "permutation|rearranged to form a palindrome|yield a palindrome"
+          ]
+        },
+        {
+          "heading": "11. Decode \"2(ab)3(de)5(f)\"",
+          "difficulty": "Hard",
+          "asked": 2,
+          "match": [
+            "2\\(ab\\)3|2\\(\\$0\\)"
+          ]
+        },
+        {
+          "heading": "12. Increment every character",
+          "difficulty": "Easy",
+          "asked": 2,
+          "match": [
+            "absd123456|increase every char"
+          ]
+        },
+        {
+          "heading": "13. Maximum numeric value inside a string",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "maximum numeric value|max(imum)? (number|numeric).*string"
+          ]
+        },
+        {
+          "heading": "14. Keep only words starting with an uppercase letter",
+          "difficulty": "Easy",
+          "asked": 2,
+          "match": [
+            "first letter within the given string is in uppercase|i am in epam"
+          ]
+        },
+        {
+          "heading": "15. Smooth sentence",
+          "difficulty": "Easy",
+          "asked": 3,
+          "match": [
+            "smooth sentence"
+          ]
+        },
+        {
+          "heading": "16. Merge strings alternately",
+          "difficulty": "Easy",
+          "asked": 7,
+          "match": [
+            "merge the strings|alternating order|word1"
+          ]
+        },
+        {
+          "heading": "17. Valid / balanced brackets",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "brace|bracket|parenthes"
+          ]
+        },
+        {
+          "heading": "18. Uppercase letters first",
+          "difficulty": "Easy",
+          "asked": 1,
+          "match": [
+            "appdev|uppercase characters to start"
+          ]
+        },
+        {
+          "heading": "19. Title case with minor words",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "title case"
+          ]
+        },
+        {
+          "heading": "20. Add two huge numbers stored as strings",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "huge numbers? stored as a string|addlargenumbers|large numbers"
+          ]
+        },
+        {
+          "heading": "21. Most frequent character in an infinitely repeated string",
+          "difficulty": "Hard",
+          "asked": 1,
+          "match": [
+            "infinite string"
+          ]
+        },
+        {
+          "heading": "22. Small ones that were asked",
+          "difficulty": "Easy",
+          "asked": 18,
+          "match": [
+            "backwards followed by|321123|unique words|sort.*names|comma separated|duplicate count from string array|distinct characters|string comparision without loops|city|cities"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "05-ProblemSolving-Design/02-coding-arrays-numbers.md",
+      "topics": [
+        {
+          "heading": "1. Binary array — minimum swaps (two different questions!)",
+          "difficulty": "Medium",
+          "asked": 5,
+          "match": [
+            "binary (digits|array)|minimum (number of )?swaps|minimum swaps"
+          ]
+        },
+        {
+          "heading": "2. Segregate 0s and 1s / sort 0, 1, 2",
+          "difficulty": "Medium",
+          "asked": 4,
+          "match": [
+            "0,?1,?2|zeros? (on|at) (left|one end)|arrange all zeros|0s and 1s|only 0,1,2"
+          ]
+        },
+        {
+          "heading": "3. Second largest / second smallest without sorting",
+          "difficulty": "Easy",
+          "asked": 7,
+          "match": [
+            "second (highest|largest|smallest|max)|2nd highest number|max and second max|secound highest"
+          ]
+        },
+        {
+          "heading": "4. Missing number in a sequence",
+          "difficulty": "Easy",
+          "asked": 2,
+          "match": [
+            "missing number"
+          ]
+        },
+        {
+          "heading": "5. Remove duplicates from an int array",
+          "difficulty": "Easy",
+          "asked": 7,
+          "match": [
+            "remove duplicates? (from|in) (an |the )?(int )?array|duplicate (elements|int|numbers) (in|from)|rempve duplicates|unique values"
+          ]
+        },
+        {
+          "heading": "6. Rotate an array right by k",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "rotate the array|rotate an array"
+          ]
+        },
+        {
+          "heading": "7. Two Sum",
+          "difficulty": "Easy",
+          "asked": 1,
+          "match": [
+            "two (numbers|sum) that add up|target sum|two sum"
+          ]
+        },
+        {
+          "heading": "8. Common elements in 3 lists / custom Intersect",
+          "difficulty": "Easy",
+          "asked": 4,
+          "match": [
+            "common elements|intersect|common numbers"
+          ]
+        },
+        {
+          "heading": "9. Count sub-arrays with a given sum",
+          "difficulty": "Hard",
+          "asked": 1,
+          "match": [
+            "sub ?arrays?|subarray"
+          ]
+        },
+        {
+          "heading": "10. Duplicates sorted descending, LINQ only",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "appear more than once|finddu?plicates|numbers are repeated|repeated and how many"
+          ]
+        },
+        {
+          "heading": "11. Kids with candies (LeetCode 1431)",
+          "difficulty": "Easy",
+          "asked": 12,
+          "match": [
+            "candies"
+          ]
+        },
+        {
+          "heading": "12. Ship dock planner",
+          "difficulty": "Hard",
+          "asked": 28,
+          "match": [
+            "dock|ships?"
+          ]
+        },
+        {
+          "heading": "13. Fibonacci (iterative, recursive, memoised)",
+          "difficulty": "Easy",
+          "asked": 7,
+          "match": [
+            "fibonacci|fibbonacci"
+          ]
+        },
+        {
+          "heading": "14. Climbing stairs",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "climb(ing)? stairs|staircase"
+          ]
+        },
+        {
+          "heading": "15. Prime numbers",
+          "difficulty": "Easy",
+          "asked": 1,
+          "match": [
+            "prime"
+          ]
+        },
+        {
+          "heading": "16. Sum of digits, digital root, century, swap",
+          "difficulty": "Easy",
+          "asked": 7,
+          "match": [
+            "sum of (its )?digits|add digits|digit sum|3\\+5\\+8|single digit|century|swap(p)? two|swap 2|generic method to swap"
+          ]
+        },
+        {
+          "heading": "17. Linked list: reverse (iterative + recursive), detect loop, merge sorted",
+          "difficulty": "Medium",
+          "asked": 7,
+          "match": [
+            "linked ?list|detect loop|reverse link|merge 2 sorted"
+          ]
+        },
+        {
+          "heading": "18. Binary tree: left view / traversals",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "binary tree|left nodes|tree traversal"
+          ]
+        },
+        {
+          "heading": "19. Data-structure theory questions",
+          "difficulty": "Medium",
+          "asked": 18,
+          "match": [
+            "array.*list|list.*array|data structures?|hashtable and linked list|favou?rite data structure|tic.?tac.?toe|dictionary.*internal|how dictionary works|time complexity"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "05-ProblemSolving-Design/03-coding-linq.md",
+      "topics": [
+        {
+          "heading": "Sample data (used by every snippet)",
+          "difficulty": null,
+          "asked": null,
+          "match": []
+        },
+        {
+          "heading": "1. Top 3 highest-paid / N-th highest salary",
+          "difficulty": "Easy",
+          "asked": 13,
+          "match": [
+            "linq.*(top|highest|salary)|top 3 highest-paid|2nd highest salary linq|secound heighest percentage"
+          ]
+        },
+        {
+          "heading": "2. Employee count, average, max, total per department (GroupBy + Join)",
+          "difficulty": "Medium",
+          "asked": 18,
+          "match": [
+            "linq.*(group|count|avg|average|department|aggregate)|(group|count|average).*linq|employee ?count by department|deplartment|department wise|departmentwise|avgdeptsalary"
+          ]
+        },
+        {
+          "heading": "3. Highest earner in each department",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "linq.*(max|highest).*(each|department)|highest salary by department|highest earner"
+          ]
+        },
+        {
+          "heading": "4. LEFT JOIN and self join (employee → manager)",
+          "difficulty": "Medium",
+          "asked": 14,
+          "match": [
+            "left join.*linq|linq.*left join|linq.*join|join.*linq|linq joins"
+          ]
+        },
+        {
+          "heading": "5. Ordering tricks",
+          "difficulty": "Easy",
+          "asked": 5,
+          "match": [
+            "john.*always at the top|order by age|ordering|order by.*linq|linq.*order"
+          ]
+        },
+        {
+          "heading": "6. Date filters",
+          "difficulty": "Easy",
+          "asked": 3,
+          "match": [
+            "linq.*(hired|joined|date|2024|last 1 year)|hireddate in 2024|joined in last"
+          ]
+        },
+        {
+          "heading": "7. Optional filters + paging (the \"filter endpoint\" question)",
+          "difficulty": "Medium",
+          "asked": 6,
+          "match": [
+            "filters? employees|all criteria should be optional|paging|pagination|filtering.*sorting.*paging"
+          ]
+        },
+        {
+          "heading": "8. Students: 2nd highest percentage, topper per class, average ≥ 75, group without GroupBy",
+          "difficulty": "Medium",
+          "asked": 9,
+          "match": [
+            "linq.*student|student.*linq|highest percentage in each class|avg marks|groupedstudents|without using gropuby|course is english"
+          ]
+        },
+        {
+          "heading": "9. Orders: top customers, most recent order, average order value",
+          "difficulty": "Hard",
+          "asked": 1,
+          "match": [
+            "top 3 customers|most recent order|average order value|order(s)? (and )?orderitem|linq queries for orders"
+          ]
+        },
+        {
+          "heading": "10. The \"LinqWarmup\" question — persons with exactly 3 apples and 2 relatives",
+          "difficulty": "Medium",
+          "asked": 5,
+          "match": [
+            "apples?|relatives"
+          ]
+        },
+        {
+          "heading": "11. Small LINQ questions",
+          "difficulty": "Easy",
+          "asked": 13,
+          "match": [
+            "5th element|third item|first 3 numbers|top 5 elements|random 50 numbe|product id array|age is greater than 18|skip ?while|file extension|unique words|opposite condition|even numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "05-ProblemSolving-Design/04-solid-principles.md",
+      "topics": [
+        {
+          "heading": "S — Single Responsibility",
+          "difficulty": "Medium",
+          "asked": 5,
+          "match": [
+            "single respons|single resposibility|\\bsrp\\b|5000 lines"
+          ]
+        },
+        {
+          "heading": "O — Open/Closed (the most common refactoring exercise)",
+          "difficulty": "Medium",
+          "asked": 12,
+          "match": [
+            "open.?clos|\\bocp\\b|ocd principle|areacalculator|rectangle.*circle"
+          ]
+        },
+        {
+          "heading": "O + D together — the notification / payment / file processor exercises",
+          "difficulty": "Hard",
+          "asked": 8,
+          "match": [
+            "register\\(string type\\)|send sms|processfile|upi|interbanking|payment.*solid"
+          ]
+        },
+        {
+          "heading": "L — Liskov Substitution",
+          "difficulty": "Medium",
+          "asked": 15,
+          "match": [
+            "liskov|liksov|linkov|lsp\\b|liscov"
+          ]
+        },
+        {
+          "heading": "I — Interface Segregation",
+          "difficulty": "Medium",
+          "asked": 4,
+          "match": [
+            "interface seg|\\bisp\\b"
+          ]
+        },
+        {
+          "heading": "D — Dependency Inversion vs Dependency Injection vs IoC (asked many times)",
+          "difficulty": "Medium",
+          "asked": 17,
+          "match": [
+            "dependency inversion|dipedency inversion|dependency inversion principle|inversion vs dependency|di and ioc|inversion of control"
+          ]
+        },
+        {
+          "heading": "KISS, DRY, YAGNI and friends",
+          "difficulty": "Easy",
+          "asked": 11,
+          "match": [
+            "\\bkiss\\b|\\bdry\\b|yagni|coupling|cohesion|separation of concern|seperation of concern|tightly coupled|least privilege"
+          ]
+        },
+        {
+          "heading": "Clean code checklist (asked as \"clean code practices\", \"code review checklist\", \"what tools do you use for coding guidelines\")",
+          "difficulty": "Medium",
+          "asked": 57,
+          "match": [
+            "clean code|code review|code smell|cyclomatic|cognitive complexity|coding guidelines|best (programming )?practices|refactor"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "05-ProblemSolving-Design/05-design-patterns.md",
+      "topics": [
+        {
+          "heading": "1. Singleton",
+          "difficulty": "Medium",
+          "asked": 49,
+          "match": [
+            "single?ton|singletone|singelton|sigleton"
+          ],
+          "exclude": [
+            "(transient|scoped|addsingleton|life ?time|lifecycle)(?!.*pattern)"
+          ]
+        },
+        {
+          "heading": "2. Factory Method / Simple Factory / Abstract Factory",
+          "difficulty": "Medium",
+          "asked": 25,
+          "match": [
+            "factory"
+          ]
+        },
+        {
+          "heading": "3. Builder",
+          "difficulty": "Easy",
+          "asked": 3,
+          "match": [
+            "builder pattern|\\bbuilder\\b"
+          ]
+        },
+        {
+          "heading": "4. Strategy",
+          "difficulty": "Medium",
+          "asked": 7,
+          "match": [
+            "strategy"
+          ]
+        },
+        {
+          "heading": "5. Observer (publish/subscribe in-process)",
+          "difficulty": "Medium",
+          "asked": 4,
+          "match": [
+            "observer|pub.?sub.*(pattern|in-process)"
+          ]
+        },
+        {
+          "heading": "6. Decorator (vs extension methods)",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "decorator"
+          ]
+        },
+        {
+          "heading": "7. Adapter, Facade, Proxy",
+          "difficulty": "Medium",
+          "asked": 6,
+          "match": [
+            "adapter|adaptor|facade|proxy pattern"
+          ]
+        },
+        {
+          "heading": "8. Command and Mediator (MediatR)",
+          "difficulty": "Hard",
+          "asked": 27,
+          "match": [
+            "mediat|command pattern|command vs event|cqrs"
+          ]
+        },
+        {
+          "heading": "9. Repository and Unit of Work",
+          "difficulty": "Medium",
+          "asked": 19,
+          "match": [
+            "repository|respository|unit of work|unity of work|\\buow\\b"
+          ]
+        },
+        {
+          "heading": "10. Options pattern",
+          "difficulty": "Easy",
+          "asked": 1,
+          "match": [
+            "options pattern|ioptions"
+          ]
+        },
+        {
+          "heading": "11. Caching patterns (asked: \"what are the different caching design patterns?\")",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "caching (design )?patterns?|cache.?aside"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "05-ProblemSolving-Design/06-architecture-microservices.md",
+      "topics": [
+        {
+          "heading": "1. \"Explain your project architecture\" (asked in almost every company)",
+          "difficulty": "Medium",
+          "asked": 32,
+          "match": [
+            "(project|application) architecture|architecture of (your|last|recent|previous)|architechture|explain.*architecture|project design and architecture|architecture.*project"
+          ]
+        },
+        {
+          "heading": "2. Layered / N-tier, Clean, Onion, Hexagonal",
+          "difficulty": "Medium",
+          "asked": 13,
+          "match": [
+            "3.?tier|three.?tier|n.?tier|clean architecture|clean code architecture|onion|hexagonal|layered|presentation layer|business layer|which layer"
+          ]
+        },
+        {
+          "heading": "3. Monolith vs Microservices",
+          "difficulty": "Medium",
+          "asked": 11,
+          "match": [
+            "monolith|monolothic|monolithik"
+          ]
+        },
+        {
+          "heading": "4. How microservices communicate",
+          "difficulty": "Hard",
+          "asked": 17,
+          "match": [
+            "micro ?s(er)?v(ice|cs)s?.*communicat|communicat.*micro ?s(er)?v|services communicate|call other api in microservice|third party api from microservices|access token works with two microservice"
+          ]
+        },
+        {
+          "heading": "5. API Gateway, BFF, Service Discovery, Reverse proxy, Sidecar",
+          "difficulty": "Hard",
+          "asked": 21,
+          "match": [
+            "api gateway|gateway in microservices|\\bbff\\b|service discovery|reverse proxy|sidecar|aggregator"
+          ]
+        },
+        {
+          "heading": "6. Resilience: Retry, Circuit Breaker, Timeout, Bulkhead, Fallback",
+          "difficulty": "Hard",
+          "asked": 22,
+          "match": [
+            "resilien|resilance|circuit ?break|circute breaker|polly|retry|transient (and|vs) non|transient errors"
+          ]
+        },
+        {
+          "heading": "7. Data and transactions across services",
+          "difficulty": "Hard",
+          "asked": 48,
+          "match": [
+            "saga|outbox|distributed transaction|idempot|duplicate (msg|message)|event sourcing|eventual consistency|strong consistency|cqrs|event driven"
+          ]
+        },
+        {
+          "heading": "8. Domain-Driven Design (DDD)",
+          "difficulty": "Hard",
+          "asked": 8,
+          "match": [
+            "domain driven|\\bddd\\b|bounded context"
+          ]
+        },
+        {
+          "heading": "9. Migrating a monolith / legacy app to microservices or .NET 8+",
+          "difficulty": "Hard",
+          "asked": 3,
+          "match": [
+            "monolith.*(to|into) micro|transition a monolithic|strangler|migrat.*microservice|legacy.*modern system"
+          ]
+        },
+        {
+          "heading": "10. Non-functional requirements (NFRs)",
+          "difficulty": "Medium",
+          "asked": 17,
+          "match": [
+            "\\bnfr\\b|non.?functional|high(ly)? availab|99\\.\\d+%|stateless|fan.?out"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "05-ProblemSolving-Design/07-system-design-scenarios.md",
+      "topics": [
+        {
+          "heading": "1. URL shortener (TinyURL)",
+          "difficulty": "Hard",
+          "asked": 2,
+          "match": [
+            "url short|tiny ?url"
+          ]
+        },
+        {
+          "heading": "2. Bike rental system",
+          "difficulty": "Hard",
+          "asked": 1,
+          "match": [
+            "bike"
+          ]
+        },
+        {
+          "heading": "3. Upload and process very large files (1 GB, 2 GB, 5 GB, 10 GB)",
+          "difficulty": "Hard",
+          "asked": 7,
+          "match": [
+            "(upload|send|process).*(\\d+ ?gb|large|big) file|(\\d+ ?gb|large|big) file|stream large file"
+          ]
+        },
+        {
+          "heading": "4. Import lead-contacts from a CSV every morning (marketing admin → loan officers)",
+          "difficulty": "Hard",
+          "asked": 7,
+          "match": [
+            "lead.?contacts?|import.*csv|csv file"
+          ]
+        },
+        {
+          "heading": "5. Show millions of records on a grid / page is slow",
+          "difficulty": "Hard",
+          "asked": 2,
+          "match": [
+            "millions of records.*(grid|page|ui|show|display)|show it on a grid|millions of records coming"
+          ]
+        },
+        {
+          "heading": "6. Rate limiting / \"handle only 1500 of 10,000 requests\" / sudden traffic spikes",
+          "difficulty": "Hard",
+          "asked": 5,
+          "match": [
+            "1500 requests|10000 requests|traffic spike|users go up|heavy load"
+          ]
+        },
+        {
+          "heading": "7. Long-running work and progress updates",
+          "difficulty": "Hard",
+          "asked": 9,
+          "match": [
+            "long running|30 mins|long-running|progress"
+          ]
+        },
+        {
+          "heading": "8. Records whose type maps to a file type → write to file, then mark processed",
+          "difficulty": "Hard",
+          "asked": 1,
+          "match": [
+            "type corresponds to a file type|mark the record as processed"
+          ]
+        },
+        {
+          "heading": "9. Extract data from many uploaded documents (e.g. resumes)",
+          "difficulty": "Hard",
+          "asked": 6,
+          "match": [
+            "multiple document|resume|extracting data"
+          ]
+        },
+        {
+          "heading": "10. E-commerce: product, inventory, payment services; caching/session across many servers",
+          "difficulty": "Hard",
+          "asked": 5,
+          "match": [
+            "e-?commerce|flipkart|amazon.*(application|website)|product, inventory|inventory and payment"
+          ]
+        },
+        {
+          "heading": "11. Database design exercises",
+          "difficulty": "Medium",
+          "asked": 3,
+          "match": [
+            "design database|db design|database design for|tables? for author|teacher, student"
+          ]
+        },
+        {
+          "heading": "12. Misc scenario one-liners",
+          "difficulty": "Medium",
+          "asked": 12,
+          "match": [
+            "domain name|legacy.*xml.*json|api is not ready|user.*deleted.*backend|account balance is low|withdraw same account|delete api call"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "06-Cloud-DevOps-AI/01-azure-services.md",
+      "topics": [
+        {
+          "heading": "1. Compute: App Service vs Functions vs AKS vs Container Apps vs VM",
+          "difficulty": "Easy",
+          "asked": 25,
+          "match": [
+            "app service|web app|\\bvm\\b|virtual machine|\\baks\\b.*app service|container apps?|webjob|web job|azure batch"
+          ],
+          "htmlTitle": "Compute: App Service, Functions, AKS..."
+        },
+        {
+          "heading": "2. Azure Functions (asked in many forms)",
+          "difficulty": "Medium",
+          "asked": 60,
+          "match": [
+            "azure functions?|function apps?|funcation|durable|functions? (trigger|binding)|trigger.*function|isolated worker|in-process vs isolated"
+          ],
+          "htmlTitle": "Azure Functions (+ Durable)"
+        },
+        {
+          "heading": "3. Logic Apps vs Functions",
+          "difficulty": "Medium",
+          "asked": 18,
+          "match": [
+            "logic apps?"
+          ],
+          "htmlTitle": "Logic Apps vs Functions"
+        },
+        {
+          "heading": "4. Messaging: Service Bus, Storage Queues, Event Grid, Event Hubs",
+          "difficulty": "Medium",
+          "asked": 47,
+          "match": [
+            "service ?bus|storage queue|event ?grid|event ?hub|peek ?lock|dead ?letter|\\bdlq\\b|topics?\\b.*queue|queue.*topics?"
+          ],
+          "htmlTitle": "Messaging: Service Bus, Queues, Event Grid, Event Hubs"
+        },
+        {
+          "heading": "5. Storage accounts",
+          "difficulty": "Easy",
+          "asked": 23,
+          "match": [
+            "blob|storage accounts?|\\bsas\\b|shared access signature|data ?lake|file storage|hot blob|cold blob"
+          ],
+          "htmlTitle": "Storage accounts, tiers, SAS"
+        },
+        {
+          "heading": "6. Key Vault, Managed Identity, configuration",
+          "difficulty": "Medium",
+          "asked": 23,
+          "match": [
+            "key ?vault|keyvalut|managed identit|subscriptions? in azure|resource group"
+          ],
+          "htmlTitle": "Key Vault, Managed Identity, subscriptions"
+        },
+        {
+          "heading": "7. API Management (APIM)",
+          "difficulty": "Medium",
+          "asked": 18,
+          "match": [
+            "\\bapim\\b|api management"
+          ],
+          "htmlTitle": "API Management (APIM)"
+        },
+        {
+          "heading": "8. Identity: Entra ID (Azure AD)",
+          "difficulty": "Medium",
+          "asked": 7,
+          "match": [
+            "azure ad|entra|active directory"
+          ],
+          "htmlTitle": "Identity: Entra ID"
+        },
+        {
+          "heading": "9. Networking",
+          "difficulty": "Hard",
+          "asked": 13,
+          "match": [
+            "vnet|virtual network|private endpoint|load ?balanc|front door|traffic manager|application gateway|sticky session|session affinity"
+          ],
+          "htmlTitle": "Networking: VNet, private endpoints, load balancing"
+        },
+        {
+          "heading": "10. Monitoring: Application Insights, Azure Monitor, Log Analytics",
+          "difficulty": "Medium",
+          "asked": 28,
+          "match": [
+            "app ?insights?|application insights?|azure monitor|log analytics|monitor(ing)? .*(azure|cloud|apps?|application)"
+          ],
+          "htmlTitle": "Monitoring: App Insights, Azure Monitor"
+        },
+        {
+          "heading": "11. Data services",
+          "difficulty": "Medium",
+          "asked": 10,
+          "match": [
+            "data ?factory|\\badf\\b|linked services|etl"
+          ],
+          "htmlTitle": "Data services: Data Factory"
+        },
+        {
+          "heading": "12. Migrating on-prem .NET apps to Azure (asked by several companies)",
+          "difficulty": "Hard",
+          "asked": 12,
+          "match": [
+            "migrat.*(azure|cloud)|(on.?prem|on-premise).*(azure|cloud)|lift.*shift|disaster recovery"
+          ],
+          "htmlTitle": "Migrating on-prem .NET to Azure"
+        },
+        {
+          "heading": "13. End-to-end design examples",
+          "difficulty": "Hard",
+          "asked": 19,
+          "match": [
+            "azure services? (have you|used|you have)|which azure services|services used in azure|azure.*(design|integration project)|crm api|design the services on azure"
+          ],
+          "htmlTitle": "End-to-end design examples"
+        }
+      ]
+    },
+    {
+      "file": "06-Cloud-DevOps-AI/02-aws-services.md",
+      "topics": [
+        {
+          "heading": "Lambda",
+          "difficulty": "Medium",
+          "asked": 10,
+          "match": [
+            "lambda (function|drawback)|aws lambda|lambda.*(ecs|aws)|where not to use lambda|api gateway.*lambda|lamda functions"
+          ],
+          "htmlTitle": "Lambda"
+        },
+        {
+          "heading": "S3",
+          "difficulty": "Easy",
+          "asked": 7,
+          "match": [
+            "\\bs3\\b|pre.?signed"
+          ],
+          "htmlTitle": "S3"
+        },
+        {
+          "heading": "SQS and SNS",
+          "difficulty": "Medium",
+          "asked": 10,
+          "match": [
+            "\\bsqs\\b|\\bsns\\b"
+          ],
+          "htmlTitle": "SQS and SNS"
+        },
+        {
+          "heading": "IAM, CloudWatch, CDK, Parameter Store",
+          "difficulty": "Medium",
+          "asked": 10,
+          "match": [
+            "\\biam\\b|role and policy|cloud ?watch|\\bcdk\\b|cloud ?formation|parameter store|\\bec2\\b|aws services|aws cocepts|\\befs\\b|\\bmsk\\b"
+          ],
+          "htmlTitle": "IAM, CloudWatch, CDK, Parameter Store"
+        }
+      ]
+    },
+    {
+      "file": "06-Cloud-DevOps-AI/03-docker-kubernetes.md",
+      "topics": [
+        {
+          "heading": "1. Docker basics",
+          "difficulty": "Easy",
+          "asked": 20,
+          "match": [
+            "docker|container"
+          ],
+          "htmlTitle": "Docker basics"
+        },
+        {
+          "heading": "2. Kubernetes (K8s) concepts",
+          "difficulty": "Medium",
+          "asked": 17,
+          "match": [
+            "kubernet|\\bk8s\\b|\\baks\\b|probes?|helm|yaml file for kubernetes"
+          ],
+          "htmlTitle": "Kubernetes concepts"
+        },
+        {
+          "heading": "3. Scaling",
+          "difficulty": "Medium",
+          "asked": 13,
+          "match": [
+            "scal(e|ing)\\b|horizontal|vertical"
+          ],
+          "htmlTitle": "Scaling"
+        }
+      ]
+    },
+    {
+      "file": "06-Cloud-DevOps-AI/04-cicd-git-devops.md",
+      "topics": [
+        {
+          "heading": "1. CI vs CD vs CD",
+          "difficulty": "Easy",
+          "asked": 49,
+          "match": [
+            "ci ?/ ?cd|cicd|\\bci\\b|pipeline|azure devops|devops|jenkins|github actions|octopus|team ?city|yaml|classic pipeline"
+          ],
+          "exclude": [
+            "request pipeline|asp\\.?net pipl?ine|response pipeline|pipeline of your api|etl pipeline|aggregation pipeline|yaml file for kubernetes"
+          ],
+          "htmlTitle": "CI vs CD vs CD + pipelines"
+        },
+        {
+          "heading": "2. Code quality: SonarQube, static analysis, quality gates",
+          "difficulty": "Easy",
+          "asked": 16,
+          "match": [
+            "sonar|static (code )?analysis|quality gate|code quality"
+          ],
+          "htmlTitle": "Code quality: SonarQube"
+        },
+        {
+          "heading": "3. Git and branching strategies",
+          "difficulty": "Easy",
+          "asked": 15,
+          "match": [
+            "\\bgit\\b|branch(ing)?|rebase|cherry.?pick|merge.*(branch|git)|version control"
+          ],
+          "htmlTitle": "Git and branching strategies"
+        },
+        {
+          "heading": "4. Deployment strategies and zero-downtime",
+          "difficulty": "Medium",
+          "asked": 36,
+          "match": [
+            "deploy(ment)? strateg|blue.?green|canary|zero.?downtime|roll ?back|deployment (process|setup)|how.*deploy|prod(uction)? deployment|hot ?fix"
+          ],
+          "htmlTitle": "Deployment strategies, zero downtime"
+        },
+        {
+          "heading": "5. Infrastructure as Code (IaC)",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "\\biac\\b|infrastructure as code|bicep|terraform|arm templates?"
+          ],
+          "htmlTitle": "Infrastructure as Code"
+        },
+        {
+          "heading": "6. Release management and SDLC (asked)",
+          "difficulty": "Easy",
+          "asked": 6,
+          "match": [
+            "release management|sdlc|automated build|shell command|batch scripts"
+          ],
+          "htmlTitle": "Release management and SDLC"
+        }
+      ]
+    },
+    {
+      "file": "06-Cloud-DevOps-AI/05-messaging-brokers.md",
+      "topics": [
+        {
+          "heading": "1. What is message queuing and why use a broker?",
+          "difficulty": "Medium",
+          "asked": 45,
+          "match": [
+            "message queu|queu(e|ing)\\b|message broker|messaging|brocker|point to point|publisher.*(consumer|component)"
+          ],
+          "htmlTitle": "Why a broker? Core concepts"
+        },
+        {
+          "heading": "2. RabbitMQ",
+          "difficulty": "Medium",
+          "asked": 8,
+          "match": [
+            "rabbit ?mq|rabbitmwq|rabit mq"
+          ],
+          "htmlTitle": "RabbitMQ"
+        },
+        {
+          "heading": "3. Apache Kafka",
+          "difficulty": "Hard",
+          "asked": 3,
+          "match": [
+            "kafka"
+          ],
+          "htmlTitle": "Apache Kafka"
+        },
+        {
+          "heading": "4. Comparison",
+          "difficulty": "Medium",
+          "asked": 5,
+          "match": [
+            "kafka.*rabbit|rabbit.*kafka|topic and queue|queue vs topic|topics? vs queue|alternative of service bus"
+          ],
+          "htmlTitle": "Comparison: Service Bus vs RabbitMQ vs Kafka"
+        }
+      ]
+    },
+    {
+      "file": "06-Cloud-DevOps-AI/06-ai-genai-tools.md",
+      "topics": [
+        {
+          "heading": "1. Core concepts",
+          "difficulty": "Easy",
+          "asked": 15,
+          "match": [
+            "\\bai\\b|gen ?ai|generative|agentic|\\bllm|machine learning|natural language|\\bnlp\\b|\\brag\\b"
+          ],
+          "htmlTitle": "Core concepts (AI, LLM, RAG, Agents)"
+        },
+        {
+          "heading": "2. Building AI features in a .NET application",
+          "difficulty": "Medium",
+          "asked": 8,
+          "match": [
+            "ai implementation|ai.*(in|into) (project|application|the system)|bot framework|luis"
+          ],
+          "htmlTitle": "Building AI features in .NET"
+        },
+        {
+          "heading": "3. AI coding tools — how to talk about your usage",
+          "difficulty": "Easy",
+          "asked": 14,
+          "match": [
+            "copilot|claude|ai tools?|prompts?\\b"
+          ],
+          "htmlTitle": "AI coding tools + prompting"
+        }
+      ]
+    },
+    {
+      "file": "07-Behavioral-Scenarios/01-introduction-and-project.md",
+      "topics": [
+        {
+          "heading": "1. \"Tell me about yourself\" (60–90 seconds)",
+          "difficulty": "Easy",
+          "asked": 13,
+          "match": [
+            "introduc|yourself|self introduction|about yourself"
+          ]
+        },
+        {
+          "heading": "2. \"Explain your last project\" — template",
+          "difficulty": "Medium",
+          "asked": 66,
+          "match": [
+            "(explain|describe|tell|brief|about|discuss|walk).{0,30}(last|previous|current|recent|your) projects?|project (experience|description|flow|related|interview)|last project|recent project|roles? (and|&) respons|roles & resposibility|responsibilit|(previous|prev) projects? ?(-|details|description|desciption|introduction|related|explain)"
+          ]
+        },
+        {
+          "heading": "3. STAR method for \"challenge\" questions",
+          "difficulty": "Medium",
+          "asked": 23,
+          "match": [
+            "challeng|toughest|biggest problem|tough situation"
+          ]
+        },
+        {
+          "heading": "4. Strengths, weaknesses, rating yourself",
+          "difficulty": "Easy",
+          "asked": 4,
+          "match": [
+            "strength|weakness|rate yourself"
+          ]
+        },
+        {
+          "heading": "5. Other common HR/managerial questions",
+          "difficulty": "Easy",
+          "asked": 9,
+          "match": [
+            "first week|onboarding|large existing application|2 sentence requirement|non.?technical stakeholders|high level design|reason of leaving|technical writing"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "07-Behavioral-Scenarios/02-production-support.md",
+      "topics": [
+        {
+          "heading": "1. \"How do you handle a production issue?\" — the answer framework",
+          "difficulty": "Medium",
+          "asked": 34,
+          "match": [
+            "prod(uction)? (issue|support|bug)|p1|p2|hot ?fix|root cause"
+          ]
+        },
+        {
+          "heading": "2. Scenarios from the sheets",
+          "difficulty": "Hard",
+          "asked": 13,
+          "match": [
+            "spoc|scenario [123]|deployment (done|planned|day)|sunday morning|data missing|api is down|another team"
+          ]
+        },
+        {
+          "heading": "3. Observability and SLAs (asked: \"how do you manage observability/production issues/SLA in your project?\")",
+          "difficulty": "Medium",
+          "asked": 7,
+          "match": [
+            "observability|\\bsla\\b|\\bsre\\b|retention rate"
+          ]
+        },
+        {
+          "heading": "4. Testing priority when QA has no bandwidth (asked)",
+          "difficulty": "Medium",
+          "asked": 1,
+          "match": [
+            "priority of testing|qa doesn'?t have bandwidth"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "07-Behavioral-Scenarios/03-agile-scrum.md",
+      "topics": [
+        {
+          "heading": "1. Agile",
+          "difficulty": "Easy",
+          "asked": 19,
+          "match": [
+            "\\bagile\\b|waterfall"
+          ]
+        },
+        {
+          "heading": "2. Scrum",
+          "difficulty": "Easy",
+          "asked": 23,
+          "match": [
+            "scrum|sprint|ceremon|backlog|product owner|scrum master"
+          ]
+        },
+        {
+          "heading": "3. Definition of Done vs Definition of Ready vs Acceptance Criteria",
+          "difficulty": "Medium",
+          "asked": 5,
+          "match": [
+            "defination of done|definition of (done|ready)|definition of done|acceptance crit"
+          ]
+        },
+        {
+          "heading": "4. Estimation, story points, velocity",
+          "difficulty": "Medium",
+          "asked": 12,
+          "match": [
+            "story points?|estimat|velocity|spike|spill ?over"
+          ]
+        },
+        {
+          "heading": "5. Kanban vs Scrum",
+          "difficulty": "Easy",
+          "asked": 2,
+          "match": [
+            "kanban"
+          ]
+        },
+        {
+          "heading": "6. Sprint scenarios",
+          "difficulty": "Medium",
+          "asked": 5,
+          "match": [
+            "new user story in the sprint|mid(dle)? of the sprint|tight sprint|another product owner|prioriti"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "07-Behavioral-Scenarios/04-leadership-team.md",
+      "topics": [
+        {
+          "heading": "1. People situations",
+          "difficulty": "Hard",
+          "asked": 17,
+          "match": [
+            "not performing|conflict|disagree|team member|juniors?|mentor|train your junior"
+          ]
+        },
+        {
+          "heading": "2. Delivery, quality and process",
+          "difficulty": "Hard",
+          "asked": 24,
+          "match": [
+            "code review|good quality code|delivered on time|team performance|code coverage.*merg|merging code without"
+          ]
+        },
+        {
+          "heading": "3. Stakeholders and communication",
+          "difficulty": "Medium",
+          "asked": 2,
+          "match": [
+            "stakeholder|communicat.*(client|business)"
+          ]
+        },
+        {
+          "heading": "4. Tech-lead technical responsibilities to mention",
+          "difficulty": "Hard",
+          "asked": 21,
+          "match": [
+            "lead (role|position|profile)|team lead|tech lead|development team lead"
+          ]
+        }
+      ]
+    }
+  ]
+}

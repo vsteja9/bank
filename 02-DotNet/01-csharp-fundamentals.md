@@ -6,6 +6,8 @@ Snippets are complete programs (paste into an online compiler). Blocks marked `/
 
 ## 1. Value types vs reference types (asked everywhere)
 
+**Difficulty:** Easy · **Asked:** 25 times in the question bank
+
 | | Value type | Reference type |
 |---|---|---|
 | Examples | `int`, `double`, `decimal`, `bool`, `char`, `DateTime`, `enum`, **`struct`**, tuples (`ValueTuple`) | `class`, `string`, arrays, `delegate`, `interface`, `object`, `record` (class) |
@@ -50,6 +52,8 @@ without copying; the GC manages their lifetime.
 
 ## 2. Boxing and unboxing
 
+**Difficulty:** Easy · **Asked:** 13 times in the question bank
+
 **Boxing** = wrapping a value type into an `object` on the heap. **Unboxing** = extracting it back (explicit cast, type must match exactly).
 
 ```csharp
@@ -73,6 +77,8 @@ Cost: heap allocations + GC pressure + type checks. Avoid with generics (`List<T
 ---
 
 ## 3. String, immutability, StringBuilder
+
+**Difficulty:** Easy · **Asked:** 10 times in the question bank
 
 - `string` is a **reference type** that behaves like a value: **immutable**, and `==` compares **content** (operator overloaded).
 - **Why immutable?** Thread safety (can be shared freely), safe as dictionary keys (hash never changes), security (a validated path/URL
@@ -104,6 +110,8 @@ Console.WriteLine(ReferenceEquals(a, c));              // False (different objec
 
 ## 4. `const` vs `readonly` vs `static readonly`
 
+**Difficulty:** Easy · **Asked:** 6 times in the question bank
+
 | | `const` | `readonly` | `static readonly` |
 |---|---|---|---|
 | Set | At compile time, in the declaration | In declaration or **constructor** | In declaration or **static constructor** |
@@ -127,6 +135,8 @@ class Order
 ---
 
 ## 5. `ref`, `out`, `in`, `params`, optional/named parameters, returning multiple values
+
+**Difficulty:** Easy · **Asked:** 13 times in the question bank
 
 | Keyword | Must be initialised before call? | Must be assigned inside? | Purpose |
 |---|---|---|---|
@@ -159,6 +169,8 @@ static string Greet(string name, string greeting = "Hello") => $"{greeting} {nam
 
 ## 6. `var` vs `dynamic` vs `object`
 
+**Difficulty:** Easy · **Asked:** 2 times in the question bank
+
 | | `var` | `dynamic` | `object` |
 |---|---|---|---|
 | Type decided | **Compile time** (inferred, statically typed) | **Runtime** (DLR resolves members) | Compile time = `object` |
@@ -178,6 +190,8 @@ catch (Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { Console.WriteLin
 ---
 
 ## 7. Nullable types, `??`, `?.`, `??=`
+
+**Difficulty:** Easy · **Asked:** 3 times in the question bank
 
 - `int?` = `Nullable<int>` (a struct with `HasValue`/`Value`) for value types that can be "no value" (DB NULL).
 - Nullable **reference** types (`string?`, C# 8, `<Nullable>enable</Nullable>`) are compile-time annotations/warnings only.
@@ -200,6 +214,8 @@ struct is never null; prints `01/01/0001 00:00:00`.
 ---
 
 ## 8. struct vs class vs record
+
+**Difficulty:** Medium · **Asked:** 27 times in the question bank
 
 | | `class` | `struct` | `record` (class) / `record struct` |
 |---|---|---|---|
@@ -232,6 +248,8 @@ GC doesn't track a struct on the stack — it disappears when the frame ends; a 
 ---
 
 ## 9. Equality: `==`, `Equals`, `GetHashCode`, `ReferenceEquals`
+
+**Difficulty:** Medium · **Asked:** 8 times in the question bank
 
 - `==` on classes: reference equality unless overloaded (string, records overload it). On value types: must be defined (primitives have it).
 - `Equals(object)`: virtual; `ValueType.Equals` compares fields; override it for value semantics.
@@ -269,6 +287,8 @@ class RawKey { public int Id { get; set; } }
 
 ## 10. Shallow copy vs deep copy
 
+**Difficulty:** Medium · **Asked:** 4 times in the question bank
+
 - **Shallow**: copies the top-level object; reference-type fields still point to the **same** child objects (`MemberwiseClone`, `with` on records).
 - **Deep**: recursively copies child objects too (manual copy constructor, serialise/deserialise).
 
@@ -293,6 +313,8 @@ class Employee
 ---
 
 ## 11. Static members, static classes, static constructors
+
+**Difficulty:** Easy · **Asked:** 22 times in the question bank
 
 - **Static class**: cannot be instantiated or inherited (it is `abstract sealed` in IL), only static members — helpers, extension methods.
   Cannot have instance constructors; **can** have a static constructor.
@@ -320,6 +342,8 @@ class Demo
 ---
 
 ## 12. Constructors: types, chaining, private constructor, order with inheritance
+
+**Difficulty:** Medium · **Asked:** 14 times in the question bank
 
 Types: default/parameterless, parameterised, copy constructor (manual), static, private, primary constructors (C# 12).
 **Constructor chaining** = calling another constructor with `: this(...)` (same class) or `: base(...)` (parent).
@@ -361,6 +385,8 @@ can't call it). *"Can we create an object of a class with a private constructor?
 
 ## 13. Access modifiers
 
+**Difficulty:** Easy · **Asked:** 15 times in the question bank
+
 | Modifier | Accessible from |
 |---|---|
 | `public` | Anywhere |
@@ -379,6 +405,8 @@ or `readonly`/immutable objects, but access modifiers are the language mechanism
 
 ## 14. `sealed`, `partial`, `abstract`, `virtual`, `override`, `new`
 
+**Difficulty:** Easy · **Asked:** 12 times in the question bank
+
 - **`sealed` class**: cannot be inherited (security, performance — calls can be devirtualised, design intent). `string` is sealed.
   `sealed override` stops further overriding of one method. *"Can a method be sealed?"* Only an `override` method.
 - **`partial`**: one class split across files (generated code + your code, e.g. WinForms designer, EF scaffolding, source generators).
@@ -388,6 +416,8 @@ or `readonly`/immutable objects, but access modifiers are the language mechanism
 ---
 
 ## 15. Enums, attributes, reflection
+
+**Difficulty:** Medium · **Asked:** 19 times in the question bank
 
 ```csharp
 var status = OrderStatus.Shipped;
@@ -420,6 +450,8 @@ class OrderService { [Obsolete("Use PlaceAsync")] public string Place() => "plac
 ---
 
 ## 16. Exceptions — `try/catch/finally`, `throw` vs `throw ex`
+
+**Difficulty:** Easy · **Asked:** 14 times in the question bank
 
 ```csharp
 try { Level1(); }
@@ -463,6 +495,8 @@ static int Finally()
 
 ## 17. Extension methods
 
+**Difficulty:** Easy · **Asked:** 33 times in the question bank
+
 A static method in a **static class** with `this` on the first parameter; called like an instance method; resolved at **compile time**;
 cannot access private members; an instance method with the same signature always wins. Used for LINQ, DI registration (`services.AddMyStuff()`),
 fluent APIs, adding helpers to types you don't own (`string`, `sealed` classes).
@@ -484,6 +518,8 @@ static class StringExtensions
 ---
 
 ## 18. `yield return`, iterators, `IEnumerable` vs `IEnumerator`
+
+**Difficulty:** Medium · **Asked:** 11 times in the question bank
 
 - `IEnumerable<T>` = "something you can iterate" (has `GetEnumerator()`). `IEnumerator<T>` = the cursor (`MoveNext()`, `Current`, `Reset()`).
 - `yield return` makes the compiler generate an iterator state machine → **lazy** evaluation: code runs only as items are requested.
@@ -517,6 +553,8 @@ static IEnumerable<int> Numbers()
 ---
 
 ## 19. Generics
+
+**Difficulty:** Medium · **Asked:** 43 times in the question bank
 
 - Type-safe, reusable code with a type parameter; **no boxing** for value types → performance; one implementation for many types.
 - **Constraints** (`where`): `where T : class`, `struct`, `new()`, `notnull`, `unmanaged`, a base class, an interface, `T : U`.
@@ -558,6 +596,8 @@ printString("works");                             // works
 ---
 
 ## 20. Delegates, events, Func / Action / Predicate, lambdas, anonymous methods
+
+**Difficulty:** Medium · **Asked:** 55 times in the question bank
 
 - **Delegate** = a type-safe function pointer (a type describing a method signature). Used for callbacks, LINQ, events, strategy.
 - **Multicast delegate**: `+=` combines several methods; invoking calls them in order (returns the last return value).
@@ -611,6 +651,8 @@ class Button
 
 ## 21. Lazy<T>, `using` / `IDisposable`, `Span<T>` (short)
 
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
+
 - `Lazy<T>`: creates the value on first access, thread-safe by default — singletons, expensive objects.
 - `using` / `IDisposable`: see [04-memory-gc-clr.md](04-memory-gc-clr.md).
 - `Span<T>`/`Memory<T>`: views over contiguous memory without allocating (slicing strings/arrays) — high-performance parsing.
@@ -618,6 +660,8 @@ class Button
 ---
 
 ## 22. Latest C# features worth naming (asked "features of the latest C# version")
+
+**Difficulty:** Easy · **Asked:** 6 times in the question bank
 
 | Version (.NET) | Highlights |
 |---|---|

@@ -6,6 +6,8 @@
 
 ## 1. What is an index and how does it make search faster?
 
+**Difficulty:** Easy · **Asked:** 26 times in the question bank
+
 An index is a separate, **sorted B+ tree** structure on one or more columns that lets SQL Server **seek** directly to matching rows instead
 of **scanning** every row — like a book's index vs reading every page. Search goes root page → intermediate pages → leaf page in
 O(log n) page reads (a table with millions of rows is typically 3–4 levels deep).
@@ -19,6 +21,8 @@ O(log n) page reads (a table with millions of rows is typically 3–4 levels dee
 ---
 
 ## 2. Clustered vs non-clustered index (asked by almost everyone)
+
+**Difficulty:** Medium · **Asked:** 20 times in the question bank
 
 | | Clustered | Non-clustered |
 |---|---|---|
@@ -49,6 +53,8 @@ pick the child pointer, repeat through intermediate levels, arrive at the leaf *
 
 ## 3. Other index types
 
+**Difficulty:** Medium · **Asked:** 8 times in the question bank
+
 | Type | Notes |
 |---|---|
 | **Composite (multi-column)** | Key on several columns; **column order matters** — usable for seeks on a **left prefix**: index `(UserId, CreatedDate)` helps `WHERE UserId = @u` and `WHERE UserId = @u AND CreatedDate > @d`, but **not** `WHERE CreatedDate > @d` alone. Put equality columns first, then range columns. "How composite key works in a single-column filter" → only if that column is the leading one. |
@@ -63,6 +69,8 @@ pick the child pointer, repeat through intermediate levels, arrive at the leaf *
 ---
 
 ## 4. When NOT to use indexes
+
+**Difficulty:** Medium · **Asked:** 8 times in the question bank
 
 Small tables (a scan is cheap), columns with **low selectivity** (Gender, IsActive — unless filtered), tables with very heavy writes and few
 reads (logging/staging), columns rarely used in WHERE/JOIN/ORDER BY, very wide columns. *"Criteria to choose indexes?"* — columns in
@@ -93,6 +101,8 @@ DROP TABLE #Orders;
 
 ## 5. Index Seek vs Index Scan, and other execution-plan operators
 
+**Difficulty:** Hard · **Asked:** 15 times in the question bank
+
 - **Seek**: navigates the B-tree to the matching range — efficient for selective predicates.
 - **Scan**: reads the whole index/table — fine for small tables or when most rows are needed; bad for selective queries.
 - **Key Lookup (Bookmark lookup)**: after a non-clustered seek, fetch missing columns from the clustered index — expensive in a loop → make the index covering.
@@ -114,6 +124,8 @@ user-defined function calls, `CONVERT_IMPLICIT` in predicates.
 ---
 
 ## 6. How to optimise a slow query — step by step (the most common "scenario" question)
+
+**Difficulty:** Hard · **Asked:** 65 times in the question bank
 
 1. **Find it**: Query Store (top resource consumers, regressed queries), `sys.dm_exec_query_stats` + `sys.dm_exec_sql_text` (top CPU/duration),
    Extended Events / SQL Profiler, App Insights dependency calls, Azure SQL Query Performance Insight. *"How do you know poor-performing queries?"* → these.
@@ -146,6 +158,8 @@ just to get one column, consider breaking it into temp tables.
 
 ## 7. Optimising stored procedures (asked very often)
 
+**Difficulty:** Hard · **Asked:** 24 times in the question bank
+
 - Same query techniques as above for each statement inside.
 - **Find the slow statement in a 500-line SP**: actual execution plan (each statement's cost), `SET STATISTICS IO/TIME ON`, Query Store per
   statement, `sys.dm_exec_query_stats` filtered by `plan_handle` of the procedure, Extended Events `sp_statement_completed` with duration,
@@ -165,6 +179,8 @@ just to get one column, consider breaking it into temp tables.
 ---
 
 ## 8. Database-side performance overview ("how do you manage performance issues at DB end?", "factors for a high-performance DB")
+
+**Difficulty:** Hard · **Asked:** 6 times in the question bank
 
 Good schema (normalised for OLTP, right data types, narrow keys), indexing strategy, query design, statistics/maintenance, appropriate
 isolation (RCSI), connection pooling, caching in the app, partitioning, read replicas / scale-out, archiving, monitoring (Query Store,

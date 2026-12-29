@@ -6,6 +6,8 @@ Several companies still asked classic ASP.NET MVC / Web Forms questions, and man
 
 ## 1. ASP.NET MVC essentials
 
+**Difficulty:** Medium · **Asked:** 52 times in the question bank
+
 **MVC pattern:** **Model** (data + business rules), **View** (UI rendering), **Controller** (handles the request, works with the model,
 chooses the view). Separation of concerns, testable controllers, full control over HTML, SEO-friendly URLs.
 **Why MVC was faster/better than Web Forms (asked):** no ViewState (smaller pages), no server-control/page lifecycle overhead, clean HTML,
@@ -43,6 +45,8 @@ DI registration → tests → routing/menu → feature flag if needed.
 
 ## 2. ASP.NET Web Forms (legacy questions)
 
+**Difficulty:** Medium · **Asked:** 19 times in the question bank
+
 - **Page life cycle:** PreInit → Init → InitComplete → LoadViewState → LoadPostData → PreLoad → **Load** → control events (Click) → LoadComplete →
   PreRender → SaveStateComplete → Render → **Unload**. (Mnemonic: *SILVER* — Start, Init, Load, Validate, Event, Render.)
   *"When is Page_Unload called?"* After the page is rendered and sent — for cleanup; the response can't be modified there.
@@ -61,6 +65,8 @@ DI registration → tests → routing/menu → feature flag if needed.
 ---
 
 ## 3. Migrating .NET Framework → .NET 8/10 (asked as "step by step", "challenges", "tools", "prerequisites")
+
+**Difficulty:** Hard · **Asked:** 20 times in the question bank
 
 **Assessment first**
 1. Inventory projects, dependencies and NuGet packages; check which have .NET (Core) versions.
@@ -101,6 +107,8 @@ setting) — make such values configurable; if it's hard-coded, yes — a code c
 ---
 
 ## 4. .NET versions — what changed (asked: ".NET 6 vs 8", ".NET 6 vs 7", "major changes in .NET 6", "latest features")
+
+**Difficulty:** Easy · **Asked:** 15 times in the question bank
 
 | Version | Type | Notable features |
 |---|---|---|

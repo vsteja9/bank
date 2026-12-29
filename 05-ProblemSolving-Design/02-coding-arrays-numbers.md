@@ -9,6 +9,8 @@ sorting O(n log n); two nested loops O(n²); binary search O(log n).
 
 ## 1. Binary array — minimum swaps (two different questions!)
 
+**Difficulty:** Medium · **Asked:** 5 times in the question bank
+
 **Version A** *(HackerRank-style)*: "Given an array of 0s and 1s, sort so zeros are at one end and ones at the other.
 **Which end does not matter.** Minimum number of swaps. `[0,1,0,1,0]` → 1 (swap index 1 and 4)." Any two elements may be swapped.
 
@@ -48,6 +50,8 @@ Both O(n) time, O(1) space.
 ---
 
 ## 2. Segregate 0s and 1s / sort 0, 1, 2
+
+**Difficulty:** Medium · **Asked:** 4 times in the question bank
 
 *Asked as: "Arrange all zeros on left and all ones on right", "array contains only 0,1,2 ([2,0,1,1,0,0,2,2]) — how would you
 sort it? What is the complexity?"*
@@ -90,6 +94,8 @@ static void DutchFlag(int[] a)                // Dijkstra's Dutch National Flag:
 
 ## 3. Second largest / second smallest without sorting
 
+**Difficulty:** Easy · **Asked:** 7 times in the question bank
+
 *Asked as: "second highest number without Sort or OrderBy", "second smallest element in an unsorted array, you can't sort it",
 "array of 10 random numbers, find max and second max and explain the logic".*
 
@@ -130,6 +136,8 @@ Single pass, **O(n)**, O(1) space. Using `int.MinValue` as the start value inste
 
 ## 4. Missing number in a sequence
 
+**Difficulty:** Easy · **Asked:** 2 times in the question bank
+
 *Asked as: "find the missing number in the array of continuous elements [1,2,4,5,6]".*
 
 ```csharp
@@ -149,6 +157,8 @@ Multiple missing numbers → put values in a `HashSet` and scan the range.
 ---
 
 ## 5. Remove duplicates from an int array
+
+**Difficulty:** Easy · **Asked:** 7 times in the question bank
 
 *Asked as: "C# program to remove duplicate elements in an int array", "create a new array with unique values".*
 
@@ -171,6 +181,8 @@ LINQ: `a.Distinct().ToArray()`.
 
 ## 6. Rotate an array right by k
 
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
+
 *Asked as: nums = [1,2,3,4,5,6,7], n = 3 → [5,6,7,1,2,3,4].*
 
 ```csharp
@@ -191,6 +203,8 @@ static void RotateRight(int[] a, int k)
 ---
 
 ## 7. Two Sum
+
+**Difficulty:** Easy · **Asked:** 1 time in the question bank
 
 *Asked as: "Given an array of integers and a target sum, return the indices of two numbers that add up to the target".*
 
@@ -213,6 +227,8 @@ Brute force O(n²) with two loops → dictionary gives **O(n) time, O(n) space**
 ---
 
 ## 8. Common elements in 3 lists / custom Intersect
+
+**Difficulty:** Easy · **Asked:** 4 times in the question bank
 
 *Asked as: "You have 3 lists, find common elements", "implement Intersect(IEnumerable<string> first, IEnumerable<string> second)",
 "find common numbers from two lists using LINQ".*
@@ -243,6 +259,8 @@ O(a + b + c) vs O(a·b·c) with nested loops.
 ---
 
 ## 9. Count sub-arrays with a given sum
+
+**Difficulty:** Hard · **Asked:** 1 time in the question bank
 
 *Asked as: "Give the count of sub-arrays for a given sum. array = [1,2,5,3,4,6,7], sum = 3 → output 1 ([1,2]).
 Single element array not to be considered."*
@@ -290,6 +308,8 @@ If all numbers are positive, a **sliding window** (two pointers) also works in O
 
 ## 10. Duplicates sorted descending, LINQ only
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 *Asked as: "Write FindDuplicates: numbers that appear more than once, sorted descending, using LINQ, no explicit loops.
 [1,2,2,3,3,3,4,5,5] → [5,3,2]".*
 
@@ -308,6 +328,8 @@ Also asked: "how many numbers are repeated and how many times" → `.ToDictionar
 ---
 
 ## 11. Kids with candies (LeetCode 1431)
+
+**Difficulty:** Easy · **Asked:** 12 times in the question bank
 
 *Asked as: candies = [2,3,5,1,3], extraCandies = 3 → [true,true,true,false,true]. "Make it production-level code."*
 
@@ -330,6 +352,8 @@ static bool[] KidsWithCandies(int[] candies, int extraCandies)
 ---
 
 ## 12. Ship dock planner
+
+**Difficulty:** Hard · **Asked:** 28 times in the question bank
 
 *Asked as: "Each dock contains sections 1..n. Dock is an array of 0 (free) / 1 (occupied). Each ship takes 2 sections and requires
 free space before and after it. Return the maximum number of planned ships that can be placed.
@@ -365,6 +389,8 @@ Greedy "place as far left as possible" is optimal for equal-length items — O(n
 
 ## 13. Fibonacci (iterative, recursive, memoised)
 
+**Difficulty:** Easy · **Asked:** 7 times in the question bank
+
 *Asked as: "program of fibonacci series", "Fibonacci using recursion", "Fibonacci series logic that we use for story points".*
 
 ```csharp
@@ -393,6 +419,8 @@ Story points use a Fibonacci-like scale (1, 2, 3, 5, 8, 13) because the growing 
 
 ## 14. Climbing stairs
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 *Asked as: "It takes n steps to reach the top. Each time you can climb 1 or 2 steps. In how many distinct ways?"*
 
 ```csharp
@@ -411,6 +439,8 @@ Dynamic programming, O(n) time, O(1) space. It is Fibonacci shifted by one.
 ---
 
 ## 15. Prime numbers
+
+**Difficulty:** Easy · **Asked:** 1 time in the question bank
 
 ```csharp
 Console.WriteLine(IsPrime(97));                         // True
@@ -443,6 +473,8 @@ Why stop at √n: if n = a × b and both a, b > √n then a × b > n — so one 
 ---
 
 ## 16. Sum of digits, digital root, century, swap
+
+**Difficulty:** Easy · **Asked:** 7 times in the question bank
 
 *Asked as: "123 → 6", "Input 358 Output 3+5+8=16", "sum of digits until single digit (expected to use recursion)",
 "given a year provide the century", "swap two numbers".*
@@ -480,6 +512,8 @@ static int Century(int year) => (year + 99) / 100;       // 1-100 -> 1st century
 ---
 
 ## 17. Linked list: reverse (iterative + recursive), detect loop, merge sorted
+
+**Difficulty:** Medium · **Asked:** 7 times in the question bank
 
 *Asked as: "Reverse link code recursive function", "Linked List: Detect loop", "Merge 2 sorted lists", "singly-linked list".*
 
@@ -559,6 +593,8 @@ O(n) search, no index. Hashtable = array of buckets indexed by hash code, O(1) a
 
 ## 18. Binary tree: left view / traversals
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 *Asked as: "what is a binary tree?", "traverse all left nodes in a binary tree".*
 
 A **binary tree** is a tree where each node has at most two children. A **binary search tree (BST)** additionally keeps
@@ -609,6 +645,8 @@ Pre-order = root, left, right (copy a tree). Post-order = left, right, root (del
 ---
 
 ## 19. Data-structure theory questions
+
+**Difficulty:** Medium · **Asked:** 18 times in the question bank
 
 | Question | Answer |
 |---|---|

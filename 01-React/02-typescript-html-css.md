@@ -4,6 +4,8 @@
 
 ## 1. TypeScript
 
+**Difficulty:** Easy · **Asked:** 10 times in the question bank
+
 **TypeScript vs JavaScript:** TS is a **superset** of JS that adds a **static type system**, compiled (transpiled) to plain JS. Types are
 erased at runtime.
 - **Pros:** compile-time error detection, IntelliSense/refactoring, self-documenting contracts (props, API DTOs), safer large codebases/teams.
@@ -46,6 +48,8 @@ type ButtonProps = { label: string; onClick: () => void; disabled?: boolean };
 
 ## 2. HTML
 
+**Difficulty:** Easy · **Asked:** 7 times in the question bank
+
 - **Semantic tags**: `<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<aside>`, `<footer>`, `<figure>`, `<time>` — meaning for SEO and screen readers instead of `<div>` soup.
 - **`<!DOCTYPE html>`** tells the browser to use **standards mode** (HTML5). **`<meta>`** provides metadata: `charset="utf-8"`, `viewport`
   (`width=device-width, initial-scale=1` for responsive design), description (SEO), Open Graph tags.
@@ -58,6 +62,8 @@ type ButtonProps = { label: string; onClick: () => void; disabled?: boolean };
 ---
 
 ## 3. CSS
+
+**Difficulty:** Easy · **Asked:** 18 times in the question bank
 
 **Box model**: every element = **content + padding + border + margin**. `box-sizing: border-box` makes `width` include padding and border (most projects set it globally).
 

@@ -4,6 +4,8 @@
 
 ## 1. "Explain your project architecture" (asked in almost every company)
 
+**Difficulty:** Medium · **Asked:** 32 times in the question bank
+
 Prepare a 2-minute answer with a whiteboard-style diagram. Template:
 
 1. **Business context** in one sentence (who uses it, what problem, scale: users/requests/data size).
@@ -22,6 +24,8 @@ first?" (Program.cs → host builds DI container → middleware pipeline → con
 ---
 
 ## 2. Layered / N-tier, Clean, Onion, Hexagonal
+
+**Difficulty:** Medium · **Asked:** 13 times in the question bank
 
 **3-tier architecture:** Presentation (UI) → Business logic (API/services) → Data (DB). *"Why do we need a business layer — why not
 connect the UI to the DB?"* Security (never expose DB credentials to a browser), validation and rules in one place, reuse across clients
@@ -46,6 +50,8 @@ connect the UI to the DB?"* Security (never expose DB credentials to a browser),
 ---
 
 ## 3. Monolith vs Microservices
+
+**Difficulty:** Medium · **Asked:** 11 times in the question bank
 
 | | Monolith | Microservices |
 |---|---|---|
@@ -76,6 +82,8 @@ controllers give conventions, filters, model-binding features familiar to large 
 
 ## 4. How microservices communicate
 
+**Difficulty:** Hard · **Asked:** 17 times in the question bank
+
 | Style | Tech | Use when |
 |---|---|---|
 | **Synchronous request/response** | REST (HttpClient via `IHttpClientFactory`), gRPC | Caller needs the answer now (query a price) |
@@ -102,6 +110,8 @@ an anti-corruption layer (adapter) so their model doesn't leak into yours.
 
 ## 5. API Gateway, BFF, Service Discovery, Reverse proxy, Sidecar
 
+**Difficulty:** Hard · **Asked:** 21 times in the question bank
+
 - **API Gateway** (Azure APIM, Ocelot, YARP, Kong, AWS API Gateway): single entry point → routing, authentication, rate limiting,
   caching, request aggregation, SSL termination, versioning. *"Expose only one service out of 10"* → only route that one through the
   gateway; keep others on a private network (VNet/internal cluster IPs).
@@ -116,6 +126,8 @@ an anti-corruption layer (adapter) so their model doesn't leak into yours.
 ---
 
 ## 6. Resilience: Retry, Circuit Breaker, Timeout, Bulkhead, Fallback
+
+**Difficulty:** Hard · **Asked:** 22 times in the question bank
 
 *Asked as: "if a service is failing how do you implement circuit breaking and retry?", "what is resilience?", "Polly library",
 "transient vs non-transient errors", "which design pattern to track a microservice not working".*
@@ -194,6 +206,8 @@ the trace ID, the error response includes the trace ID, health checks + dashboar
 
 ## 7. Data and transactions across services
 
+**Difficulty:** Hard · **Asked:** 48 times in the question bank
+
 ### Saga pattern
 A business transaction spanning services is split into **local transactions**; each publishes an event/message to trigger the next.
 If a step fails, **compensating transactions** undo previous steps (refund payment, release stock).
@@ -243,6 +257,8 @@ use read replicas/caches; write services own the transactional DB and publish ev
 
 ## 8. Domain-Driven Design (DDD)
 
+**Difficulty:** Hard · **Asked:** 8 times in the question bank
+
 - **Ubiquitous language**: code uses the same terms as the business experts.
 - **Bounded context**: a boundary in which a model is consistent ("Customer" in Billing ≠ "Customer" in Support) — a natural microservice boundary.
 - **Entity** (identity, e.g. Order #42), **Value object** (no identity, immutable, compared by value — Money, Address; C# `record`).
@@ -253,6 +269,8 @@ use read replicas/caches; write services own the transactional DB and publish ev
 ---
 
 ## 9. Migrating a monolith / legacy app to microservices or .NET 8+
+
+**Difficulty:** Hard · **Asked:** 3 times in the question bank
 
 *Asked as: "method to transition a monolith into microservices", "legacy and modern systems — bridge the gap", "few APIs migrated, few not — how to
 manage automatically?", "prerequisites before migrating to .NET Core".*
@@ -267,6 +285,8 @@ manage automatically?", "prerequisites before migrating to .NET Core".*
 ---
 
 ## 10. Non-functional requirements (NFRs)
+
+**Difficulty:** Medium · **Asked:** 17 times in the question bank
 
 *Asked as: "What is NFR?", "what are the non-functional requirements?"* — **how well** the system works, not *what* it does:
 performance (p95 < 200 ms), scalability, availability (99.9%), reliability, security, maintainability, observability, usability,

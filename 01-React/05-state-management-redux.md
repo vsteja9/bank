@@ -4,6 +4,8 @@
 
 ## 1. Why a state library when we have useState? (asked)
 
+**Difficulty:** Medium · **Asked:** 5 times in the question bank
+
 `useState` is **local** to one component. When many distant components need the **same, frequently changing** data (cart, logged-in user,
 notifications, filters), passing it down causes prop drilling and lifting it to the root makes huge parts re-render. A store gives:
 a **single source of truth**, predictable updates (actions → reducers), selective subscriptions (components re-render only for the slice they
@@ -16,6 +18,8 @@ select), devtools/time-travel debugging, middleware (logging, async), easier tes
 ---
 
 ## 2. How Redux works
+
+**Difficulty:** Medium · **Asked:** 12 times in the question bank
 
 ```
 UI event ──dispatch(action)──► store ──► reducer(state, action) => newState ──► subscribers (useSelector) re-render
@@ -89,6 +93,8 @@ lets components subscribe to slices. Use Context for rarely changing values (the
 
 ## 3. Zustand (minimal alternative)
 
+**Difficulty:** Medium · **Asked:** 0 times in the question bank
+
 ```jsx
 // no-run  (npm i zustand)
 import { create } from "zustand";
@@ -104,6 +110,8 @@ function CartBadge() { const count = useCart(s => s.items.length); return <span>
 
 ## 4. Server state with React Query (TanStack Query)
 
+**Difficulty:** Medium · **Asked:** 0 times in the question bank
+
 ```jsx
 // no-run  (npm i @tanstack/react-query)
 const { data, isLoading, error } = useQuery({
@@ -117,6 +125,8 @@ Avoids writing loading/error/caching logic in Redux for API data; Redux/Zustand 
 ---
 
 ## 5. "Optimise the same HTTP call made from different components"
+
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
 
 The same request fired by several components → **cache/deduplicate**: React Query/RTK Query (same `queryKey` → one request), lift the fetch to a
 common parent/store, or a shared promise cache in the API service. (The Angular version of this question is answered with `shareReplay`.)

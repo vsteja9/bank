@@ -2,6 +2,8 @@
 
 ## 1. .NET runtime basics
 
+**Difficulty:** Medium · **Asked:** 51 times in the question bank
+
 | Term | Meaning |
 |---|---|
 | **CLR** (Common Language Runtime) | The execution engine: loads assemblies, **JIT-compiles** IL to machine code, manages memory (GC), type safety, exception handling, security, threading. |
@@ -38,6 +40,8 @@ DLL and broke others; solved by versioned strong names/GAC side-by-side and late
 
 ## 2. Stack vs heap
 
+**Difficulty:** Easy · **Asked:** 19 times in the question bank
+
 | | Stack | Managed heap |
 |---|---|---|
 | Holds | Method frames: locals, parameters, return addresses, references | Objects (`new`), arrays, strings, boxed values, captured variables |
@@ -57,6 +61,8 @@ disk (page file/swap). Swap starts when physical RAM is short and the OS pages o
 ---
 
 ## 3. Garbage collector
+
+**Difficulty:** Hard · **Asked:** 62 times in the question bank
 
 **What it does:** automatically reclaims memory of objects that are **no longer reachable** from any **root** (static fields, locals
 on stacks, CPU registers, GC handles, the finalization queue).
@@ -88,6 +94,8 @@ promoting objects and pausing threads. **How does GC know an object is no longer
 ---
 
 ## 4. `IDisposable`, `Dispose`, `Finalize`, `using`
+
+**Difficulty:** Medium · **Asked:** 59 times in the question bank
 
 **Why do we need IDisposable if we have a GC?** The GC manages **memory**, not **unmanaged resources** (file handles, DB connections,
 sockets, OS handles, native memory) and it runs at unpredictable times. `Dispose()` releases them **deterministically**, right when you're done.
@@ -173,6 +181,8 @@ class NativeResourceHolder : IDisposable
 
 ## 5. Memory leaks in .NET (yes, they happen)
 
+**Difficulty:** Hard · **Asked:** 27 times in the question bank
+
 A "leak" in managed code = objects still **reachable** that you no longer need, so the GC can't free them.
 
 Common causes:
@@ -200,6 +210,8 @@ subscriptions returning `IDisposable`, use `using` scopes.
 ---
 
 ## 6. Performance-related memory tips (for "optimise code cleanup without the GC")
+
+**Difficulty:** Hard · **Asked:** 1 time in the question bank
 
 - Avoid unnecessary allocations in hot paths: `StringBuilder`, `Span<T>`/`stackalloc`, `ArrayPool<T>.Shared`, object pooling (`ObjectPool<T>`).
 - Use `struct`/`readonly struct` for tiny immutable values; avoid boxing (generics).

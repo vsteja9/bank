@@ -7,3 +7,6 @@
 Thumbs.db
 .vscode/
 .idea/
+
+# Frequency audit: quotes workbook rows (interviewer names) - keep local
+meta/frequency-audit.txt

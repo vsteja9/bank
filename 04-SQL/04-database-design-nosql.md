@@ -4,6 +4,8 @@
 
 ## 1. Relationships and schema design exercises
 
+**Difficulty:** Medium · **Asked:** 10 times in the question bank
+
 - **One-to-one**: `Users` ↔ `UserProfiles` — FK in the dependent table that is also its PK (or UNIQUE).
 - **One-to-many**: `Authors` → `Books` — FK on the "many" side (`Books.AuthorId`).
 - **Many-to-many**: `Students` ↔ `Courses` — a **junction (bridge) table** `Enrollments(StudentId, CourseId)` with a composite PK and two FKs;
@@ -60,6 +62,8 @@ deploy via pipeline with a backup and rollback script, monitor.
 
 ## 2. SQL vs NoSQL
 
+**Difficulty:** Easy · **Asked:** 10 times in the question bank
+
 | | Relational (SQL Server, PostgreSQL, Azure SQL) | NoSQL |
 |---|---|---|
 | Model | Tables, rows, fixed schema, joins | Document (Cosmos DB, MongoDB), key-value (Redis, DynamoDB), wide-column (Cassandra), graph (Neo4j, Gremlin) |
@@ -81,6 +85,8 @@ aggregates read/written together, key-value for cache/session, search engine for
 ---
 
 ## 3. Azure Cosmos DB
+
+**Difficulty:** Medium · **Asked:** 15 times in the question bank
 
 - Globally distributed, multi-model NoSQL service (APIs: **NoSQL (core/SQL)**, MongoDB, Cassandra, Gremlin, Table, PostgreSQL), single-digit-ms
   latency SLAs, automatic indexing, multi-region writes, 5 **consistency levels**: Strong, Bounded Staleness, **Session** (default), Consistent Prefix, Eventual.
@@ -120,6 +126,8 @@ while (it.HasMoreResults) foreach (var o in await it.ReadNextAsync()) Console.Wr
 
 ## 4. MongoDB
 
+**Difficulty:** Medium · **Asked:** 8 times in the question bank
+
 Document database storing **BSON** documents in **collections**; flexible schema, secondary indexes, replica sets (HA), **sharding** (horizontal scale
 by shard key). **Aggregation pipeline** (asked): a sequence of stages that transform documents — `$match` (filter), `$group` (aggregate), `$project`
 (shape), `$sort`, `$lookup` (left join), `$unwind` (flatten arrays), `$limit` — like a SQL `SELECT … WHERE … GROUP BY … ORDER BY` written as a pipeline.
@@ -140,6 +148,8 @@ db.orders.aggregate([
 
 ## 5. Redis
 
+**Difficulty:** Medium · **Asked:** 5 times in the question bank
+
 In-memory key-value data store: strings, hashes, lists, sets, sorted sets, streams, pub/sub; optional persistence (RDB/AOF); TTL per key.
 Uses: **distributed cache** (`IDistributedCache` / `StackExchange.Redis`), session store, rate-limit counters, leaderboards (sorted sets),
 distributed locks (Redlock — carefully), pub/sub notifications, queues. **Azure Cache for Redis** (and its successor offering **Azure Managed Redis**).
@@ -151,6 +161,8 @@ availability (use a clustered/zone-redundant tier), serialisation cost, security
 ---
 
 ## 6. AWS DynamoDB (asked by two companies)
+
+**Difficulty:** Medium · **Asked:** 4 times in the question bank
 
 - Fully managed **serverless** key-value/document DB: no servers to manage, automatic scaling, pay per request (on-demand) or provisioned capacity —
   that is what *"serverless"* means here.
@@ -166,6 +178,8 @@ availability (use a clustered/zone-redundant tier), serialisation cost, security
 ---
 
 ## 7. Other database questions
+
+**Difficulty:** Medium · **Asked:** 17 times in the question bank
 
 - **Types of Azure databases and when to use them:** Azure SQL Database (managed SQL Server, PaaS), Azure SQL Managed Instance (near 100% SQL Server
   compatibility for lift-and-shift — Agent, cross-DB queries), SQL Server on a VM (full control), Azure Database for PostgreSQL/MySQL, Cosmos DB

@@ -27,6 +27,8 @@ Mapping to Azure in brackets helps when you know one cloud better.
 
 ## Lambda
 
+**Difficulty:** Medium · **Asked:** 10 times in the question bank
+
 - Event-driven functions (triggers: API Gateway, S3 events, SQS, SNS, EventBridge schedules, DynamoDB Streams, Kinesis). Pay per request + duration.
 - **Limits/drawbacks** (asked "where not to use Lambda"): max **15-minute** execution, **cold starts** (worse with large packages/VPC — mitigate
   with provisioned concurrency/SnapStart), memory up to 10 GB, ephemeral `/tmp` storage, payload limits (6 MB sync invoke), stateless, concurrency limits,
@@ -43,6 +45,8 @@ Mapping to Azure in brackets helps when you know one cloud better.
 
 ## S3
 
+**Difficulty:** Easy · **Asked:** 7 times in the question bank
+
 Buckets of objects (key + data + metadata), 11 nines durability, storage classes (Standard, Intelligent-Tiering, Standard-IA, Glacier tiers), lifecycle
 rules, versioning, encryption (SSE-S3/KMS), event notifications (to Lambda/SQS/SNS/EventBridge).
 - **Process a file placed in S3 with Lambda:** S3 **event notification** (`s3:ObjectCreated:*`) → Lambda (directly, or via SQS for buffering/retries) →
@@ -55,6 +59,8 @@ rules, versioning, encryption (SSE-S3/KMS), event notifications (to Lambda/SQS/S
 ---
 
 ## SQS and SNS
+
+**Difficulty:** Medium · **Asked:** 10 times in the question bank
 
 - **SQS**: pull-based queue. **Standard** = nearly unlimited throughput, at-least-once, best-effort ordering. **FIFO** = exactly-once processing and
   strict ordering per **message group**, lower throughput. **Visibility timeout** (like Service Bus lock) hides a received message while processing; delete
@@ -73,6 +79,8 @@ rules, versioning, encryption (SSE-S3/KMS), event notifications (to Lambda/SQS/S
 ---
 
 ## IAM, CloudWatch, CDK, Parameter Store
+
+**Difficulty:** Medium · **Asked:** 10 times in the question bank
 
 - **IAM role vs policy:** a **policy** is a JSON document of permissions (`Allow s3:GetObject on arn:...`); a **role** is an identity that services/users
   **assume** to get temporary credentials, with policies attached. Users/groups get policies too; prefer roles (no long-lived keys).

@@ -7,6 +7,8 @@ is needed). In dotnetfiddle add the package in the NuGet box; locally: `dotnet n
 
 ## 1. ORM basics
 
+**Difficulty:** Easy · **Asked:** 36 times in the question bank
+
 **ORM (Object-Relational Mapper)** maps classes ↔ tables and objects ↔ rows, so you query with C# (LINQ) instead of writing SQL and
 mapping `DataReader` columns by hand. Types: **full ORMs** (EF Core, NHibernate — change tracking, migrations, relationships, LINQ) and
 **micro-ORMs** (Dapper, PetaPoco — you write SQL, they map results fast). *Other ORMs you know?* NHibernate, Dapper, LLBLGen, RepoDB, linq2db.
@@ -28,6 +30,8 @@ by default. **Costs:** some overhead, risk of inefficient generated SQL if used 
 ---
 
 ## 2. DbContext vs DbSet, POCOs, configuration
+
+**Difficulty:** Easy · **Asked:** 15 times in the question bank
 
 - **`DbContext`** = a session with the database: connection, **change tracker**, unit of work (`SaveChanges` wraps changes in a transaction),
   model configuration (`OnModelCreating`), query entry point. Short-lived — **scoped per request**. Not thread-safe.
@@ -71,6 +75,8 @@ public class AppDbContext : DbContext
 
 ## 3. Approaches: Code First vs Database First (vs Model First)
 
+**Difficulty:** Medium · **Asked:** 25 times in the question bank
+
 | | Code First | Database First | Model First (EF6 only) |
 |---|---|---|---|
 | Source of truth | C# classes | Existing database | Visual designer (EDMX) |
@@ -94,6 +100,8 @@ public class AppDbContext : DbContext
 ---
 
 ## 4. Loading related data: Eager, Lazy, Explicit (asked in almost every company)
+
+**Difficulty:** Medium · **Asked:** 41 times in the question bank
 
 | | Eager loading | Lazy loading | Explicit loading |
 |---|---|---|---|
@@ -129,6 +137,8 @@ var summary = db.Customers.Select(c => new { c.Name, OrderCount = c.Orders.Count
 
 ## 5. Tracking vs no-tracking
 
+**Difficulty:** Medium · **Asked:** 11 times in the question bank
+
 - By default queries are **tracked**: EF keeps a snapshot of each entity in the change tracker to detect changes on `SaveChanges`.
 - **`AsNoTracking()`** for **read-only** queries: faster, less memory, no identity resolution. *"Taking only employee id — should I use AsTracking?"*
   No — for read-only data use `AsNoTracking`, and for one column use a **projection** (`Select(e => e.Id)`) which isn't tracked anyway.
@@ -139,6 +149,8 @@ var summary = db.Customers.Select(c => new { c.Name, OrderCount = c.Orders.Count
 ---
 
 ## 6. CRUD, Find vs Where, updates
+
+**Difficulty:** Easy · **Asked:** 4 times in the question bank
 
 - **`Find(id)`** looks in the **change tracker first** (no DB round trip if already loaded), then queries by **primary key**; returns null if not found.
   **`Where(...).FirstOrDefault()`** always hits the DB and works on any predicate. *"`dbcontext.table.Find` vs `Where`?"* — that.
@@ -153,6 +165,8 @@ var summary = db.Customers.Select(c => new { c.Name, OrderCount = c.Orders.Count
 ---
 
 ## 7. Transactions in EF Core
+
+**Difficulty:** Medium · **Asked:** 6 times in the question bank
 
 - `SaveChanges()` is **already transactional** (all or nothing).
 - **Explicit transaction** across multiple `SaveChanges` calls or with raw SQL:
@@ -186,6 +200,8 @@ catch
 
 ## 8. Stored procedures and raw SQL in EF Core
 
+**Difficulty:** Medium · **Asked:** 5 times in the question bank
+
 ```csharp
 // no-run
 var orders = await db.Orders
@@ -210,6 +226,8 @@ var totals = await db.Database                                            // EF 
 ---
 
 ## 9. Performance tips (asked: "steps in EF to increase performance", "load 1000 records — recommended way", "millions of rows on a grid")
+
+**Difficulty:** Hard · **Asked:** 8 times in the question bank
 
 1. `AsNoTracking()` for reads; **projection** with `Select` to fetch only needed columns.
 2. Avoid N+1: `Include`, projections; `AsSplitQuery()` for multiple collections.
@@ -318,6 +336,8 @@ class Employee
 
 ## 11. Relationships
 
+**Difficulty:** Medium · **Asked:** 6 times in the question bank
+
 - **One-to-many**: `Customer.Orders` / `Order.CustomerId` + `Order.Customer`.
 - **One-to-one**: `HasOne(u => u.Profile).WithOne(p => p.User).HasForeignKey<Profile>(p => p.UserId)`.
 - **Many-to-many**: EF Core 5+ needs **no join entity class** — `public List<Course> Courses` on Student and `public List<Student> Students` on
@@ -329,6 +349,8 @@ class Employee
 ---
 
 ## 12. Error handling with DbContext ("product API — handle the case when DbContext returns null")
+
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
 
 ```csharp
 // no-run

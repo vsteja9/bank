@@ -6,6 +6,8 @@ One of the most-asked areas. Know the **definitions**, the **differences**, and 
 
 ## 1. Definitions
 
+**Difficulty:** Medium · **Asked:** 26 times in the question bank
+
 | Term | Meaning |
 |---|---|
 | **Process** | A running program with its own memory space; contains one or more threads. |
@@ -24,6 +26,8 @@ communication, but need synchronisation). **IPC mechanisms:** named pipes, socke
 ---
 
 ## 2. Thread vs Task (asked in depth)
+
+**Difficulty:** Medium · **Asked:** 35 times in the question bank
 
 | | `Thread` | `Task` |
 |---|---|---|
@@ -46,6 +50,8 @@ the pool grows slowly (~1–2 threads/sec) → requests time out. **Avoid** by g
 ---
 
 ## 3. How async/await works
+
+**Difficulty:** Hard · **Asked:** 157 times in the question bank
 
 - `async` lets a method use `await`; it returns `Task`, `Task<T>`, `ValueTask`, `IAsyncEnumerable<T>` or `void` (events only).
 - At an `await` on an incomplete task the method **returns to its caller** immediately, registering a continuation. **No thread is blocked
@@ -76,6 +82,8 @@ Scalability of servers (threads are freed while waiting → more requests per se
 ---
 
 ## 4. Parallel calls, WhenAll, WaitAll, WhenAny
+
+**Difficulty:** Medium · **Asked:** 35 times in the question bank
 
 ```csharp
 var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -132,6 +140,8 @@ static async Task<int> Fail(string m) { await Task.Delay(10); throw new InvalidO
 
 ## 5. ConfigureAwait(false), deadlocks, `.Result`
 
+**Difficulty:** Hard · **Asked:** 18 times in the question bank
+
 - `await task` by default captures the current `SynchronizationContext` (UI thread in WinForms/WPF, the request context in **classic
   ASP.NET**) and resumes on it.
 - `ConfigureAwait(false)` says "resume on any thread" → avoids the cost of marshalling back and avoids a classic **deadlock**. Use it in
@@ -167,6 +177,8 @@ with correlation IDs; `dotnet-dump` + `dumpasync` for hangs.
 ---
 
 ## 6. Predict-the-output async questions
+
+**Difficulty:** Hard · **Asked:** 6 times in the question bank
 
 ```csharp
 Console.WriteLine("1");
@@ -224,6 +236,8 @@ static async Task<string> MethodB() { await Task.Delay(2000); return "B"; }
 
 ## 7. Cancellation
 
+**Difficulty:** Medium · **Asked:** 6 times in the question bank
+
 ```csharp
 using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));   // auto-cancel after 300 ms
 try
@@ -252,6 +266,8 @@ static async Task LongOperationAsync(CancellationToken ct)
 ---
 
 ## 8. TPL (Task Parallel Library), PLINQ
+
+**Difficulty:** Medium · **Asked:** 26 times in the question bank
 
 TPL = `System.Threading.Tasks`: `Task`, `Task.Run`, `Task.Factory.StartNew`, `Parallel.For/ForEach/Invoke`, `ContinueWith`, PLINQ
 (`AsParallel()`), schedulers, `TaskCompletionSource`. *"If Task is there, why do we need TPL?"* — `Task` **is part of** the TPL; TPL also
@@ -285,6 +301,8 @@ await Task.Run(() => Console.WriteLine("task 1"))
 ---
 
 ## 9. Synchronisation: race conditions, lock, Monitor, Mutex, Semaphore, Interlocked
+
+**Difficulty:** Hard · **Asked:** 65 times in the question bank
 
 **Race condition**: the result depends on the timing of threads accessing shared data (e.g. two threads doing `count++` — read, add,
 write — and losing an update). **Fix**: make the critical section atomic.
@@ -354,6 +372,8 @@ exclusive access, the other gets an `IOException` (file in use). Writes need coo
 
 ## 10. Producer–consumer (asked with race conditions, deadlocks, livelocks)
 
+**Difficulty:** Hard · **Asked:** 7 times in the question bank
+
 Use `System.Threading.Channels` (or `BlockingCollection<T>`) — no busy waiting, built-in back-pressure, safe completion.
 
 ```csharp
@@ -387,6 +407,8 @@ shared queue (needs a mutex), **busy waiting** burning CPU (needs a condition va
 ---
 
 ## 11. Handling concurrency in Web APIs
+
+**Difficulty:** Hard · **Asked:** 4 times in the question bank
 
 *Asked as: "how to handle multiple concurrent requests", "best practices for handling concurrent requests in .NET Core APIs".*
 - Async I/O everywhere so threads aren't blocked; keep services stateless; avoid static mutable state.

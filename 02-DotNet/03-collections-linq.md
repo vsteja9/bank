@@ -7,6 +7,8 @@ This file covers the theory questions.
 
 ## 1. Collection types and when to use them
 
+**Difficulty:** Medium · **Asked:** 64 times in the question bank
+
 | Collection | Ordered | Duplicates | Lookup | Notes / when |
 |---|---|---|---|---|
 | `T[]` array | Yes | Yes | Index O(1) | Fixed size, fastest, contiguous memory |
@@ -50,6 +52,8 @@ Use it only when multiple threads write.
 
 ## 2. `IEnumerable` vs `ICollection` vs `IList` vs `IQueryable` (asked in nearly every round)
 
+**Difficulty:** Medium · **Asked:** 36 times in the question bank
+
 ```
 IEnumerable<T>            -> iterate forward only (foreach), LINQ to Objects, deferred
    └ ICollection<T>       -> + Count, Add, Remove, Contains, Clear
@@ -87,6 +91,8 @@ stream 1M rows to a CSV export without loading them all.
 
 ## 3. Deferred vs immediate execution
 
+**Difficulty:** Medium · **Asked:** 10 times in the question bank
+
 - **Deferred**: `Where`, `Select`, `OrderBy`, `Skip`, `Take`, `GroupBy`… build a query; it runs when enumerated, and **re-runs every time**.
 - **Immediate**: `ToList`, `ToArray`, `ToDictionary`, `Count`, `Sum`, `First`, `Single`, `Any`, `Max`… execute now.
 
@@ -114,6 +120,8 @@ Console.WriteLine(count);                     // 10 - enumerated twice, executed
 
 ## 4. `First` vs `FirstOrDefault` vs `Single` vs `SingleOrDefault`
 
+**Difficulty:** Easy · **Asked:** 16 times in the question bank
+
 | Method | 0 matches | 1 match | 2+ matches |
 |---|---|---|---|
 | `First()` | throws `InvalidOperationException` | returns it | returns the first |
@@ -139,6 +147,8 @@ try { list.First(x => x == 9); } catch (InvalidOperationException e) { Console.W
 
 ## 5. Other LINQ operators they ask about
 
+**Difficulty:** Medium · **Asked:** 21 times in the question bank
+
 - **`Count` property vs `Count()` method**: `List<T>.Count`/array `Length` are O(1) properties. `Count()` is a LINQ extension — O(1) when the
   source implements `ICollection<T>`, otherwise it enumerates everything (and for a DB query issues `SELECT COUNT(*)`). Use `Any()` to check existence, not `Count() > 0`.
 - **`Select` vs `SelectMany`**: `Select` maps 1→1 (a list of lists stays nested); `SelectMany` flattens 1→many.
@@ -159,6 +169,8 @@ try { list.First(x => x == 9); } catch (InvalidOperationException e) { Console.W
 ---
 
 ## 6. Thread-safe collections and other multithreading collection questions
+
+**Difficulty:** Medium · **Asked:** 5 times in the question bank
 
 - `ConcurrentDictionary`, `ConcurrentQueue`, `ConcurrentStack`, `ConcurrentBag` — lock-free/fine-grained locking.
 - `BlockingCollection<T>` — producer/consumer with blocking `Take`; modern alternative: `System.Threading.Channels`.

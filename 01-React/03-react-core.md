@@ -6,6 +6,8 @@ Snippets are React 18/19 function components. Run them in **CodeSandbox / StackB
 
 ## 1. What React is and how a React app works ("explain the entire flow of a React project")
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 React is a JavaScript **library for building UIs from components**; you describe *what* the UI should look like for a given **state**, and
 React updates the DOM efficiently when state changes (**declarative**, **one-way data flow**).
 
@@ -22,6 +24,8 @@ React updates the DOM efficiently when state changes (**declarative**, **one-way
 
 ## 2. JSX, Virtual DOM, reconciliation, Fiber
 
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
+
 - **JSX**: syntax extension that looks like HTML inside JS; compiled to `React.createElement(...)`/`jsx()` calls producing plain objects
   (React elements). Use `className`, `htmlFor`, camelCase events (`onClick`), `{expression}` for JS.
 - **Virtual DOM**: a lightweight in-memory tree of React elements. On every render React builds a new tree and **diffs** it against the previous
@@ -37,6 +41,8 @@ React updates the DOM efficiently when state changes (**declarative**, **one-way
 ---
 
 ## 3. Components: function vs class, props vs state
+
+**Difficulty:** Easy · **Asked:** 3 times in the question bank
 
 **Function components** (modern standard) use **hooks** for state and side effects. **Class components** (legacy) extend `React.Component`,
 use `this.state`/`this.setState` and lifecycle methods. Hooks replaced classes because they're shorter, reuse logic via custom hooks, avoid `this` binding issues.
@@ -75,6 +81,8 @@ class LegacyCounter extends React.Component {     // class component (legacy)
 
 ## 4. Lifecycle: class methods vs hooks
 
+**Difficulty:** Medium · **Asked:** 13 times in the question bank
+
 | Phase | Class component | Function component (hooks) |
 |---|---|---|
 | Mount | `constructor` → `render` → `componentDidMount` | Body runs → `useEffect(() => {...}, [])` after first paint |
@@ -93,6 +101,8 @@ In development **StrictMode** mounts, unmounts and re-mounts components once to 
 ---
 
 ## 5. Component communication
+
+**Difficulty:** Medium · **Asked:** 21 times in the question bank
 
 | Direction | How |
 |---|---|
@@ -126,6 +136,8 @@ const Preview = ({ text }) => <p>You typed: {text}</p>;
 
 ## 6. Forms: controlled vs uncontrolled, validation
 
+**Difficulty:** Medium · **Asked:** 10 times in the question bank
+
 - **Controlled**: input value lives in React state (`value` + `onChange`) — single source of truth, easy validation/conditional UI.
 - **Uncontrolled**: the DOM keeps the value; read it with a `ref` (`useRef`) on submit — less re-rendering (file inputs are always uncontrolled).
 - **Libraries**: **React Hook Form** (performant, uncontrolled under the hood) + **zod/yup** schemas; Formik (older).
@@ -137,6 +149,8 @@ full name in state; **derive** it during render: `const fullName = `${first} ${l
 ---
 
 ## 7. Routing (React Router)
+
+**Difficulty:** Easy · **Asked:** 3 times in the question bank
 
 `react-router-dom` maps URLs to components in an SPA without full page reloads:
 
@@ -161,6 +175,8 @@ that checks auth/roles and renders `<Navigate to="/login" />` otherwise — **an
 
 ## 8. Error boundaries
 
+**Difficulty:** Medium · **Asked:** 1 time in the question bank
+
 A class component implementing `static getDerivedStateFromError` (render a fallback) and/or `componentDidCatch` (log the error) that catches **render/lifecycle
 errors** in its child tree so one broken widget doesn't blank the whole app. It does **not** catch errors in event handlers, async code (`setTimeout`,
 promises) or server-side rendering — handle those with try/catch and state.
@@ -181,6 +197,8 @@ response interceptor (401 → redirect to login/refresh token, 500 → toast wit
 ---
 
 ## 9. Other core topics
+
+**Difficulty:** Easy · **Asked:** 8 times in the question bank
 
 - **Fragments** `<>...</>` — group children without an extra DOM node.
 - **Conditional rendering** — `cond && <X/>`, ternaries, early `return null`.

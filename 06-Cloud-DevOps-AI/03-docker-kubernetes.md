@@ -4,6 +4,8 @@
 
 ## 1. Docker basics
 
+**Difficulty:** Easy · **Asked:** 20 times in the question bank
+
 - **Container** = an isolated process with its own filesystem/network namespace sharing the host OS **kernel** — lightweight, starts in seconds.
   **VM** = full guest OS on a hypervisor — heavier, stronger isolation.
 - **Image** = read-only template built from a **Dockerfile** in **layers**; **container** = a running instance of an image. **Registry** = image store
@@ -45,6 +47,8 @@ ENTRYPOINT ["dotnet", "OrdersApi.dll"]
 ---
 
 ## 2. Kubernetes (K8s) concepts
+
+**Difficulty:** Medium · **Asked:** 17 times in the question bank
 
 | Object | Purpose |
 |---|---|
@@ -113,6 +117,8 @@ chart (Deployment, Service, Ingress, ConfigMap/Secrets, HPA) → `kubectl apply`
 ---
 
 ## 3. Scaling
+
+**Difficulty:** Medium · **Asked:** 13 times in the question bank
 
 - **Horizontal scaling (scale out)** = add more instances/pods; needs **stateless** apps; near-unlimited, resilient. **Vertical (scale up)** = bigger
   machine (more CPU/RAM); simple but limited and often needs a restart.

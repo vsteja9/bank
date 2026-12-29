@@ -7,6 +7,8 @@ The test code below is for reading; it needs an xUnit project with Moq to run.)
 
 ## 1. Concepts
 
+**Difficulty:** Easy · **Asked:** 27 times in the question bank
+
 | Term | Meaning |
 |---|---|
 | **Unit test** | Tests one unit (method/class) in isolation; dependencies replaced by fakes; fast, no DB/network. |
@@ -33,6 +35,8 @@ not implementation, cover edge cases (null, empty, boundaries, exceptions), dete
 
 ## 2. Frameworks
 
+**Difficulty:** Easy · **Asked:** 11 times in the question bank
+
 | | xUnit | NUnit | MSTest |
 |---|---|---|---|
 | Test attribute | `[Fact]`, `[Theory]` + `[InlineData]`/`[MemberData]` | `[Test]`, `[TestCase]` | `[TestMethod]`, `[DataRow]` |
@@ -52,6 +56,8 @@ or Testcontainers (the EF InMemory provider is not a relational DB — avoid it 
 
 ## 3. Mocks vs stubs vs fakes
 
+**Difficulty:** Medium · **Asked:** 14 times in the question bank
+
 - **Stub**: returns canned answers so the test can run (`repo.Get(1)` returns a fixed order). You assert on the SUT's **output/state**.
 - **Mock**: also records calls so you **verify interactions** (`emailSender.Verify(x => x.Send(...), Times.Once)`).
 - **Fake**: a working lightweight implementation (in-memory repository).
@@ -61,6 +67,8 @@ or Testcontainers (the EF InMemory provider is not a relational DB — avoid it 
 ---
 
 ## 4. Example: testing a service with Moq (xUnit)
+
+**Difficulty:** Medium · **Asked:** 25 times in the question bank
 
 ```csharp
 // no-run (xUnit + Moq)
@@ -128,6 +136,8 @@ you can't mock `new` or `DateTime.Now` directly; refactor: inject `IBirthDetails
 
 ## 5. TDD and BDD
 
+**Difficulty:** Medium · **Asked:** 6 times in the question bank
+
 - **TDD** (Test-Driven Development): **Red** (write a failing test) → **Green** (minimum code to pass) → **Refactor**. Benefits: design pressure toward small,
   decoupled, testable units; living documentation; safety net. *"Is it useful or does it kill development speed?"* Slower at first, faster
   overall due to fewer regressions; apply pragmatically (core business logic, bug fixes — write the failing test first).
@@ -137,6 +147,8 @@ you can't mock `new` or `DateTime.Now` directly; refactor: inject `IBirthDetails
 ---
 
 ## 6. Code coverage
+
+**Difficulty:** Medium · **Asked:** 8 times in the question bank
 
 - Measured with **coverlet** (`dotnet test --collect:"XPlat Code Coverage"`) + **ReportGenerator** for HTML; Visual Studio Enterprise / dotCover; uploaded to **SonarQube**/Azure DevOps.
 - Types: line, branch, method coverage.
@@ -153,6 +165,8 @@ you can't mock `new` or `DateTime.Now` directly; refactor: inject `IBirthDetails
 ---
 
 ## 7. What does a developer do beyond relying on QA (asked)
+
+**Difficulty:** Easy · **Asked:** 1 time in the question bank
 
 Unit + integration tests in CI, test locally with Postman/Swagger/`.http` files, contract tests, static analysis (Sonar), code review, test
 data builders, run the app against realistic data, check logs/telemetry after deploy (smoke tests), add automated regression tests for every bug.

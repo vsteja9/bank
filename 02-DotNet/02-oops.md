@@ -2,6 +2,8 @@
 
 ## 1. The four pillars (with code)
 
+**Difficulty:** Easy · **Asked:** 57 times in the question bank
+
 | Pillar | Meaning | C# mechanism |
 |---|---|---|
 | **Encapsulation** | Bundle data + behaviour and **hide internal state**; expose only a controlled API | `private` fields, properties with validation, methods |
@@ -74,6 +76,8 @@ class Calculator                             // overloading: same name, differen
 
 ## 2. Abstract class vs interface (the #1 OOP question)
 
+**Difficulty:** Easy · **Asked:** 43 times in the question bank
+
 | | Abstract class | Interface |
 |---|---|---|
 | Instantiation | No | No |
@@ -117,6 +121,8 @@ class Document : IPrinter, IExporter
 
 ## 3. Multiple inheritance
 
+**Difficulty:** Easy · **Asked:** 12 times in the question bank
+
 C# does **not** support multiple *class* inheritance (avoids the **diamond problem** — which parent's method wins?). A class can implement
 **multiple interfaces**, and interfaces can inherit multiple interfaces. Combine behaviour via **composition**.
 *"Can we implement multiple abstract classes in one class?"* No — only one base class. *"Assume C# supported it and both abstract classes
@@ -125,6 +131,8 @@ had the same method"* — that's exactly the ambiguity C# avoids; with interface
 ---
 
 ## 4. `virtual` / `override` / `new` (method hiding) / `abstract` / `sealed`
+
+**Difficulty:** Medium · **Asked:** 27 times in the question bank
 
 - `virtual`: base provides an implementation that **may** be overridden.
 - `abstract`: no implementation, **must** be overridden (only in abstract classes).
@@ -171,6 +179,8 @@ Return type alone can't distinguish overloads. Types of overloading: number of p
 
 ## 5. Inheritance details
 
+**Difficulty:** Medium · **Asked:** 4 times in the question bank
+
 ```csharp
 Animal a = new Dog();     // upcast: implicit, always safe
 Dog d = (Dog)a;           // downcast: explicit, may throw InvalidCastException
@@ -196,6 +206,8 @@ class Cat : Animal { public override string Speak() => "Meow"; }
 ---
 
 ## 6. Composition, aggregation, association ("has-a")
+
+**Difficulty:** Medium · **Asked:** 6 times in the question bank
 
 - **Association**: objects know each other (Teacher ↔ Student).
 - **Aggregation**: whole–part, the part can live alone (Team has Players).
@@ -224,6 +236,8 @@ interfaces + composition let unrelated classes participate and allow swapping be
 
 ## 7. Properties vs fields; auto-properties; `init`; immutability
 
+**Difficulty:** Easy · **Asked:** 3 times in the question bank
+
 - A **field** is a variable; a **property** is a pair of methods (`get`/`set`) that can validate, compute, or be read-only.
   Properties work with data binding, serialization, interfaces; fields don't. *"Difference between variables and properties"* → same answer.
 - **Make a class immutable**: `private readonly` fields / `{ get; }` or `{ get; init; }` properties, set everything in the constructor,
@@ -249,6 +263,8 @@ sealed class ImmutableOrder
 ---
 
 ## 8. Object-creation / output tracing questions
+
+**Difficulty:** Medium · **Asked:** 3 times in the question bank
 
 *Asked as: "code example for object count in memory", "scenario-based questions on object creation", "Interface and Abstract class code example".*
 

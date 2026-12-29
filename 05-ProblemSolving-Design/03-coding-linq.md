@@ -33,6 +33,8 @@ record Employee(int Id, string FirstName, string LastName, decimal Salary, int D
 
 ## 1. Top 3 highest-paid / N-th highest salary
 
+**Difficulty:** Easy · **Asked:** 13 times in the question bank
+
 *Asked as: "top 3 highest-paid employees using LINQ", "2nd highest salary LINQ", "3rd highest", "5th highest".*
 
 ```csharp
@@ -65,6 +67,8 @@ record Employee(int Id, string Name, decimal Salary, int DepartmentId);
 ---
 
 ## 2. Employee count, average, max, total per department (GroupBy + Join)
+
+**Difficulty:** Medium · **Asked:** 18 times in the question bank
 
 *Asked as: "Department name and its employee count", "Avg salary of HR department", "max salary from each department",
 "total salary from each department", "group by department id and bring department id and total salary".*
@@ -111,6 +115,8 @@ Use `.Select(e => (decimal?)e.Salary).Average()` when the group may be empty.
 
 ## 3. Highest earner in each department
 
+**Difficulty:** Medium · **Asked:** 2 times in the question bank
+
 *Asked as: "Highest salary by department for all departments", "employee with max salary per department".*
 
 ```csharp
@@ -135,6 +141,8 @@ If ties must all be returned: `g.Where(e => e.Salary == g.Max(x => x.Salary))`.
 ---
 
 ## 4. LEFT JOIN and self join (employee → manager)
+
+**Difficulty:** Medium · **Asked:** 14 times in the question bank
 
 *Asked as: "write left join using LINQ", "Linq left join && null handling", "Employee and Department tables in EF Core left join",
 "ID, Name, ManagerName (N/A if null), DepartmentName, Salary".*
@@ -174,6 +182,8 @@ record Employee(int Id, string Name, int DepartmentId, int? ManagerId);
 
 ## 5. Ordering tricks
 
+**Difficulty:** Easy · **Asked:** 5 times in the question bank
+
 *Asked as: "Employee with name John always at the top then order by Name", "first order by Age, followed by salary",
 "sort list and print comma separated".*
 
@@ -193,6 +203,8 @@ Calling `OrderBy` twice **replaces** the first sort — use `ThenBy` for the sec
 ---
 
 ## 6. Date filters
+
+**Difficulty:** Easy · **Asked:** 3 times in the question bank
 
 *Asked as: "first name having hiredDate in 2024", "employees who joined in the last 1 year", "last 3 months".*
 
@@ -215,6 +227,8 @@ For EF Core prefer a range (`HireDate >= start && HireDate < end`) over `.Year =
 ---
 
 ## 7. Optional filters + paging (the "filter endpoint" question)
+
+**Difficulty:** Medium · **Asked:** 6 times in the question bank
 
 *Asked as: "Write an endpoint that filters employees based on firstName, lastName, Salary and departmentName. All criteria optional.",
 "Write a LINQ query to implement paging", "create GET /orders with filtering, sorting, paging".*
@@ -255,6 +269,8 @@ action with `[FromQuery] EmployeeFilter f`. Cap `pageSize` (e.g. max 100). For v
 ---
 
 ## 8. Students: 2nd highest percentage, topper per class, average ≥ 75, group without GroupBy
+
+**Difficulty:** Medium · **Asked:** 9 times in the question bank
 
 *Asked as: "students having second highest percentage", "highest percentage in each class", "topper in each section",
 "names and avg marks of students whose avg ≥ 75", "GetGroupedStudentsByMarks without using GroupBy",
@@ -303,6 +319,8 @@ record Student(string Name, string Class, string Course, double Percentage);
 
 ## 9. Orders: top customers, most recent order, average order value
 
+**Difficulty:** Hard · **Asked:** 1 time in the question bank
+
 *Asked as (SNP): "Given Order/OrderItem classes: top 3 customers by total spending; for each top customer their most recent
 order ID and total; average order value for orders in the last 30 days." Also "return total amount of the items in an order",
 "group products by category and calculate average price".*
@@ -350,6 +368,8 @@ record Product(string Name, string Category, decimal Price);
 
 ## 10. The "LinqWarmup" question — persons with exactly 3 apples and 2 relatives
 
+**Difficulty:** Medium · **Asked:** 5 times in the question bank
+
 ```csharp
 var alice = new Person("Alice"); var bob = new Person("Bob"); var carol = new Person("Carol"); var dave = new Person("Dave");
 alice.Apples.AddRange(new[] { new Apple(), new Apple(), new Apple() });
@@ -385,6 +405,8 @@ Note: one candidate's answer used `Relatives.Count > 2` — wrong; "exactly 2" i
 ---
 
 ## 11. Small LINQ questions
+
+**Difficulty:** Easy · **Asked:** 13 times in the question bank
 
 ```csharp
 var numbers = Enumerable.Range(0, 100).ToList();
